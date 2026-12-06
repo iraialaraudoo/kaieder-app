@@ -121,7 +121,8 @@ function agenda() {
 function header(opts = {}) {
   return `<header class="hdr ${opts.clear ? 'clear' : ''}">
     ${opts.back ? `<button class="back" data-act="back" aria-label="Volver">‹</button>` : `<div class="brand"><img src="img/logo.png" alt="Kai Eder"><b>Kai Eder</b></div>`}
-    ${opts.title ? `<span style="font-size:13px;font-weight:600;color:var(--muted);flex:1;margin-left:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${opts.title}</span>` : ''}
+    ${opts.title ? `<span class="sub-t">${opts.title}</span>` : ''}
+    <span class="ttl"></span>
     <div class="r"><div class="lang"><button data-act="lang" data-l="es" class="${S.lang === 'es' ? 'on' : ''}">ES</button><button data-act="lang" data-l="eu" class="${S.lang === 'eu' ? 'on' : ''}">EU</button></div>
     <button class="icb" data-act="menu" aria-label="Menú">${ic('menu', 20)}</button></div></header>`;
 }
@@ -371,7 +372,7 @@ V.reservas = () => {
   return page(header() + `<div class="pad"><div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px"><h1 class="pageT">${t('misRes')}</h1><button class="chip on" style="background:var(--orange);border-color:var(--orange);font-weight:700" data-act="nueva">${t('nueva')}</button></div>
     <div class="seg"><button class="${resTab === 'prox' ? 'on' : ''}" data-act="resTab" data-v="prox">${t('proximas')}</button><button class="${resTab === 'hist' ? 'on' : ''}" data-act="resTab" data-v="hist">${t('historial')}</button></div>
     <div class="whof"><button class="wc all ${resWho === 'todos' ? 'on' : ''}" data-act="resWho" data-v="todos">${t('todos')}</button>${FAMILIA.filter(f => f.id === 'yo' || !f.adulto).map(f => `<button class="wc ${resWho === f.id ? 'on' : ''}" data-act="resWho" data-v="${f.id}">${av(f, 24)}${f.id === 'yo' ? t('yo') : f.nombre.split(' ')[0]}</button>`).join('')}</div>
-    ${p ? `<div class="kid" style="background:${p.color}1a">${av(p)}<div><b>${p.nombre}</b><div style="font-size:12.5px;color:${p.color}">${p.edad} años · ${FAMILIA.filter(f => f.adulto).length > 1 ? 'lo gestionáis ' + FAMILIA.filter(f => f.adulto).map(f => f.nombre.split(' ')[0]).join(' y ') : 'lo gestionas tú'}</div></div></div>` : ''}
+    ${p ? `<div class="kidc" style="background:${p.color}1a">${av(p)}<div><b>${p.nombre}</b><div style="font-size:12.5px;color:${p.color}">${p.edad} años · ${FAMILIA.filter(f => f.adulto).length > 1 ? 'lo gestionáis ' + FAMILIA.filter(f => f.adulto).map(f => f.nombre.split(' ')[0]).join(' y ') : 'lo gestionas tú'}</div></div></div>` : ''}
     ${body}${p && FAMILIA.find(f => f.adulto && f.id !== 'yo') ? `<p class="muted" style="font-size:12.5px;margin-top:10px">Si ${FAMILIA.find(f => f.adulto && f.id !== 'yo').nombre.split(' ')[0]} apunta a ${p.nombre.split(' ')[0]} a algo, también te aparece aquí, y al revés.</p>` : ''}</div>`, 'reservas');
 };
 
@@ -534,9 +535,29 @@ function sheet(html) {
 const closeLayers = () => { ['#carnet', '#menu', '#sheet'].forEach(s => $(s)?.remove()); clearInterval(qrTimer); };
 
 /* ---------- páginas sencillas del menú ---------- */
-V.instalaciones = () => page(header({ back: true, title: 'Instalaciones' }) + `<div class="pad"><h1 class="pageT" style="margin:16px 0 12px">Instalaciones y horarios</h1>
-  ${[['Club', 'Martes a domingo · 9:00 – 23:00'], ['Restaurante', '13:00 – 16:00 · 20:30 – 23:00'], ['Pistas y frontones', '9:00 – 22:00 · turnos de 1 hora'], ['Gimnasio y sauna', '8:00 – 22:00'], ['Piscinas', 'Junio a septiembre'], ['Oficina', 'Ma a vi 10:00–13:30 · 15:30–18:30']].map(([a, b]) => `<div class="notice" style="grid-template-columns:1fr"><div><b>${a}</b><div>${b}</div></div></div>`).join('')}
-  <p class="muted" style="font-size:13px;margin-top:14px">Horarios de ejemplo para el prototipo.</p></div>`, 'inicio');
+const ICI = {
+  gym: '<path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/>',
+  dance: '<circle cx="12" cy="4.5" r="2"/><path d="M12 7v6l-4 7M12 13l4 7M7 10l5-2 5 2"/>',
+  sauna: '<path d="M8 4c-1 2 1 3 0 5M12 4c-1 2 1 3 0 5M16 4c-1 2 1 3 0 5M4 13h16v7H4z"/>',
+  pingpong: '<circle cx="9" cy="10" r="6"/><path d="M13.5 14.5 20 21M19 6a2 2 0 1 0 0 .01"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7"/>',
+  tv: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M9 3l3 3 3-3"/>',
+  music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  teen: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M11 18h2"/>'
+};
+const HORARIOS = [['Club', 'Martes a domingo · 9:00 – 23:00'], ['Restaurante', '13:00 – 16:00 · 20:30 – 23:00'], ['Pistas y frontones', '9:00 – 22:00 · turnos de 1 hora'], ['Gimnasio y sauna', '8:00 – 22:00'], ['Piscinas', 'Junio a septiembre · 11:00 – 20:00'], ['Oficina', 'Ma a vi 10:00–13:30 · 15:30–18:30']];
+let instTab = 'Deporte';
+V.instalaciones = () => {
+  const grupo = INSTALACIONES.find(g => g[0] === instTab) || INSTALACIONES[0];
+  const tile = x => x.img
+    ? `<div class="itile ${x.grande ? 'big' : ''}"><img class="ph" src="${x.img}" alt=""><div class="cap"><b>${x.n}</b><span>${x.s}</span></div></div>`
+    : `<div class="itile ico"><span class="ii"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICI[x.ic]}</svg></span><b>${x.n}</b><span>${x.s}</span></div>`;
+  const total = INSTALACIONES.reduce((n, g) => n + g[1].length, 0);
+  return page(header({ back: true, clear: true }) + `<div class="ihero"><img class="ph" src="img/01_club.jpg" alt=""><div class="txt"><div class="eyebrow">Club Kai Eder</div><h1 class="pageT" style="color:#fff">Instalaciones</h1><span>${total} espacios para disfrutar todo el año</span></div></div>
+  <div class="pad"><div class="seg">${INSTALACIONES.map(([g]) => `<button class="${instTab === g ? 'on' : ''}" data-act="instTab" data-v="${g}">${g}</button>`).join('')}<button class="${instTab === 'Horarios' ? 'on' : ''}" data-act="instTab" data-v="Horarios">Horarios</button></div>
+  ${instTab === 'Horarios' ? `<div class="list card">${HORARIOS.map(([a, b]) => `<div class="it" style="grid-template-columns:1fr"><div><b class="t">${a}</b><div class="s">${b}</div></div></div>`).join('')}</div><p class="muted" style="font-size:12.5px;margin-top:10px">Horarios de ejemplo para el prototipo.</p>`
+    : `<div class="igrid">${grupo[1].map(tile).join('')}</div>`}</div>`, 'inicio');
+};
 V.contacto = () => page(header({ back: true, title: 'Contacto' }) + `<div class="pad"><h1 class="pageT" style="margin:16px 0 16px">Contacto</h1>
   <a class="btn nv" href="tel:+34946770876">Llamar · 94 677 08 76</a><a class="btn gh" style="margin-top:10px" href="mailto:club@kaieder.net">Escribir un email</a>
   <p class="muted" style="margin-top:18px;font-size:14px">Club Kai Eder · Txurrua s/n · 48620 Plentzia, Bizkaia</p></div>`, 'inicio');
@@ -580,6 +601,7 @@ const A = {
   resTab: el => { resTab = el.dataset.v; render(); },
   resWho: el => { resWho = el.dataset.v; render(); },
   tzTab: el => { tz.tab = el.dataset.v; render(); },
+  instTab: el => { instTab = el.dataset.v; render(); },
   tzDep: el => { tz.dep = el.dataset.v; render(); },
   nueva: () => sheet(`<div class="serif" style="font-size:30px;color:var(--navy)">¿Qué quieres reservar?</div><p class="muted" style="margin:2px 0 16px;font-size:14px">Elige y te llevamos directo al calendario</p>
     <button class="opt" data-go="#/pista"><div class="ic">${ic('court')}</div><div><b>Pista</b><span>Pádel, tenis o frontón</span></div><span>›</span></button>
@@ -715,7 +737,9 @@ function render() {
   if (S.logged && ['', 'bienvenida', 'entrar', 'activar'].includes(view)) { view = 'inicio'; history.replaceState(null, '', '#/inicio'); }
   if (!V[view]) view = S.logged ? 'inicio' : 'bienvenida';
   document.documentElement.lang = S.lang;
+  const tabs = ['inicio', 'reservas', 'torneos', 'restaurante', 'cuenta'];
   app.innerHTML = V[view](arg, arg2);
+  pulir(view, tabs.includes(view) ? 'tab' : 'push');
   if (view === 'apuntarme') { const b = $('#buscar'); if (b) { b.oninput = () => { ap.q = b.value; const pos = b.selectionStart; render(); const nb = $('#buscar'); nb.focus(); nb.setSelectionRange(pos, pos); }; } }
 }
 let lastView = '';
@@ -731,8 +755,47 @@ document.addEventListener('input', e => {
   el.value = d.length > 4 ? d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4) : d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
 });
 document.addEventListener('submit', e => { const f = e.target.dataset.form; if (f) { e.preventDefault(); F[f](); } });
-/* parallax suave de la foto de portada */
-window.addEventListener('scroll', () => { const h = $('#heroimg'); if (h && scrollY < 600) h.style.transform = `translateY(${scrollY * .3}px) scale(1.08)`; }, { passive: true });
+/* =========================================================
+   EFECTOS: cabecera que se compacta, barras fijas, transiciones
+   ========================================================= */
+let lastKind = '', lastRender = '';
+function pulir(view, kind) {
+  const v = $('.view');
+  if (v) {
+    /* animación de entrada: deslizar en las pantallas de detalle, fundido en las pestañas */
+    if (lastRender !== view) v.classList.add(kind === 'push' ? 'in-push' : lastKind === 'push' ? 'in-back' : 'in-tab');
+    lastRender = view; lastKind = kind;
+  }
+  /* título compacto en la cabecera = el título grande de la página */
+  const big = $('.pageT'), ttl = $('.hdr .ttl');
+  if (big && ttl) ttl.textContent = big.textContent;
+  /* pestañas y filtros se quedan fijos arriba al bajar */
+  app.querySelectorAll('.seg, .tabs6').forEach(s => {
+    if (s.closest('.stick')) return;
+    const w = document.createElement('div'); w.className = 'stick' + (s.parentElement.classList.contains('pad') ? ' inpad' : '');
+    s.before(w); w.appendChild(s);
+    const n = w.nextElementSibling;
+    if (n && (n.classList.contains('whof') || (n.classList.contains('row') && n.querySelector('.chip.sm')))) w.appendChild(n);
+  });
+  /* las listas aparecen escalonadas */
+  app.querySelectorAll('.list .it, .evrow, .tc, .insc, .match, .stt, .itile, .notice, .slot, .mine, .next, .q').forEach((el, i) => { el.classList.add('stag'); el.style.setProperty('--d', Math.min(i, 12) * 32 + 'ms'); });
+  onScroll();
+}
+function onScroll() {
+  const y = scrollY, hdr = $('.hdr');
+  document.body.classList.toggle('scrolled', y > 40);
+  const big = $('.pageT');
+  document.body.classList.toggle('titled', !!big && big.getBoundingClientRect().bottom < (hdr ? hdr.offsetHeight : 60));
+  const hh = hdr && getComputedStyle(hdr).position !== 'absolute' ? hdr.offsetHeight : 0;
+  document.documentElement.style.setProperty('--hh', hh + 'px');
+  app.querySelectorAll('.stick').forEach(s => s.classList.toggle('stuck', s.getBoundingClientRect().top <= hh + 1 && y > 10));
+  const h = $('#heroimg'); if (h && y < 700) h.style.transform = `translateY(${y * .3}px) scale(1.08)`;
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+/* para las capturas del prototipo: ?shot quita animaciones y ?y=400 baja la página al cargar */
+if (/[?&]shot/.test(location.search)) document.documentElement.classList.add('shot');
+
+const yParam = /[?&]y=(\d+)/.exec(location.search); if (yParam) setTimeout(() => { scrollTo(0, +yParam[1]); onScroll(); }, 400);
 
 render();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});

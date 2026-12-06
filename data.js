@@ -120,3 +120,31 @@ const CARTA = [
   ['Carnes', [['Chuleta de vaca madurada', '58 €/kg'], ['Escalope con patatas', '9 €', 1], ['Solomillo con foie', '27 €']]],
   ['Postres', [['Torrija caramelizada', '7 €'], ['Tarta de queso', '6 €']]]
 ];
+
+/* Instalaciones del club (img: foto si la hay; si no, icono) */
+const INSTALACIONES = [
+  ['Deporte', [
+    { n: 'Dos piscinas', s: 'Al aire libre · junio a septiembre', img: 'img/piscina3.jpg', grande: true },
+    { n: 'Dos pistas de tenis', s: 'Tenis abajo y tenis arriba', img: 'img/tenis1.jpg' },
+    { n: 'Pista de pádel', s: 'Con cristal e iluminación', img: 'img/07-padel-27042023.jpg' },
+    { n: 'Tres frontones', s: 'Cubierto, grande y pequeño', img: 'img/frontenis1.jpg', grande: true },
+    { n: 'Gimnasio', s: 'Musculación y cardio', ic: 'gym' },
+    { n: 'Sala de danza', s: 'Tatami, pilates y baile', ic: 'dance' },
+    { n: 'Sauna', s: 'Junto a los vestuarios', ic: 'sauna' },
+    { n: 'Pista polideportiva', s: 'Fútbol, baloncesto y patines', img: 'img/horizontal-image-4.jpg' }
+  ]],
+  ['Social', [
+    { n: 'Restaurante', s: 'Comedor y salita privada', img: 'img/Comedor.jpg', grande: true },
+    { n: 'Cafetería y terrazas', s: 'Con vistas a la ría', img: 'img/Terraza-toldo.jpg' },
+    { n: 'Sala de barbacoas', s: 'Asador y txokos para grupos', img: 'img/Txoko_asador.jpg' },
+    { n: 'El Cuchi', s: 'Pimpón y juegos de mesa', ic: 'pingpong' },
+    { n: 'Biblioteca', s: 'Lectura y prensa', ic: 'book' },
+    { n: 'Salón de TV', s: 'Deporte en directo', ic: 'tv' },
+    { n: 'La Boîte', s: 'Fiestas y celebraciones', ic: 'music' }
+  ]],
+  ['Familias', [
+    { n: 'Guardería de verano', s: 'De 1 a 7 años', img: 'img/Guarderia_1.jpg' },
+    { n: 'Sala de jóvenes', s: 'De 12 a 15 años', ic: 'teen' },
+    { n: 'Zona infantil', s: 'Juegos junto a las piscinas', img: 'img/piscina2.jpg' }
+  ]]
+];

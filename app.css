@@ -16,7 +16,7 @@ input{font:inherit;color:inherit}
 img.ph{width:100%;height:100%;object-fit:cover;display:block;filter:contrast(1.07) saturate(1.12) brightness(1.03)}
 
 /* ---------- marco de la app ---------- */
-#app{position:relative;max-width:440px;min-height:100dvh;margin:0 auto;background:#fff;overflow-x:hidden;box-shadow:0 0 60px rgba(12,58,109,.12)}
+#app{position:relative;max-width:440px;min-height:100dvh;margin:0 auto;background:#fff;overflow-x:clip;box-shadow:0 0 60px rgba(12,58,109,.12)}
 .view{min-height:100dvh;padding-bottom:calc(var(--tab) + 20px);animation:fade .35s ease both}
 .view.noTab{padding-bottom:30px}
 @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -233,7 +233,7 @@ mask:radial-gradient(circle at top left,transparent 18px,#000 19px) top left/51%
 .wc{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:99px;padding:4px 11px 4px 4px;font-size:13px;font-weight:600;white-space:nowrap;background:#fff}
 .wc.all{padding:6px 12px}
 .wc.on{border-color:var(--navy);background:var(--navy-l);color:var(--navy)}
-.kid{display:flex;align-items:center;gap:12px;border-radius:18px;padding:12px 14px;margin-bottom:6px}
+.kidc{display:flex;align-items:center;gap:12px;border-radius:18px;padding:12px 14px;margin-bottom:6px}
 .who{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .who .w{border:1.5px solid var(--line);border-radius:16px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
 .who .w small{font-size:10.5px;color:var(--muted);font-weight:500;margin-top:-4px}
@@ -295,3 +295,89 @@ label.chip{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
 .dep-tenis{background:#EAF6EF;color:#1F7A48}
 .dep-fronton{background:#FDEEE8;color:#C2461C}
 .pareja-info{background:var(--navy-l);color:var(--navy);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.45}
+
+/* =========================================================
+   v3 · fondo cálido, efectos y movimiento
+   ========================================================= */
+:root{--bg:#F6F2EA;--card:#fff}
+body{background:#E7E1D5}
+#app{background:var(--bg)}
+.hdr{background:rgba(246,242,234,.88);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .25s,box-shadow .25s,background .25s}
+body.scrolled .hdr:not(.clear){border-bottom-color:rgba(18,34,58,.08);box-shadow:0 6px 20px rgba(12,58,109,.06)}
+.hdr .sub-t{font-size:13px;font-weight:600;color:var(--muted);flex:1;margin-left:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .2s}
+.hdr .ttl{position:absolute;left:70px;right:120px;text-align:center;font-family:'DM Serif Display',serif;font-size:19px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;pointer-events:none}
+body.titled .hdr .ttl{opacity:1;transform:none}
+body.titled .hdr .sub-t,body.titled .hdr .brand b{opacity:0}
+.brand b{transition:opacity .2s}
+/* cabecera sobre foto: fija y se vuelve sólida al bajar */
+.hdr.clear{position:fixed;top:0;left:50%;right:auto;transform:translateX(-50%);width:100%;max-width:440px;z-index:30;transition:background .3s,color .3s,box-shadow .3s}
+body.scrolled .hdr.clear{background:rgba(246,242,234,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--navy);box-shadow:0 6px 20px rgba(12,58,109,.08)}
+body.scrolled .hdr.clear .lang{border-color:var(--line)}
+body.scrolled .hdr.clear .lang .on{background:var(--navy);color:#fff}
+body.scrolled .hdr.clear .icb{background:var(--navy-l);color:var(--navy)}
+/* barras fijas (pestañas y filtros) */
+.stick{position:sticky;top:var(--hh,66px);z-index:20;background:var(--bg);padding:6px 0 8px;margin:0;transition:box-shadow .25s}
+.stick.inpad{margin:0 -18px;padding:6px 18px 8px}
+.stick .seg{margin:6px 0 4px}
+.stick .whof,.stick .row{margin-bottom:2px}
+.stick.stuck{box-shadow:0 10px 18px -14px rgba(12,58,109,.35)}
+.seg{background:#ECE6DA}
+/* tarjetas blancas sobre el fondo cálido */
+.list{background:var(--card);border-radius:20px;padding:2px 14px;box-shadow:0 1px 0 rgba(18,34,58,.04)}
+.evrow,.tc,.insc,.match,.person,.zone,.opt{background:var(--card);border-color:transparent;box-shadow:0 2px 10px rgba(12,58,109,.05)}
+.chip,.wc{background:var(--card)}
+.chip.on,.wc.on{background:var(--navy)}
+.wc.on{color:#fff}
+.sum,.fact,.mini{background:var(--card)}
+.day{background:var(--card)}
+.slot{border-color:transparent}
+.slot.busy{background:#ECE8E0}
+.field input{background:#fff}
+.q:not(.card){box-shadow:0 10px 30px rgba(12,58,109,.1)}
+.stt{background:transparent}
+.dayh{margin-top:16px}
+/* movimiento al tocar */
+.evrow,.tc,.insc,.q,.opt,.itile,.mine,.chip,.wc,.slot,.day,.btn{transition:transform .18s cubic-bezier(.2,.7,.2,1),box-shadow .2s,background .2s,color .2s}
+.evrow:active,.tc:active,.insc:active,.q:active,.opt:active,.itile:active,.mine:active{transform:scale(.975)}
+.chip:active,.wc:active,.day:active{transform:scale(.94)}
+/* transiciones entre pantallas */
+@keyframes inPush{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes inBack{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+@keyframes inTab{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.view{animation:none}
+.view.in-push{animation:inPush .38s cubic-bezier(.2,.7,.2,1) backwards}
+.view.in-back{animation:inBack .32s cubic-bezier(.2,.7,.2,1) backwards}
+.view.in-tab{animation:inTab .3s ease backwards}
+@keyframes stagIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.stag{animation:stagIn .45s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
+/* barra de pestañas con píldora animada */
+.tabbar{background:rgba(255,255,255,.94)}
+.tabbar a{position:relative}
+.tabbar a svg{position:relative;z-index:1;transition:transform .25s}
+.tabbar a::before{content:"";position:absolute;top:-3px;left:50%;width:54px;height:30px;border-radius:99px;background:var(--navy-l);transform:translateX(-50%) scale(.4);opacity:0;transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .25s}
+.tabbar a.on::before{transform:translateX(-50%) scale(1);opacity:1}
+.tabbar a.on svg{transform:translateY(-1px)}
+/* instalaciones */
+.ihero{position:relative;height:280px;color:#fff}
+.ihero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,30,60,.35),rgba(8,30,60,.8))}
+.ihero .txt{position:absolute;left:20px;right:20px;bottom:20px;z-index:1}
+.ihero .txt span{font-size:14px;opacity:.85}
+.igrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.itile{position:relative;border-radius:20px;overflow:hidden;height:150px;background:var(--card);box-shadow:0 2px 10px rgba(12,58,109,.06)}
+.itile.big{grid-column:1/-1;height:190px}
+.itile .cap{position:absolute;left:0;right:0;bottom:0;padding:30px 14px 12px;color:#fff;background:linear-gradient(180deg,transparent,rgba(8,30,60,.85))}
+.itile .cap b{display:block;font-family:'DM Serif Display',serif;font-weight:400;font-size:20px;line-height:1.1}
+.itile .cap span{font-size:12px;opacity:.85}
+.itile.ico{padding:16px;display:flex;flex-direction:column;justify-content:flex-end}
+.itile.ico .ii{position:absolute;top:14px;left:14px;width:46px;height:46px;border-radius:14px;background:var(--navy-l);color:var(--navy);display:grid;place-items:center}
+.itile.ico .ii svg{width:26px;height:26px}
+.itile.ico b{font-family:'DM Serif Display',serif;font-weight:400;font-size:19px;color:var(--navy);line-height:1.1}
+.itile.ico span{font-size:12px;color:var(--muted)}
+.list.card .it{border-color:var(--line)}
+@media (prefers-reduced-motion:reduce){.stag,.view{animation:none!important}}
+html.shot *,html.shot *::before,html.shot *::after{transition:none!important;animation:none!important}
+/* cambio de cabecera inmediato (sin transición) para que nunca se quede a medias */
+.hdr,.hdr.clear,.hdr .ttl,.hdr .sub-t,.brand b{transition:none!important}
+html.shot .stag,html.shot .view{opacity:1!important;transform:none!important}
+html.shot .hdr,html.shot .tabbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.shot body.scrolled .hdr.clear{background:#F6F2EA!important}
