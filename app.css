@@ -290,3 +290,7 @@ mask:radial-gradient(circle at top left,transparent 18px,#000 19px) top left/51%
 .addbox{border:1.5px dashed #C9CED6;border-radius:18px;padding:12px 14px;margin-top:10px}
 .addbox .field{margin-top:6px}.addbox .field label{margin-top:8px}
 label.chip{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.dep{display:inline-block;align-self:flex-start;width:max-content;font-size:10.5px;font-weight:800;letter-spacing:.12em;padding:2px 7px;border-radius:6px;margin-bottom:3px}
+.dep-padel{background:#E8EEF6;color:#0C3A6D}
+.dep-tenis{background:#EAF6EF;color:#1F7A48}
+.dep-fronton{background:#FDEEE8;color:#C2461C}

@@ -110,7 +110,7 @@ const resSub = r => { const d = fromIso(r.fecha); return cap(DL[d.getDay()]) + '
 function agenda() {
   const items = S.reservas.map(r => ({ k: 'res', id: r.id, quien: r.quien || 'yo', fecha: r.fecha, hora: r.hora, n: resName(r), s: resSub(r), pend: r.pendiente, canc: r.cancelada, r }));
   for (const i of S.inscripciones) {
-    if (i.ev) { const e = EVENTOS.find(x => x.id === i.ev); items.push({ k: 'ev', id: i.id, quien: i.quien, fecha: e.fecha, hora: '00:00', n: e.n, s: e.fechaTxt + (i.pareja ? ' · con ' + i.pareja.split(' ')[0] : '') + (i.cat ? ' · ' + i.cat : ''), ev: e.id }); }
+    if (i.ev) { const e = EVENTOS.find(x => x.id === i.ev); items.push({ k: 'ev', id: i.id, quien: i.quien, fecha: e.fecha, hora: '00:00', n: e.n, dep: e.dep, s: e.fechaTxt + (i.pareja ? ' · con ' + i.pareja.split(' ')[0] : '') + (i.cat ? ' · ' + i.cat : ''), ev: e.id }); }
     if (i.cu) { const c = CURSILLOS.find(x => x.id === i.cu); items.push({ k: 'cu', id: i.id, quien: i.quien, fecha: c.fecha, hora: c.hora, n: c.n, s: c.h }); }
   }
   return items;
@@ -231,10 +231,11 @@ V.inicio = () => page(`
     ${AVISOS.map(a => `<div class="notice"><i></i><div><b>${a.t}</b><div>${a.d}</div></div></div>`).join('')}
   </div>`, 'inicio');
 
+const depTag = d => `<span class="dep dep-${d.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()}">${d.toUpperCase()}</span>`;
 function evRow(e) {
   const d = fromIso(e.fecha), ins = S.inscripciones.filter(i => i.ev === e.id);
   return `<button class="evrow" data-go="#/evento/${e.id}"><div class="im"><img class="ph" src="${e.img}" alt=""><div class="d"><b>${d.getDate()}</b><span>${mon(d)}</span></div></div>
-    <div class="tx"><b>${e.n}</b><span class="muted" style="font-size:12.5px">${e.corto}</span><span class="go ${ins.length ? 'ok' : ''}">${ins.length ? ins.map(i => i.quien === 'yo' ? 'Tú' : persona(i.quien).nombre.split(' ')[0]).join(', ') + ' ✓' : t('apuntarme')}</span></div></button>`;
+    <div class="tx">${depTag(e.dep)}<b>${e.n}</b><span class="muted" style="font-size:12.5px">${e.corto}</span><span class="go ${ins.length ? 'ok' : ''}">${ins.length ? ins.map(i => i.quien === 'yo' ? 'Tú' : persona(i.quien).nombre.split(' ')[0]).join(', ') + ' ✓' : t('apuntarme')}</span></div></button>`;
 }
 
 /* ---------- torneos ---------- */
@@ -248,13 +249,13 @@ V.torneos = arg => {
   if (tz.tab === 'prox') {
     const mias = S.inscripciones.filter(i => i.ev && fil(EVENTOS.find(e => e.id === i.ev)));
     body = (mias.length ? '<div class="k" style="margin-top:0">Tus inscripciones</div>' + mias.map(i => { const e = EVENTOS.find(x => x.id === i.ev), d = fromIso(e.fecha), p = persona(i.quien);
-        return '<button class="insc" data-go="#/evento/' + e.id + '"><div class="dt" style="background:' + p.color + '1a;color:' + p.color + '"><b>' + d.getDate() + '</b><span>' + mon(d) + '</span></div><div><b>' + e.n + '</b><div class="s">' + e.fechaTxt + (i.pareja ? ' · con ' + i.pareja.split(' ')[0] : '') + (i.cat ? ' · ' + i.cat : '') + '</div>' + tagFor(i.quien) + '</div><span class="ok">Inscrito ✓</span></button>'; }).join('') + '<div class="k">Abiertos para apuntarse</div>' : '')
+        return '<button class="insc" data-go="#/evento/' + e.id + '"><div class="dt" style="background:' + p.color + '1a;color:' + p.color + '"><b>' + d.getDate() + '</b><span>' + mon(d) + '</span></div><div>' + depTag(e.dep) + '<b>' + e.n + '</b><div class="s">' + e.fechaTxt + (i.pareja ? ' · con ' + i.pareja.split(' ')[0] : '') + (i.cat ? ' · ' + i.cat : '') + '</div>' + tagFor(i.quien) + '</div><span class="ok">Inscrito ✓</span></button>'; }).join('') + '<div class="k">Abiertos para apuntarse</div>' : '')
       + (EVENTOS.filter(fil).map(evRow).join('') || '<div class="empty">No hay torneos próximos de este deporte</div>');
   }
   else {
     const list = TORNEOS.filter(x => x.estado === (tz.tab === 'juego' ? 'juego' : 'fin') && fil(x));
     body = (tz.tab === 'juego' && mio && fil(mio) ? `<button class="mine" data-go="#/torneo/${mio.id}/partidos"><small>TU PRÓXIMO PARTIDO · ${mio.proximo.ronda.toUpperCase()}</small><div style="font-size:13px;opacity:.85;margin-top:3px">${mio.proximo.cuando}</div><div class="vs"><b>${mio.proximo.a}</b><span class="serif" style="font-size:18px;color:#FFB59A">vs</span><b>${mio.proximo.b}</b></div></button><div class="k">${tz.tab === 'juego' ? 'En juego' : ''}</div>` : '')
-      + (list.map(x => `<button class="tc" data-go="#/torneo/${x.id}"><div class="im"><img class="ph" src="${x.img}" alt=""></div><div class="tx"><b>${x.n}</b><span class="muted" style="font-size:12px">${x.corto}</span><br><span class="st ${x.estado === 'juego' ? 'live' : 'end'}">${x.estado === 'juego' ? '● EN JUEGO' : 'TERMINADO'}</span></div></button>`).join('') || '<div class="empty">No hay torneos aquí ahora mismo</div>');
+      + (list.map(x => `<button class="tc" data-go="#/torneo/${x.id}"><div class="im"><img class="ph" src="${x.img}" alt=""></div><div class="tx">${depTag(x.dep)}<b>${x.n}</b><span class="muted" style="font-size:12px">${x.corto}</span><br><span class="st ${x.estado === 'juego' ? 'live' : 'end'}">${x.estado === 'juego' ? '● EN JUEGO' : 'TERMINADO'}</span></div></button>`).join('') || '<div class="empty">No hay torneos aquí ahora mismo</div>');
   }
   return page(header() + `<div class="pad"><h1 class="pageT" style="margin-top:16px">${t('torneos')}</h1>
     <div class="seg">${[['juego', 'En juego'], ['prox', 'Próximos'], ['fin', 'Terminados']].map(([k, n]) => `<button class="${tz.tab === k ? 'on' : ''}" data-act="tzTab" data-v="${k}">${n}</button>`).join('')}</div>
@@ -347,7 +348,7 @@ V.reservas = () => {
     : i.k === 'ev' ? `<button class="rep" data-go="#/evento/${i.ev}">Ver</button>`
     : i.k === 'cu' ? `<button class="rep" style="color:var(--muted)" data-act="cuBaja" data-id="${i.id}">Baja</button>`
     : `<button class="rep" data-act="cancelar" data-id="${i.id}" style="color:var(--muted)">${t('cancelar')}</button>`;
-  const row = i => { const d = fromIso(i.fecha); return `<div class="it"><div class="dt" ${dtc(i.quien)}><b>${d.getDate()}</b><span>${mon(d)}</span></div><div><b class="t">${i.n}</b><div class="s">${i.s}</div>${resWho === 'todos' ? tagFor(i.quien) : ''}</div>${action(i)}</div>`; };
+  const row = i => { const d = fromIso(i.fecha); return `<div class="it"><div class="dt" ${dtc(i.quien)}><b>${d.getDate()}</b><span>${mon(d)}</span></div><div>${i.dep ? depTag(i.dep) : ''}<b class="t">${i.n}</b><div class="s">${i.s}</div>${resWho === 'todos' ? tagFor(i.quien) : ''}</div>${action(i)}</div>`; };
   let body = '';
   if (resTab === 'prox') {
     if (!prox.length) body = `<div class="empty">No hay reservas próximas.<br><br><button class="btn or" data-act="nueva">Hacer una reserva</button></div>`;
