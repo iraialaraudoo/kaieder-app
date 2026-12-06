@@ -36,7 +36,7 @@ const T = {
   prox: ['Próximamente en el club', 'Laster klubean'], avisos: ['Avisos del club', 'Klubaren oharrak'], verTodo: ['Ver todo', 'Dena ikusi'],
   apuntarme: ['Apuntarme', 'Izena eman'], apuntado: ['Apuntado ✓', 'Izena emanda ✓'],
   misRes: ['Mis reservas', 'Nire erreserbak'], nueva: ['+ Nueva', '+ Berria'], proximas: ['Próximas', 'Hurrengoak'], historial: ['Historial', 'Historia'],
-  tuProx: ['Próxima', 'Hurrengoa'], despues: ['Después', 'Gero'], guardarCal: ['Guardar en calendario', 'Egutegian gorde'], cancelar: ['Cancelar', 'Ezeztatu'],
+  tuProx: ['Próxima', 'Hurrengoa'], despues: ['Próximos días', 'Hurrengo egunak'], guardarCal: ['Guardar en calendario', 'Egutegian gorde'], cancelar: ['Cancelar', 'Ezeztatu'],
   menuDia: ['Menú del día', 'Eguneko menua'], carta: ['Carta', 'Karta'], todos: ['Todos', 'Denak'], yo: ['Yo', 'Ni']
 };
 const t = k => (T[k] || [k, k])[S.lang === 'eu' ? 1 : 0];
@@ -226,9 +226,9 @@ V.torneo = (id, sub) => {
   } else {
     const n = x.parejas.length;
     body = `<div class="muted" style="font-size:13px;margin-bottom:8px">${x.tipo === 'cuadro' ? n + ' parejas · eliminatoria' : 'Liga · 3 puntos por victoria'}</div>
-      <div class="stt hd"><span>#</span><span>${/·/.test(x.parejas[0].n) ? 'PAREJA' : 'JUGADOR'}</span><span>PJ</span><span>PG</span><span>PP</span><span>SETS</span></div>
-      ${x.parejas.map(p => `<div class="stt ${p.mia ? 'mia' : ''} ${p.st === 'Fuera' ? 'out' : ''}"><span class="sd">${p.s}</span><span><b>${p.n}</b><small>${p.mia ? 'Tú · ' : ''}${p.st}</small></span><span>${p.pj}</span><span class="pg">${p.pg}</span><span>${p.pp}</span><span>${p.sf}–${p.sc}</span></div>`).join('')}
-      <p class="muted" style="font-size:11.5px;margin-top:10px">PJ jugados · PG ganados · PP perdidos · SETS a favor–en contra</p>`;
+      <div class="stt hd"><span>#</span><span>${/·/.test(x.parejas[0].n) ? 'PAREJA' : 'JUGADOR'}</span><span>PJ</span><span>PG</span><span>PP</span></div>
+      ${x.parejas.map(p => `<div class="stt ${p.mia ? 'mia' : ''} ${p.st === 'Fuera' ? 'out' : ''}"><span class="sd">${p.s}</span><span><b>${p.n}</b><small>${p.mia ? 'Tú · ' : ''}${p.st}</small></span><span>${p.pj}</span><span class="pg">${p.pg}</span><span>${p.pp}</span></div>`).join('')}
+      <p class="muted" style="font-size:11.5px;margin-top:10px">PJ jugados · PG ganados · PP perdidos</p>`;
   }
   return page(`<div style="padding:16px 18px 0"><div style="display:flex;align-items:center;gap:12px"><button class="back" data-act="back">‹</button><span style="font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.1em">${x.fechas}</span></div>
     <h1 class="pageT" style="font-size:27px;margin-top:10px">${x.n}</h1>

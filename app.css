@@ -270,7 +270,7 @@ mask:radial-gradient(circle at top left,transparent 18px,#000 19px) top left/51%
 .pl .sc{display:flex;gap:6px;font-weight:700}.pl .sc span{width:18px;text-align:center}
 .pl.win{font-weight:700;color:var(--navy)}.pl.lose{color:#9aa3af}
 .match.me{border:1.5px solid var(--orange);background:#FFFBF9}
-.stt{display:grid;grid-template-columns:24px 1fr 28px 28px 28px 40px;gap:4px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line);font-size:13.5px}
+.stt{display:grid;grid-template-columns:24px 1fr 32px 32px 32px;gap:4px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line);font-size:13.5px}
 .stt>span:nth-child(n+3){text-align:center}
 .stt.hd{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.06em;padding-bottom:6px}
 .stt .sd{font-weight:700;color:var(--navy)}
