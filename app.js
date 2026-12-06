@@ -189,7 +189,7 @@ V.activar = () => {
   else {
     const hijoForm = `<form data-form="hijo" class="hform"><div class="row" style="margin-bottom:4px">${[['o', 'Hijo'], ['a', 'Hija']].map(([k, n]) => `<button type="button" class="chip sm ${act.sexo === k ? 'on' : ''}" data-act="sexo" data-v="${k}">${n}</button>`).join('')}</div>
       <div class="field" style="margin-top:8px"><label for="h1">Nombre y apellidos</label><input id="h1" placeholder="Unai ${esc(act.apellidos)}"></div>
-      <div class="field"><label for="h2">Fecha de nacimiento</label><input id="h2" inputmode="numeric" placeholder="dd/mm/aaaa"></div><div class="err" id="errh"></div>
+      <div class="field"><label for="h2">Fecha de nacimiento</label><input id="h2" inputmode="numeric" maxlength="10" data-mask="fecha" placeholder="dd/mm/aaaa"></div><div class="err" id="errh"></div>
       <button class="btn gh" style="margin-top:12px">+ Añadir ${act.sexo === 'a' ? 'hija' : 'hijo'}</button></form>`;
     body = `${step}<h1 class="pageT" style="margin:6px 0 6px">Tu familia en el club</h1><p class="muted">Si tienes hijos, añádelos para poder apuntarlos a cursillos y torneos desde tu app.</p>
       <div class="k nv">¿Tienes hijos que usen el club?</div>
@@ -553,7 +553,7 @@ const A = {
   tieneHijos: el => { act.pareja = ($('#pa') || {}).value || act.pareja; act.tieneHijos = el.dataset.v; render(); },
   sexo: el => { act.pareja = ($('#pa') || {}).value || act.pareja; act.sexo = el.dataset.v; render(); },
   quitarHijo: el => { act.pareja = ($('#pa') || {}).value || act.pareja; act.hijos.splice(+el.dataset.v, 1); render(); },
-  addHijoCuenta: () => sheet(`<div class="serif" style="font-size:28px;color:var(--navy)">Añadir hijo o hija</div><p class="muted" style="font-size:13.5px;margin:4px 0 6px">El club lo comprobará con tu cuota</p><form data-form="hijoCuenta"><div class="row" style="margin-top:10px"><label class="chip sm"><input type="radio" name="sx" value="o" checked> Hijo</label><label class="chip sm"><input type="radio" name="sx" value="a"> Hija</label></div><div class="field"><label for="ch1">Nombre y apellidos</label><input id="ch1"></div><div class="field"><label for="ch2">Fecha de nacimiento</label><input id="ch2" inputmode="numeric" placeholder="dd/mm/aaaa"></div><div class="err" id="errc"></div><button class="btn nv" style="margin-top:14px">Añadir</button></form>`),
+  addHijoCuenta: () => sheet(`<div class="serif" style="font-size:28px;color:var(--navy)">Añadir hijo o hija</div><p class="muted" style="font-size:13.5px;margin:4px 0 6px">El club lo comprobará con tu cuota</p><form data-form="hijoCuenta"><div class="row" style="margin-top:10px"><label class="chip sm"><input type="radio" name="sx" value="o" checked> Hijo</label><label class="chip sm"><input type="radio" name="sx" value="a"> Hija</label></div><div class="field"><label for="ch1">Nombre y apellidos</label><input id="ch1"></div><div class="field"><label for="ch2">Fecha de nacimiento</label><input id="ch2" inputmode="numeric" maxlength="10" data-mask="fecha" placeholder="dd/mm/aaaa"></div><div class="err" id="errc"></div><button class="btn nv" style="margin-top:14px">Añadir</button></form>`),
   actBack: () => { if (act.step > 1) { act.step--; render(); } else go('#/bienvenida'); },
   actFin: () => {
     act.pareja = ($('#pa') || {}).value || '';
@@ -713,6 +713,12 @@ window.addEventListener('hashchange', () => { closeLayers(); const v = location.
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); closeLayers(); go(g.dataset.go); return; }
   const a = e.target.closest('[data-act]'); if (a && A[a.dataset.act]) { e.preventDefault(); A[a.dataset.act](a); }
+});
+/* fecha: pone las / solas mientras escribes (dd/mm/aaaa) */
+document.addEventListener('input', e => {
+  const el = e.target; if (el.dataset.mask !== 'fecha') return;
+  const d = el.value.replace(/\D/g, '').slice(0, 8);
+  el.value = d.length > 4 ? d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4) : d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
 });
 document.addEventListener('submit', e => { const f = e.target.dataset.form; if (f) { e.preventDefault(); F[f](); } });
 /* parallax suave de la foto de portada */
