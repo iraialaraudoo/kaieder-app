@@ -4,10 +4,10 @@
    ========================================================= */
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
-const KEY = 'kaieder_app_v1';
+const KEY = 'kaieder_app_v2';
 
 /* ---------- estado guardado ---------- */
-const S = Object.assign({ logged: false, lang: 'es', reservas: [], inscripciones: [], seeded: false }, JSON.parse(localStorage.getItem(KEY) || '{}'));
+const S = Object.assign({ logged: false, lang: 'es', reservas: [], inscripciones: [], seeded: false, gestion: {} }, JSON.parse(localStorage.getItem(KEY) || '{}'));
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 /* ?demo en la dirección entra directamente (útil para enseñarla en la reunión) */
 if (/[?&]demo\b/.test(location.search)) S.logged = true;
@@ -24,10 +24,11 @@ const MONL = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'a
 const dn = d => DN[S.lang][d.getDay()];
 const mon = d => MON[S.lang][d.getMonth()];
 const rel = d => { const n = Math.round((d - TODAY) / 864e5); return n === 0 ? 'HOY' : n === 1 ? 'MAÑANA' : dn(d).toUpperCase(); };
+const cap = s => s.replace(/^./, c => c.toUpperCase());
 
 /* ---------- textos ES / EU ---------- */
 const T = {
-  inicio: ['Inicio', 'Hasiera'], reservas: ['Reservas', 'Erreserbak'], restaurante: ['Restaurante', 'Jatetxea'], cuenta: ['Mi cuenta', 'Nire kontua'],
+  inicio: ['Inicio', 'Hasiera'], reservas: ['Reservas', 'Erreserbak'], torneos: ['Torneos', 'Txapelketak'], restaurante: ['Restaurante', 'Jatetxea'], cuenta: ['Mi cuenta', 'Nire kontua'],
   carnet: ['Mi carnet', 'Nire txartela'], verQR: ['toca para ver tu QR', 'sakatu zure QRa ikusteko'],
   pista: ['Reservar pista', 'Pista erreserbatu'], pistaS: ['Pádel · tenis · frontón', 'Padela · tenisa · frontoia'],
   mesa: ['Reservar mesa', 'Mahaia erreserbatu'], mesaS: ['Comedor o salita', 'Jangela edo saleta'],
@@ -35,8 +36,8 @@ const T = {
   prox: ['Próximamente en el club', 'Laster klubean'], avisos: ['Avisos del club', 'Klubaren oharrak'], verTodo: ['Ver todo', 'Dena ikusi'],
   apuntarme: ['Apuntarme', 'Izena eman'], apuntado: ['Apuntado ✓', 'Izena emanda ✓'],
   misRes: ['Mis reservas', 'Nire erreserbak'], nueva: ['+ Nueva', '+ Berria'], proximas: ['Próximas', 'Hurrengoak'], historial: ['Historial', 'Historia'],
-  tuProx: ['Tu próxima reserva', 'Zure hurrengo erreserba'], despues: ['Después', 'Gero'], guardarCal: ['Guardar en calendario', 'Egutegian gorde'], cancelar: ['Cancelar', 'Ezeztatu'],
-  menuDia: ['Menú del día', 'Eguneko menua'], carta: ['Carta', 'Karta']
+  tuProx: ['Próxima', 'Hurrengoa'], despues: ['Después', 'Gero'], guardarCal: ['Guardar en calendario', 'Egutegian gorde'], cancelar: ['Cancelar', 'Ezeztatu'],
+  menuDia: ['Menú del día', 'Eguneko menua'], carta: ['Carta', 'Karta'], todos: ['Todos', 'Denak'], yo: ['Yo', 'Ni']
 };
 const t = k => (T[k] || [k, k])[S.lang === 'eu' ? 1 : 0];
 
@@ -46,7 +47,7 @@ const I = {
   fork: '<path d="M6 3v8a2 2 0 0 0 2 2v8M10 3v8M14 3c2 0 3 2 3 5s-1 4-3 4v9"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M5 21c1-4 4-6 7-6s6 2 7 6"/>',
   qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 20h1M17 20h1"/>',
   court: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M3 12h18"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-  house: '<path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/>'
+  house: '<path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/>', trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>'
 };
 const ic = (n, w = 24) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
 
@@ -56,35 +57,50 @@ const hash = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0))
 const go = r => { location.hash = r; };
 let toastT;
 function toast(m) { let el = $('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); } el.textContent = m; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2800); }
+const av = (p, size = 40) => `<span class="av" style="width:${size}px;height:${size}px;background:${p.color};font-size:${Math.round(size * .34)}px">${p.ini}</span>`;
+const tagFor = id => { const p = persona(id); return `<span class="for" style="background:${p.color}1a;color:${p.color}">${av(p, 18)}${id === 'yo' ? 'Tú' : p.nombre.split(' ')[0]}</span>`; };
 
 /* Reservas de ejemplo la primera vez */
 if (!S.seeded) {
   S.reservas = [
-    { id: 'r1', tipo: 'pista', pista: 'padel', fecha: iso(addDays(TODAY, 1)), hora: '18:00' },
-    { id: 'r2', tipo: 'mesa', fecha: iso(addDays(TODAY, 3)), hora: '14:00', pax: 4, zona: 'Comedor' },
-    { id: 'r3', tipo: 'pista', pista: 'tenis_abajo', fecha: iso(addDays(TODAY, 6)), hora: '10:30' },
-    { id: 'r4', tipo: 'txoko', fecha: iso(addDays(TODAY, 14)), hora: '14:00', pax: 12, zona: 'Txoko Zaharra', pendiente: true },
-    { id: 'h1', tipo: 'pista', pista: 'padel', fecha: iso(addDays(TODAY, -3)), hora: '18:00' },
-    { id: 'h2', tipo: 'mesa', fecha: iso(addDays(TODAY, -5)), hora: '14:00', pax: 2, zona: 'Comedor' },
-    { id: 'h3', tipo: 'pista', pista: 'tenis_arriba', fecha: iso(addDays(TODAY, -8)), hora: '10:30' },
-    { id: 'h4', tipo: 'pista', pista: 'fronton_cub', fecha: iso(addDays(TODAY, -14)), hora: '12:00', cancelada: true }
+    { id: 'r1', quien: 'yo', tipo: 'pista', pista: 'padel', fecha: iso(addDays(TODAY, 1)), hora: '18:00' },
+    { id: 'r2', quien: 'yo', tipo: 'mesa', fecha: iso(addDays(TODAY, 3)), hora: '14:00', pax: 4, zona: 'Comedor' },
+    { id: 'r5', quien: 'unai', tipo: 'clase', nombre: 'Clase de tenis', lugar: 'Tenis abajo', fecha: iso(addDays(TODAY, 4)), hora: '17:00' },
+    { id: 'r3', quien: 'yo', tipo: 'pista', pista: 'tenis_abajo', fecha: iso(addDays(TODAY, 6)), hora: '10:00' },
+    { id: 'r4', quien: 'yo', tipo: 'txoko', fecha: iso(addDays(TODAY, 14)), hora: '14:00', pax: 12, zona: 'Txoko Zaharra', pendiente: true },
+    { id: 'h1', quien: 'yo', tipo: 'pista', pista: 'padel', fecha: iso(addDays(TODAY, -3)), hora: '18:00' },
+    { id: 'h2', quien: 'yo', tipo: 'mesa', fecha: iso(addDays(TODAY, -5)), hora: '14:00', pax: 2, zona: 'Comedor' },
+    { id: 'h5', quien: 'unai', tipo: 'clase', nombre: 'Clase de tenis', lugar: 'Tenis abajo', fecha: iso(addDays(TODAY, -3)), hora: '17:00' },
+    { id: 'h3', quien: 'yo', tipo: 'pista', pista: 'tenis_arriba', fecha: iso(addDays(TODAY, -8)), hora: '10:00' },
+    { id: 'h4', quien: 'yo', tipo: 'pista', pista: 'fronton_cub', fecha: iso(addDays(TODAY, -14)), hora: '12:00', cancelada: true }
   ];
+  S.inscripciones = [{ id: 'c1', cu: 'nadar', quien: 'lucia' }];
   S.seeded = true; save();
 }
-const resName = r => r.tipo === 'pista' ? PISTAS.find(p => p.id === r.pista).n : r.tipo === 'mesa' ? 'Mesa · Restaurante' : r.tipo === 'clase' ? 'Clase particular' : 'Txoko Zaharra';
-const resSub = r => { const d = fromIso(r.fecha); return DL[d.getDay()].replace(/^./, c => c.toUpperCase()) + ' · ' + r.hora + (r.tipo === 'pista' ? ' – 1 h 30' : '') + (r.pax ? ' · ' + r.pax + ' pers.' : '') + (r.tipo === 'mesa' ? ' · ' + r.zona : ''); };
+const resName = r => r.tipo === 'pista' ? PISTAS.find(p => p.id === r.pista).n : r.tipo === 'mesa' ? 'Mesa · Restaurante' : r.tipo === 'clase' ? r.nombre : 'Txoko Zaharra';
+const resSub = r => { const d = fromIso(r.fecha); return cap(DL[d.getDay()]) + ' · ' + r.hora + (r.tipo === 'pista' ? ' – ' + finHora(r.hora) : '') + (r.pax ? ' · ' + r.pax + ' pers.' : '') + (r.tipo === 'mesa' ? ' · ' + r.zona : '') + (r.lugar ? ' · ' + r.lugar : ''); };
+
+/* Todo lo de la familia (reservas + inscripciones) en una lista común */
+function agenda() {
+  const items = S.reservas.map(r => ({ k: 'res', id: r.id, quien: r.quien || 'yo', fecha: r.fecha, hora: r.hora, n: resName(r), s: resSub(r), pend: r.pendiente, canc: r.cancelada, r }));
+  for (const i of S.inscripciones) {
+    if (i.ev) { const e = EVENTOS.find(x => x.id === i.ev); items.push({ k: 'ev', id: i.id, quien: i.quien, fecha: e.fecha, hora: '00:00', n: e.n, s: e.fechaTxt + (i.pareja ? ' · con ' + i.pareja.split(' ')[0] : '') + (i.cat ? ' · ' + i.cat : ''), ev: e.id }); }
+    if (i.cu) { const c = CURSILLOS.find(x => x.id === i.cu); items.push({ k: 'cu', id: i.id, quien: i.quien, fecha: c.fecha, hora: c.hora, n: c.n, s: c.h }); }
+  }
+  return items;
+}
 
 /* ---------- piezas comunes ---------- */
 function header(opts = {}) {
   return `<header class="hdr ${opts.clear ? 'clear' : ''}">
     ${opts.back ? `<button class="back" data-act="back" aria-label="Volver">‹</button>` : `<div class="brand"><img src="img/logo.png" alt="Kai Eder"><b>Kai Eder</b></div>`}
-    ${opts.title ? `<span style="font-size:13px;font-weight:600;color:var(--muted);flex:1;margin-left:12px">${opts.title}</span>` : ''}
+    ${opts.title ? `<span style="font-size:13px;font-weight:600;color:var(--muted);flex:1;margin-left:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${opts.title}</span>` : ''}
     <div class="r"><div class="lang"><button data-act="lang" data-l="es" class="${S.lang === 'es' ? 'on' : ''}">ES</button><button data-act="lang" data-l="eu" class="${S.lang === 'eu' ? 'on' : ''}">EU</button></div>
     <button class="icb" data-act="menu" aria-label="Menú">${ic('menu', 20)}</button></div></header>`;
 }
 function tabbar(active) {
-  const tabs = [['inicio', 'home', '#/inicio'], ['reservas', 'cal', '#/reservas'], ['restaurante', 'fork', '#/restaurante'], ['cuenta', 'user', '#/cuenta']];
-  return `<nav class="tabbar">${tabs.map(([k, i, h]) => `<a href="${h}" class="${active === k ? 'on' : ''}">${ic(i)}${t(k)}</a>`).join('')}</nav>`;
+  const tabs = [['inicio', 'home', '#/inicio'], ['reservas', 'cal', '#/reservas'], ['torneos', 'trophy', '#/torneos'], ['restaurante', 'fork', '#/restaurante'], ['cuenta', 'user', '#/cuenta']];
+  return `<nav class="tabbar">${tabs.map(([k, i, h]) => `<a href="${h}" class="${active === k ? 'on' : ''}">${ic(i, 23)}${t(k)}</a>`).join('')}</nav>`;
 }
 const page = (html, tab, cls = '') => `<div class="view ${tab ? '' : 'noTab'} ${cls}">${html}</div>${tab ? tabbar(tab) : ''}`;
 
@@ -96,15 +112,16 @@ const V = {};
 /* ---------- acceso ---------- */
 V.bienvenida = () => `<div class="welcome">
   <div class="bg"><img class="ph" src="img/Terraza-ria.jpg" style="object-position:35% 50%" alt=""></div>
-  <div style="position:absolute;top:18px;right:18px" class="lang" ><button data-act="lang" data-l="es" class="${S.lang === 'es' ? 'on' : ''}" style="${S.lang === 'es' ? 'background:#fff;color:var(--navy)' : 'color:#fff'}">ES</button><button data-act="lang" data-l="eu" class="${S.lang === 'eu' ? 'on' : ''}" style="${S.lang === 'eu' ? 'background:#fff;color:var(--navy)' : 'color:#fff'}">EU</button></div>
+  <div style="position:absolute;top:18px;right:18px" class="lang"><button data-act="lang" data-l="es" style="${S.lang === 'es' ? 'background:#fff;color:var(--navy)' : 'color:#fff'}">ES</button><button data-act="lang" data-l="eu" style="${S.lang === 'eu' ? 'background:#fff;color:var(--navy)' : 'color:#fff'}">EU</button></div>
   <div class="in">
     <img class="logo" src="img/logo.png" alt="Club Kai Eder">
     <div class="eyebrow" style="margin-top:22px;opacity:.85">Club Kai Eder · Plentzia</div>
     <h1>Bienvenido<br>a tu club</h1>
     <p style="font-size:15px;opacity:.85;margin-bottom:28px">Reserva pistas y mesa, apúntate a torneos y lleva tu carnet en el móvil.</p>
     <button class="btn or" data-go="#/entrar">Ya tengo cuenta</button>
-    <button class="btn line" data-go="#/activar">Es mi primera vez · Activar cuenta</button>
-    <p style="font-size:13px;opacity:.7;text-align:center;margin-top:18px">¿No eres socio? Conoce el club en kaieder.com</p><p style="font-size:11px;opacity:.5;text-align:center;margin-top:8px;letter-spacing:.06em">PROTOTIPO DE PROPUESTA · DATOS DE EJEMPLO</p>
+    <button class="btn line" data-act="empezarActivar">Es mi primera vez · Activar cuenta</button>
+    <p style="font-size:13px;opacity:.7;text-align:center;margin-top:18px">¿No eres socio? Conoce el club en kaieder.com</p>
+    <p style="font-size:11px;opacity:.5;text-align:center;margin-top:8px;letter-spacing:.06em">PROTOTIPO DE PROPUESTA · DATOS DE EJEMPLO</p>
   </div></div>`;
 
 V.entrar = () => page(`<div style="padding:16px 22px">
@@ -113,28 +130,34 @@ V.entrar = () => page(`<div style="padding:16px 22px">
   <h1 class="pageT" style="font-size:36px;margin:16px 0 6px">Hola de nuevo</h1>
   <p class="muted">Entra con tus datos de socio</p>
   <form data-form="login">
-    <div class="field"><label for="u">Nº de socio o DNI</label><input id="u" inputmode="text" autocomplete="username" placeholder="1482"></div>
+    <div class="field"><label for="u">Nº de socio o DNI</label><input id="u" autocomplete="username" placeholder="1482"></div>
     <div class="field"><label for="p">Contraseña</label><input id="p" type="password" autocomplete="current-password" placeholder="••••••••"></div>
     <div class="err" id="err"></div>
     <p style="text-align:right;font-size:14px;font-weight:600;color:var(--navy)"><a data-act="olvido">¿Has olvidado tu contraseña?</a></p>
     <button class="btn nv" style="margin-top:28px" type="submit">Entrar</button>
   </form>
   <p class="muted" style="text-align:center;font-size:13px;margin-top:22px">Prototipo: escribe cualquier número y contraseña</p>
-  <p class="muted" style="text-align:center;font-size:13px;margin-top:22px">¿Es tu primera vez? <a data-go="#/activar" style="color:var(--orange);font-weight:700">Activar mi cuenta</a></p>
+  <p class="muted" style="text-align:center;font-size:13px;margin-top:22px">¿Es tu primera vez? <a data-act="empezarActivar" style="color:var(--orange);font-weight:700">Activar mi cuenta</a></p>
 </div>`);
 
 let act = { step: 1 };
 V.activar = () => {
   const s = act.step;
-  const body = s === 1 ? `<h1 class="pageT" style="margin:18px 0 6px">Activa tu cuenta</h1><p class="muted">Escribe tu número de socio o tu DNI. Te enviaremos un código por SMS al teléfono que tiene el club.</p>
-      <form data-form="act1"><div class="field"><label for="a1">Nº de socio o DNI</label><input id="a1" placeholder="1482"></div><div class="err" id="err"></div><button class="btn nv" style="margin-top:20px">Enviarme el código</button></form>`
-    : s === 2 ? `<h1 class="pageT" style="margin:18px 0 6px">Escribe el código</h1><p class="muted">Lo hemos enviado por SMS al ${SOCIO.tel}</p>
+  const step = `<div class="pill" style="margin-top:18px;background:none;padding:0;letter-spacing:.12em">PASO ${s} DE 4</div>`;
+  const body = s === 1 ? `${step}<h1 class="pageT" style="margin:6px 0 6px">¿Quién eres?</h1><p class="muted">Escribe tu número de socio o tu DNI. Así te encontramos en la lista del club.</p>
+      <form data-form="act1"><div class="field"><label for="a1">Nº de socio o DNI</label><input id="a1" placeholder="1482"></div><div class="err" id="err"></div><p class="muted" style="font-size:13px;margin-top:10px">Te enviaremos un código al teléfono que tiene el club</p><button class="btn nv" style="margin-top:20px">Continuar</button></form>`
+    : s === 2 ? `${step}<h1 class="pageT" style="margin:6px 0 6px">Hola, ${SOCIO.nombre.split(' ')[0]}</h1><p class="muted">Te hemos enviado un código por SMS al ${SOCIO.tel} para comprobar que eres tú.</p>
       <form data-form="act2"><div class="field"><label for="a2">Código de 6 cifras</label><input id="a2" inputmode="numeric" maxlength="6" placeholder="123456" style="letter-spacing:.4em;font-size:22px;text-align:center"></div><div class="err" id="err"></div><button class="btn nv" style="margin-top:20px">Continuar</button></form>
-      <p class="muted" style="font-size:13px;margin-top:16px;text-align:center">Prototipo: vale cualquier código de 6 cifras</p>`
-    : `<h1 class="pageT" style="margin:18px 0 6px">Crea tu contraseña</h1><p class="muted">Solo la sabrás tú. Ni el club la conoce.</p>
-      <form data-form="act3"><div class="field"><label for="a3">Nueva contraseña</label><input id="a3" type="password" placeholder="Mínimo 8 caracteres"></div><div class="err" id="err"></div><button class="btn or" style="margin-top:20px">Activar mi cuenta</button></form>`;
+      <p class="muted" style="font-size:13px;margin-top:16px;text-align:center">Prototipo: vale cualquier código de 6 cifras<br>¿Has cambiado de teléfono? Llama a la oficina: 94 677 08 76</p>`
+    : s === 3 ? `${step}<h1 class="pageT" style="margin:6px 0 6px">Crea tu contraseña</h1><p class="muted">Solo la sabrás tú, ni el club la conoce. La usarás si cambias de móvil.</p>
+      <form data-form="act3"><div class="field"><label for="a3">Contraseña</label><input id="a3" type="password" placeholder="Mínimo 8 caracteres"></div><div class="err" id="err"></div><button class="btn nv" style="margin-top:20px">Continuar</button></form>`
+    : `${step}<h1 class="pageT" style="margin:6px 0 6px">Tu familia en el club</h1><p class="muted">Según el club, en tu cuota estáis estas personas. Desde tu app podrás apuntar y reservar para tus hijos.</p>
+      <div class="k nv">Adultos</div>${FAMILIA.filter(f => f.adulto).map(f => `<div class="person" style="margin-bottom:8px">${av(f)}<div><b>${f.nombre}</b><div class="muted" style="font-size:12.5px">${f.id === 'yo' ? 'Titular · tú' : f.rel + ' · gestiona también a los hijos'}</div></div></div>`).join('')}
+      <div class="k nv">Hijos</div>${FAMILIA.filter(f => !f.adulto).map(f => `<div class="person" style="margin-bottom:8px">${av(f)}<div style="flex:1"><b>${f.nombre}</b><div class="muted" style="font-size:12.5px">${f.edad} años</div></div><span style="color:var(--green);font-weight:700">✓</span></div>`).join('')}
+      <p class="muted" style="font-size:13px;margin-top:6px">¿Falta alguien o algo está mal? <a data-act="avisarClub" style="color:var(--navy);font-weight:700">Avisar al club</a></p>
+      <button class="btn or" style="margin-top:20px" data-act="actFin">Todo correcto · Entrar</button>`;
   return page(`<div style="padding:16px 22px"><button class="back" data-act="actBack">‹</button>
-    <div style="display:flex;gap:6px;margin-top:20px">${[1, 2, 3].map(i => `<i style="flex:1;height:4px;border-radius:9px;background:${i <= s ? 'var(--navy)' : 'var(--line)'}"></i>`).join('')}</div>${body}</div>`);
+    <div style="display:flex;gap:6px;margin-top:20px">${[1, 2, 3, 4].map(i => `<i style="flex:1;height:4px;border-radius:9px;background:${i <= s ? 'var(--navy)' : 'var(--line)'}"></i>`).join('')}</div>${body}</div>`);
 };
 
 /* ---------- inicio ---------- */
@@ -150,82 +173,144 @@ V.inicio = () => page(`
     <button class="q" data-go="#/mesa"><div class="ic">${ic('fork')}</div><b>${t('mesa')}</b><span>${t('mesaS')}</span></button>
   </div>
   <div class="pad">
-    ${EVENTOS.length ? `<div style="display:flex;justify-content:space-between;align-items:center;margin:26px 0 10px"><span class="k" style="margin:0">${t('prox')}</span><a data-go="#/agenda" style="font-size:13px;font-weight:700;color:var(--navy)">${t('verTodo')}</a></div>
+    ${EVENTOS.length ? `<div style="display:flex;justify-content:space-between;align-items:center;margin:26px 0 10px"><span class="k" style="margin:0">${t('prox')}</span><a data-go="#/torneos/proximos" style="font-size:13px;font-weight:700;color:var(--navy)">${t('verTodo')}</a></div>
     ${EVENTOS.map(evRow).join('')}` : ''}
     <div class="k">${t('avisos')}</div>
     ${AVISOS.map(a => `<div class="notice"><i></i><div><b>${a.t}</b><div>${a.d}</div></div></div>`).join('')}
   </div>`, 'inicio');
 
 function evRow(e) {
-  const d = fromIso(e.fecha), ins = S.inscripciones.some(i => i.ev === e.id);
+  const d = fromIso(e.fecha), ins = S.inscripciones.filter(i => i.ev === e.id);
   return `<button class="evrow" data-go="#/evento/${e.id}"><div class="im"><img class="ph" src="${e.img}" alt=""><div class="d"><b>${d.getDate()}</b><span>${mon(d)}</span></div></div>
-    <div class="tx"><b>${e.n}</b><span class="muted" style="font-size:12.5px">${e.corto}</span><span class="go ${ins ? 'ok' : ''}">${ins ? t('apuntado') : t('apuntarme')}</span></div></button>`;
+    <div class="tx"><b>${e.n}</b><span class="muted" style="font-size:12.5px">${e.corto}</span><span class="go ${ins.length ? 'ok' : ''}">${ins.length ? ins.map(i => i.quien === 'yo' ? 'Tú' : persona(i.quien).nombre.split(' ')[0]).join(', ') + ' ✓' : t('apuntarme')}</span></div></button>`;
 }
 
-V.agenda = () => page(header({ back: true, title: 'Agenda y torneos' }) + `<div class="pad"><h1 class="pageT" style="margin:18px 0 14px">Agenda y torneos</h1>${EVENTOS.map(evRow).join('')}</div>`, 'inicio');
+/* ---------- torneos ---------- */
+let tz = { tab: 'juego', dep: 'Todos' };
+V.torneos = arg => {
+  if (arg === 'proximos') { tz.tab = 'prox'; history.replaceState(null, '', '#/torneos'); }
+  const deps = ['Todos', 'Pádel', 'Tenis', 'Frontón'];
+  const fil = x => tz.dep === 'Todos' || x.dep === tz.dep;
+  const mio = TORNEOS.find(x => x.estado === 'juego' && x.proximo);
+  let body = '';
+  if (tz.tab === 'prox') body = EVENTOS.filter(fil).map(evRow).join('') || '<div class="empty">No hay torneos próximos de este deporte</div>';
+  else {
+    const list = TORNEOS.filter(x => x.estado === (tz.tab === 'juego' ? 'juego' : 'fin') && fil(x));
+    body = (tz.tab === 'juego' && mio && fil(mio) ? `<button class="mine" data-go="#/torneo/${mio.id}/partidos"><small>TU PRÓXIMO PARTIDO · ${mio.proximo.ronda.toUpperCase()}</small><div style="font-size:13px;opacity:.85;margin-top:3px">${mio.proximo.cuando}</div><div class="vs"><b>${mio.proximo.a}</b><span class="serif" style="font-size:18px;color:#FFB59A">vs</span><b>${mio.proximo.b}</b></div></button><div class="k">${tz.tab === 'juego' ? 'En juego' : ''}</div>` : '')
+      + (list.map(x => `<button class="tc" data-go="#/torneo/${x.id}"><div class="im"><img class="ph" src="${x.img}" alt=""></div><div class="tx"><b>${x.n}</b><span class="muted" style="font-size:12px">${x.corto}</span><br><span class="st ${x.estado === 'juego' ? 'live' : 'end'}">${x.estado === 'juego' ? '● EN JUEGO' : 'TERMINADO'}</span></div></button>`).join('') || '<div class="empty">No hay torneos aquí ahora mismo</div>');
+  }
+  return page(header() + `<div class="pad"><h1 class="pageT" style="margin-top:16px">${t('torneos')}</h1>
+    <div class="seg">${[['juego', 'En juego'], ['prox', 'Próximos'], ['fin', 'Terminados']].map(([k, n]) => `<button class="${tz.tab === k ? 'on' : ''}" data-act="tzTab" data-v="${k}">${n}</button>`).join('')}</div>
+    <div class="row" style="margin-bottom:14px">${deps.map(d => `<button class="chip sm ${tz.dep === d ? 'on' : ''}" data-act="tzDep" data-v="${d}">${d}</button>`).join('')}</div>${body}</div>`, 'torneos');
+};
+V.torneo = (id, sub) => {
+  const x = TORNEOS.find(z => z.id === id); if (!x) return V.torneos();
+  const tabs = x.tipo === 'cuadro' ? [['cuadro', 'Cuadro'], ['partidos', 'Partidos'], ['parejas', 'Parejas']] : [['partidos', 'Partidos'], ['parejas', 'Clasificación']];
+  sub = tabs.some(([k]) => k === sub) ? sub : tabs[0][0];
+  let body = '';
+  if (sub === 'cuadro') {
+    body = `<div class="br">${x.rondas.map(([rn, ms]) => `<div><div class="rh">${rn.toUpperCase()}</div><div class="rd">${ms.map(([a, b, sa, sb, w, when]) => {
+      const me = a === 'Basterra' || b === 'Basterra';
+      const line = (n, sc, win, mine) => `<div class="${mine ? 'mee' : win === true ? 'w' : win === false ? 'l' : ''} ${/Ganador/.test(n) ? 'p' : ''}"><span>${n}</span><span>${sc}</span></div>`;
+      return `<div class="m ${me ? 'me' : ''}">${line(a, sa, w ? w === 1 : null, a === 'Basterra')}${line(b, sb, w ? w === 2 : null, b === 'Basterra')}${when ? `<div class="p" style="font-size:10px;justify-content:center">${when}</div>` : ''}</div>`;
+    }).join('')}</div></div>`).join('')}</div><p class="muted" style="font-size:12px;margin-top:6px">● En naranja, tu pareja · cada pareja aparece con el apellido del primer jugador</p>`;
+  } else if (sub === 'partidos') {
+    body = x.partidos.map(([dia, ms]) => `<div class="dayh">${dia}</div>${ms.map(([h, a, b, sa, sb, w, me]) => `<div class="match ${me ? 'me' : ''}"><div class="t"><span>${h}</span><span style="color:${w ? 'var(--green)' : me ? 'var(--orange)' : 'var(--muted)'}">${w ? 'Final' : me ? 'Tu partido' : 'Pendiente'}</span></div>
+      <div class="pl ${w === 1 ? 'win' : w === 2 ? 'lose' : ''}"><span>${a}</span><span class="sc">${sa ? sa.map(n => `<span>${n}</span>`).join('') : '<span>–</span>'}</span></div>
+      <div class="pl ${w === 2 ? 'win' : w === 1 ? 'lose' : ''}"><span>${b}</span><span class="sc">${sb ? sb.map(n => `<span>${n}</span>`).join('') : '<span>–</span>'}</span></div></div>`).join('')}`).join('');
+  } else {
+    const n = x.parejas.length;
+    body = `<div class="muted" style="font-size:13px;margin-bottom:8px">${x.tipo === 'cuadro' ? n + ' parejas · eliminatoria' : 'Liga · 3 puntos por victoria'}</div>
+      <div class="stt hd"><span>#</span><span>${/·/.test(x.parejas[0].n) ? 'PAREJA' : 'JUGADOR'}</span><span>PJ</span><span>PG</span><span>PP</span><span>SETS</span></div>
+      ${x.parejas.map(p => `<div class="stt ${p.mia ? 'mia' : ''} ${p.st === 'Fuera' ? 'out' : ''}"><span class="sd">${p.s}</span><span><b>${p.n}</b><small>${p.mia ? 'Tú · ' : ''}${p.st}</small></span><span>${p.pj}</span><span class="pg">${p.pg}</span><span>${p.pp}</span><span>${p.sf}–${p.sc}</span></div>`).join('')}
+      <p class="muted" style="font-size:11.5px;margin-top:10px">PJ jugados · PG ganados · PP perdidos · SETS a favor–en contra</p>`;
+  }
+  return page(`<div style="padding:16px 18px 0"><div style="display:flex;align-items:center;gap:12px"><button class="back" data-act="back">‹</button><span style="font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.1em">${x.fechas}</span></div>
+    <h1 class="pageT" style="font-size:27px;margin-top:10px">${x.n}</h1>
+    <div class="seg">${tabs.map(([k, nm]) => `<button class="${sub === k ? 'on' : ''}" data-go="#/torneo/${x.id}/${k}">${nm}</button>`).join('')}</div>${body}</div>`, 'torneos');
+};
 
-/* ---------- evento ---------- */
+/* ---------- evento (inscripción) ---------- */
 V.evento = id => {
   const e = EVENTOS.find(x => x.id === id); if (!e) return V.inicio();
-  const ins = S.inscripciones.some(i => i.ev === e.id);
+  const ins = S.inscripciones.filter(i => i.ev === e.id);
   return page(`<div class="ehero"><img class="ph" src="${e.img}" alt=""><button class="back" data-act="back" style="position:absolute;top:16px;left:18px;z-index:2;background:#fff">‹</button></div>
   <div class="ebody">
-    <span class="pill">${ins ? 'YA ESTÁS APUNTADO' : 'INSCRIPCIÓN ABIERTA'}</span>
+    <span class="pill">${ins.length ? 'YA HAY ALGUIEN DE TU FAMILIA APUNTADO' : 'INSCRIPCIÓN ABIERTA'}</span>
     <h1 class="pageT" style="margin:10px 0 6px">${e.n}</h1>
     <p class="muted" style="font-size:14px">${e.desc}</p>
     <div class="facts">
       <div class="fact"><small>CUÁNDO</small><b>${e.fechaTxt}</b></div>
       <div class="fact"><small>APÚNTATE HASTA</small><b>${e.hasta}</b><span>o hasta llenar plazas</span></div>
       <div class="fact"><small>PRECIO</small><b>${e.precio}</b><span>${e.precioTxt}</span></div>
-      <div class="fact"><small>PLAZAS</small><b>${e.ocupadas + (ins ? 1 : 0)} de ${e.plazas}</b><div class="pbar"><i style="width:${Math.round((e.ocupadas + (ins ? 1 : 0)) / e.plazas * 100)}%"></i></div></div>
+      <div class="fact"><small>PLAZAS</small><b>${e.ocupadas + ins.length} de ${e.plazas}</b><div class="pbar"><i style="width:${Math.round((e.ocupadas + ins.length) / e.plazas * 100)}%"></i></div></div>
     </div>
+    ${ins.length ? `<div class="k">Apuntados de tu familia</div>${ins.map(i => `<div class="person" style="margin-bottom:8px">${av(persona(i.quien))}<div style="flex:1"><b>${persona(i.quien).nombre}</b><div class="muted" style="font-size:12.5px">${i.pareja ? 'Con ' + i.pareja + ' · ' : ''}${i.cat || i.nivel}</div></div><button class="rep" data-act="desapuntar" data-id="${i.id}" style="color:var(--muted)">Cancelar</button></div>`).join('')}` : ''}
     <div style="margin:16px 0 120px;font-size:14px;line-height:1.9">${e.incluye.map(x => `<div>✓ ${x}</div>`).join('')}</div>
   </div>
-  <div class="bar low">${ins ? `<button class="btn gh" style="background:#fff" data-act="desapuntar" data-ev="${e.id}">Ya estás apuntado · Cancelar inscripción</button>` : `<button class="btn or" data-go="#/apuntarme/${e.id}">${t('apuntarme')}</button>`}</div>`);
+  <div class="bar low"><button class="btn or" data-act="irApuntar" data-ev="${e.id}">${ins.length ? 'Apuntar a otra persona' : t('apuntarme')}</button></div>`);
 };
 
-let ap = { pareja: null, nivel: 'Medio', q: '' };
+let ap = { quien: 'yo', pareja: null, nivel: 'Medio', q: '', cat: null };
+const puede = (e, p) => p.edad >= e.edad[0] && p.edad <= e.edad[1];
 V.apuntarme = id => {
   const e = EVENTOS.find(x => x.id === id);
+  const ya = S.inscripciones.filter(i => i.ev === e.id).map(i => i.quien);
+  if (!puede(e, persona(ap.quien)) || ya.includes(ap.quien)) ap.quien = (FAMILIA.find(f => puede(e, f) && !ya.includes(f.id)) || FAMILIA[0]).id;
+  const yo = persona(ap.quien);
+  const cats = e.cats ? e.cats.filter(([, a, b]) => yo.edad >= a && yo.edad <= b).map(c => c[0]) : null;
+  if (cats) ap.cat = cats[0];
   const res = ap.q.length ? SOCIOS.filter(([n, num]) => (n + num).toLowerCase().includes(ap.q.toLowerCase())).slice(0, 4) : [];
+  const ini = n => n.split(' ').map(w => w[0]).join('');
   return page(header({ back: true, title: e.n }) + `<div class="pad">
     <h1 class="pageT" style="margin:16px 0 4px">${t('apuntarme')}</h1><p class="muted" style="font-size:14px">${e.fechaTxt}</p>
-    <div class="k nv">Tú</div>
-    <div class="person on"><div class="av">${SOCIO.ini}</div><div><b>${SOCIO.nombre}</b><div class="muted" style="font-size:12.5px">Socio ${SOCIO.num}</div></div></div>
-    ${e.pareja ? `<div class="k nv">Tu pareja</div><p class="muted" style="font-size:13px;margin:-4px 0 8px">Tu pareja también tiene que ser socio</p>
-      ${ap.pareja ? `<div class="person on"><div class="av" style="background:var(--orange)">${ap.pareja[0].split(' ').map(w => w[0]).join('')}</div><div style="flex:1"><b>${ap.pareja[0]}</b><div class="muted" style="font-size:12.5px">Socio ${ap.pareja[1]}</div></div><button data-act="quitarPareja" style="color:var(--muted);font-size:20px">×</button></div>`
+    <div class="k nv">¿A quién apuntas?</div>
+    <div class="who">${FAMILIA.map(f => { const ok = puede(e, f) && !ya.includes(f.id); return `<button class="w ${ap.quien === f.id ? 'on' : ''} ${ok ? '' : 'off'}" data-act="apQuien" data-v="${f.id}">${av(f)}<span>${f.id === 'yo' ? t('yo') : f.nombre.split(' ')[0]}</span>${f.adulto ? '' : `<small>${f.edad} años</small>`}</button>`; }).join('')}</div>
+    ${FAMILIA.some(f => !puede(e, f)) ? `<p class="muted" style="font-size:12.5px;margin-top:8px">${FAMILIA.filter(f => !puede(e, f)).map(f => f.nombre.split(' ')[0]).join(' y ')} no ${FAMILIA.filter(f => !puede(e, f)).length > 1 ? 'tienen' : 'tiene'} edad para este torneo</p>` : ''}
+    ${e.pareja ? `<div class="k nv">Su pareja</div><p class="muted" style="font-size:13px;margin:-4px 0 8px">La pareja también tiene que ser socio</p>
+      ${ap.pareja ? `<div class="person on">${av({ ini: ini(ap.pareja[0]), color: '#F05A28' })}<div style="flex:1"><b>${ap.pareja[0]}</b><div class="muted" style="font-size:12.5px">Socio ${ap.pareja[1]}</div></div><button data-act="quitarPareja" style="color:var(--muted);font-size:20px">×</button></div>`
       : `<div class="field" style="margin-top:0"><input id="buscar" placeholder="Buscar por nombre o nº de socio" value="${esc(ap.q)}" autocomplete="off"></div>
-      <div id="resultados">${res.map(([n, num]) => `<button class="person" style="margin-top:8px" data-act="elegirPareja" data-n="${n}" data-num="${num}"><div class="av" style="background:var(--orange)">${n.split(' ').map(w => w[0]).join('')}</div><div><b>${n}</b><div class="muted" style="font-size:12.5px">Socio ${num}</div></div></button>`).join('')}</div>`}` : ''}
-    <div class="k nv">Tu nivel</div>
-    <div class="row">${['Iniciación', 'Medio', 'Avanzado'].map(n => `<button class="chip ${ap.nivel === n ? 'on' : ''}" data-act="nivel" data-v="${n}">${n}</button>`).join('')}</div>
-    <div class="sum"><span>Cuándo</span><b>${e.fechaTxt}</b><span>Precio</span><b>${e.precio} · cargo en cuota</b></div>
+      <div>${res.map(([n, num]) => `<button class="person" style="margin-top:8px" data-act="elegirPareja" data-n="${n}" data-num="${num}">${av({ ini: ini(n), color: '#F05A28' })}<div><b>${n}</b><div class="muted" style="font-size:12.5px">Socio ${num}</div></div></button>`).join('')}</div>`}` : ''}
+    ${cats ? `<div class="k nv">Categoría</div><div class="row">${e.cats.map(([c]) => `<span class="chip ${c === ap.cat ? 'on' : 'off'}">${c}</span>`).join('')}</div>`
+      : `<div class="k nv">Nivel</div><div class="row">${['Iniciación', 'Medio', 'Avanzado'].map(n => `<button class="chip ${ap.nivel === n ? 'on' : ''}" data-act="nivel" data-v="${n}">${n}</button>`).join('')}</div>`}
+    <div class="sum"><span>Jugador</span><b>${yo.nombre}</b><span>Cuándo</span><b>${e.fechaTxt}</b><span>Precio</span><b>${e.precio} · cargo en cuota</b></div>
     <div class="err" id="err" style="margin-bottom:120px"></div>
   </div><div class="bar low"><button class="btn nv" data-act="confirmarEvento" data-ev="${e.id}">Confirmar inscripción</button></div>`);
 };
 
-/* ---------- reservas ---------- */
-let resTab = 'prox';
+/* ---------- reservas (de toda la familia) ---------- */
+let resTab = 'prox', resWho = 'todos';
 V.reservas = () => {
-  const now = iso(TODAY);
-  const prox = S.reservas.filter(r => r.fecha >= now && !r.cancelada).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
-  const hist = S.reservas.filter(r => r.fecha < now || r.cancelada).sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
+  const now = iso(TODAY), all = agenda().filter(i => resWho === 'todos' || i.quien === resWho);
+  const prox = all.filter(i => i.fecha >= now && !i.canc).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
+  const hist = all.filter(i => i.fecha < now || i.canc).sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
+  const p = resWho !== 'todos' && resWho !== 'yo' ? persona(resWho) : null;
+  const dtc = q => { const c = persona(q).color; return q === 'yo' ? '' : `style="background:${c}1a;color:${c}"`; };
+  const action = i => i.pend ? '<span class="pill" style="text-align:center;line-height:1.2">Pendiente<br>del club</span>'
+    : i.k === 'ev' ? `<button class="rep" data-go="#/evento/${i.ev}">Ver</button>`
+    : i.k === 'cu' ? `<button class="rep" style="color:var(--muted)" data-act="cuBaja" data-id="${i.id}">Baja</button>`
+    : `<button class="rep" data-act="cancelar" data-id="${i.id}" style="color:var(--muted)">${t('cancelar')}</button>`;
+  const row = i => { const d = fromIso(i.fecha); return `<div class="it"><div class="dt" ${dtc(i.quien)}><b>${d.getDate()}</b><span>${mon(d)}</span></div><div><b class="t">${i.n}</b><div class="s">${i.s}</div>${resWho === 'todos' ? tagFor(i.quien) : ''}</div>${action(i)}</div>`; };
   let body = '';
   if (resTab === 'prox') {
-    if (!prox.length) body = `<div class="empty">No tienes reservas próximas.<br><br><button class="btn or" data-act="nueva">Hacer una reserva</button></div>`;
+    if (!prox.length) body = `<div class="empty">No hay reservas próximas.<br><br><button class="btn or" data-act="nueva">Hacer una reserva</button></div>`;
     else {
       const n = prox[0], d = fromIso(n.fecha);
       body = `<div class="next"><div class="bigdate"><small>${rel(d)}</small><b>${d.getDate()}</b><span>${dn(d)} · ${mon(d)}</span></div>
-        <div><div class="k" style="margin:0;color:#A9C0DD;font-size:11px">${t('tuProx')}</div><div class="serif" style="font-size:28px;line-height:1.05;margin:4px 0 2px">${resName(n)}</div><div style="font-size:14px;opacity:.9">${n.hora}${n.tipo === 'pista' ? ' – 1 h 30' : n.pax ? ' · ' + n.pax + ' pers.' : ''}</div></div>
-        <div class="acts"><button data-act="ics" data-id="${n.id}">${t('guardarCal')}</button><button data-act="cancelar" data-id="${n.id}">${t('cancelar')}</button></div></div>
-        ${prox.length > 1 ? `<div class="k">${t('despues')}</div><div class="list">${prox.slice(1).map(r => { const d = fromIso(r.fecha); return `<div class="it"><div class="dt"><b>${d.getDate()}</b><span>${mon(d)}</span></div><div><b class="t">${resName(r)}</b><div class="s">${resSub(r)}</div></div>${r.pendiente ? '<span class="pill" style="text-align:center;line-height:1.2">Pendiente<br>del club</span>' : `<button class="rep" data-act="cancelar" data-id="${r.id}" style="color:var(--muted)">${t('cancelar')}</button>`}</div>`; }).join('')}</div>` : ''}`;
+        <div><div class="k" style="margin:0;color:#A9C0DD;font-size:11px">${t('tuProx')}</div><div class="serif" style="font-size:26px;line-height:1.05;margin:4px 0 2px">${n.n}</div><div style="font-size:14px;opacity:.9">${n.k === 'res' && n.r.tipo === 'pista' ? n.hora + ' – ' + finHora(n.hora) : n.k === 'ev' ? n.s.split(' · ')[0] : n.hora}</div>${resWho === 'todos' ? `<span class="for" style="background:rgba(255,255,255,.14);color:#fff">${av(persona(n.quien), 18)}${n.quien === 'yo' ? 'Tú' : persona(n.quien).nombre.split(' ')[0]}</span>` : ''}</div>
+        ${n.k === 'res' ? `<div class="acts"><button data-act="ics" data-id="${n.id}">${t('guardarCal')}</button><button data-act="cancelar" data-id="${n.id}">${t('cancelar')}</button></div>` : ''}</div>
+        ${prox.length > 1 ? `<div class="k">${t('despues')}</div><div class="list">${prox.slice(1).map(row).join('')}</div>` : ''}`;
     }
   } else {
-    const jugados = hist.filter(r => r.tipo === 'pista' && !r.cancelada).length;
-    body = `<div style="display:flex;gap:10px;margin-bottom:4px"><div style="flex:1;background:var(--cream);border-radius:16px;padding:12px 14px"><div class="serif" style="font-size:28px;color:var(--navy);line-height:1">${jugados}</div><div class="muted" style="font-size:12.5px">partidos jugados</div></div><div style="flex:1;background:var(--cream);border-radius:16px;padding:12px 14px"><div class="serif" style="font-size:28px;color:var(--navy);line-height:1">Pádel</div><div class="muted" style="font-size:12.5px">tu pista favorita</div></div></div>
-      <div class="list past">${hist.map(r => { const d = fromIso(r.fecha); return `<div class="it"><div class="dt"><b>${d.getDate()}</b><span>${mon(d)}</span></div><div><b class="t" style="${r.cancelada ? 'text-decoration:line-through;color:var(--muted)' : ''}">${resName(r)}</b><div class="s">${resSub(r)}</div></div>${r.cancelada ? '<span class="muted" style="font-size:11.5px;font-weight:700">Cancelada</span>' : `<button class="rep" data-act="repetir" data-id="${r.id}">Repetir</button>`}</div>`; }).join('') || '<div class="empty">Aún no hay historial</div>'}</div>`;
+    const jugados = hist.filter(i => i.k === 'res' && i.r.tipo === 'pista' && !i.canc).length;
+    body = `<div style="display:flex;gap:10px;margin-bottom:4px"><div style="flex:1;background:var(--cream);border-radius:16px;padding:12px 14px"><div class="serif" style="font-size:28px;color:var(--navy);line-height:1">${jugados}</div><div class="muted" style="font-size:12.5px">partidos jugados</div></div><div style="flex:1;background:var(--cream);border-radius:16px;padding:12px 14px"><div class="serif" style="font-size:28px;color:var(--navy);line-height:1">Pádel</div><div class="muted" style="font-size:12.5px">pista favorita</div></div></div>
+      <div class="list past">${hist.map(i => { const d = fromIso(i.fecha); return `<div class="it"><div class="dt"><b>${d.getDate()}</b><span>${mon(d)}</span></div><div><b class="t" style="${i.canc ? 'text-decoration:line-through;color:var(--muted)' : ''}">${i.n}</b><div class="s">${i.s}</div>${resWho === 'todos' ? tagFor(i.quien) : ''}</div>${i.canc ? '<span class="muted" style="font-size:11.5px;font-weight:700">Cancelada</span>' : i.k === 'res' && i.r.tipo !== 'clase' ? `<button class="rep" data-act="repetir" data-id="${i.id}">Repetir</button>` : '<span></span>'}</div>`; }).join('') || '<div class="empty">Aún no hay historial</div>'}</div>`;
   }
   return page(header() + `<div class="pad"><div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px"><h1 class="pageT">${t('misRes')}</h1><button class="chip on" style="background:var(--orange);border-color:var(--orange);font-weight:700" data-act="nueva">${t('nueva')}</button></div>
-    <div class="seg"><button class="${resTab === 'prox' ? 'on' : ''}" data-act="resTab" data-v="prox">${t('proximas')}</button><button class="${resTab === 'hist' ? 'on' : ''}" data-act="resTab" data-v="hist">${t('historial')}</button></div>${body}</div>`, 'reservas');
+    <div class="seg"><button class="${resTab === 'prox' ? 'on' : ''}" data-act="resTab" data-v="prox">${t('proximas')}</button><button class="${resTab === 'hist' ? 'on' : ''}" data-act="resTab" data-v="hist">${t('historial')}</button></div>
+    <div class="whof"><button class="wc all ${resWho === 'todos' ? 'on' : ''}" data-act="resWho" data-v="todos">${t('todos')}</button>${FAMILIA.filter(f => f.id === 'yo' || !f.adulto).map(f => `<button class="wc ${resWho === f.id ? 'on' : ''}" data-act="resWho" data-v="${f.id}">${av(f, 24)}${f.id === 'yo' ? t('yo') : f.nombre.split(' ')[0]}</button>`).join('')}</div>
+    ${p ? `<div class="kid" style="background:${p.color}1a">${av(p)}<div><b>${p.nombre}</b><div style="font-size:12.5px;color:${p.color}">${p.edad} años · lo gestionáis ${FAMILIA.filter(f => f.adulto).map(f => f.nombre.split(' ')[0]).join(' y ')}</div></div></div>` : ''}
+    ${body}${p ? `<p class="muted" style="font-size:12.5px;margin-top:10px">Si ${persona('nerea').nombre.split(' ')[0]} apunta a ${p.nombre.split(' ')[0]} a algo, también te aparece aquí, y al revés.</p>` : ''}</div>`, 'reservas');
 };
 
 /* ---------- reservar pista ---------- */
@@ -233,23 +318,23 @@ let rp = { pista: 'padel', day: 0, hora: null };
 function pistaState(p, f, h) {
   if (S.reservas.some(r => r.tipo === 'pista' && r.pista === p && r.fecha === f && r.hora === h && !r.cancelada)) return 'mine';
   const d = fromIso(f), wk = d.getDay() === 0 || d.getDay() === 6, i = HORAS_PISTA.indexOf(h);
-  if (fromIso(f).getTime() === TODAY.getTime()) { const [hh, mm] = h.split(':').map(Number); const n = new Date(); if (hh * 60 + mm < n.getHours() * 60 + n.getMinutes()) return 'busy'; }
-  if (p === 'padel' && !wk && (i === 5 || i === 6)) return 'busy';
-  return (hash(p + f + h) % 100) < (wk ? 58 : 36) + (i >= 6 ? 12 : 0) ? 'busy' : 'free';
+  if (d.getTime() === TODAY.getTime()) { const n = new Date(); if (+h.slice(0, 2) <= n.getHours()) return 'busy'; }
+  if (p === 'padel' && !wk && (i === 8 || i === 9)) return 'busy';
+  return (hash(p + f + h) % 100) < (wk ? 55 : 33) + (i >= 9 ? 12 : 0) ? 'busy' : 'free';
 }
 V.pista = () => {
   if (rp.day === 0 && !rp.checked) { rp.checked = true; if (HORAS_PISTA.every(h => pistaState(rp.pista, iso(TODAY), h) !== 'free')) rp.day = 1; }
   const days = [...Array(14)].map((_, i) => addDays(TODAY, i));
   const f = iso(days[rp.day]), P = PISTAS.find(p => p.id === rp.pista);
   return page(header({ back: true, title: t('pista') }) + `
-    <div class="pad" style="margin-top:16px"><div class="muted" style="font-size:12px">Reservar pista</div><h1 class="pageT">${P.n}</h1><div class="muted" style="font-size:13px">${P.s} · turnos de 1 h 30</div></div>
+    <div class="pad" style="margin-top:16px"><div class="muted" style="font-size:12px">Reservar pista</div><h1 class="pageT">${P.n}</h1><div class="muted" style="font-size:13px">${P.s} · turnos de 1 hora</div></div>
     <div class="tabs6" style="margin-top:14px">${PISTAS.map(p => `<button class="chip ${p.id === rp.pista ? 'on' : ''}" data-act="rpPista" data-v="${p.id}">${p.n}</button>`).join('')}</div>
     <div class="pad"><div class="k nv">Día</div>
     <div class="days">${days.map((d, i) => `<button class="day ${i === rp.day ? 'on' : ''}" data-act="rpDay" data-v="${i}">${i === 0 ? 'HOY' : dn(d).toUpperCase()}<b>${d.getDate()}</b></button>`).join('')}</div>
     <div class="k nv">Hora</div>
     <div class="slots">${HORAS_PISTA.map(h => { const st = pistaState(rp.pista, f, h); const on = rp.hora === h && st === 'free'; return `<button class="slot ${st === 'busy' ? 'busy' : st === 'mine' ? 'mine' : ''} ${on ? 'on' : ''}" data-act="rpHora" data-v="${h}" ${st !== 'free' ? 'disabled' : ''}>${h}<small>${on ? 'Elegida' : st === 'free' ? 'Libre' : st === 'mine' ? 'Tuya' : 'Reservado'}</small></button>`; }).join('')}</div>
     <div class="legend"><span><i style="background:var(--green-l)"></i>Libre</span><span><i style="background:#F1F2F4"></i>Reservado</span><span><i style="background:var(--navy-l)"></i>Tuya</span></div>
-    ${rp.hora ? `<div class="sum"><span>Pista</span><b>${P.n}</b><span>Día</span><b>${dn(days[rp.day])} ${days[rp.day].getDate()} ${mon(days[rp.day])}</b><span>Hora</span><b>${rp.hora} – 1 h 30</b></div>` : ''}
+    ${rp.hora ? `<div class="sum"><span>Pista</span><b>${P.n}</b><span>Día</span><b>${dn(days[rp.day])} ${days[rp.day].getDate()} ${mon(days[rp.day])}</b><span>Hora</span><b>${rp.hora} – ${finHora(rp.hora)}</b></div>` : ''}
     <div style="height:110px"></div></div>
     <div class="bar">${rp.hora ? `<button class="btn or" data-act="confirmarPista">Confirmar reserva</button>` : `<div class="btn gh" style="background:#fff;pointer-events:none;color:var(--muted)">Elige una hora libre</div>`}</div>`, 'reservas');
 };
@@ -260,7 +345,7 @@ const deco = `<svg class="deco" viewBox="0 0 400 700" preserveAspectRatio="xMidY
 function dishes(arr) { return arr.map(x => Array.isArray(x) ? `<div class="pd">${x[0]} <span class="kid">(infantil)</span></div>` : `<div class="pd">${x}</div>`).join(''); }
 V.restaurante = () => {
   const m = MENUS[TODAY.getDay()];
-  const fecha = DL[TODAY.getDay()].replace(/^./, c => c.toUpperCase()) + ', ' + TODAY.getDate() + ' de ' + MONL[TODAY.getMonth()];
+  const fecha = cap(DL[TODAY.getDay()]) + ', ' + TODAY.getDate() + ' de ' + MONL[TODAY.getMonth()];
   const menu = `<div class="poster">${deco}<div class="card">
       <div style="font-family:'Playfair Display',serif;font-style:italic;font-size:42px;line-height:.9">Menú</div><div style="font-family:'Playfair Display',serif;font-size:20px">del día</div>
       <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:#D85A30;margin-top:4px">${fecha}</div>
@@ -271,7 +356,7 @@ V.restaurante = () => {
   const carta = `<div class="poster">${deco}<div class="card">
       <div style="font-family:'Playfair Display',serif;font-style:italic;font-size:42px;line-height:.9">Carta</div>
       <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:#D85A30;margin-top:4px">Cocina de siempre, vistas a la ría</div>
-      ${CARTA.map(([sec, items]) => `<div class="ps">${sec}</div>${items.map(([n, p, kid, sub]) => `<div class="pd" style="margin-top:4px">${n}${kid ? ' <span class="kid">(infantil)</span>' : ''} <span class="pr">${p}</span>${sub ? `<div style="font-style:italic;font-size:13px;color:#6b7a8f;line-height:1.1">${sub}</div>` : ''}</div>`).join('')}`).join('')}
+      ${CARTA.map(([sec, items]) => `<div class="ps">${sec}</div>${items.map(([n, pr, kid, sub]) => `<div class="pd" style="margin-top:4px">${n}${kid ? ' <span class="kid">(infantil)</span>' : ''} <span class="pr">${pr}</span>${sub ? `<div style="font-style:italic;font-size:13px;color:#6b7a8f;line-height:1.1">${sub}</div>` : ''}</div>`).join('')}`).join('')}
       <div style="font-family:'Cormorant Garamond',serif;font-size:13px;color:#6b7a8f;margin-top:12px">Consulta los alérgenos a nuestro personal</div></div></div>`;
   return page(`<div class="rhero"><div class="bg"><img class="ph" src="img/Terraza-ria-1.jpg" alt=""></div>${header({ clear: true })}
     <div class="txt"><div class="eyebrow" style="opacity:.85">Abierto a todo el público</div><h1 class="serif" style="font-size:36px;margin-top:4px">${t('restaurante')}</h1></div></div>
@@ -283,7 +368,7 @@ V.restaurante = () => {
 /* ---------- reservar mesa / txoko ---------- */
 let rm = { day: 0, hora: null, pax: 2, zona: 'Comedor', txoko: false };
 const salitaOcupada = (f, h) => hash('salita' + f + (h < '17' ? 'c' : 'n')) % 3 === 0;
-V.mesa = (q) => {
+V.mesa = q => {
   rm.txoko = q === 'txoko';
   const days = [...Array(10)].map((_, i) => addDays(TODAY, i)), f = iso(days[rm.day]);
   const H = { Comida: ['13:30', '14:00', '14:30', '15:00'], Cena: ['20:30', '21:00', '21:30', '22:00'] };
@@ -304,36 +389,32 @@ V.mesa = (q) => {
       <button class="zone ${rm.zona === 'Comedor' ? 'on' : ''}" data-act="rmZona" data-v="Comedor"><b>Comedor</b><small style="color:var(--green)">Disponible</small></button>
       <button class="zone ${sal ? 'off' : rm.zona === 'Salita privada' ? 'on' : ''}" data-act="rmZona" data-v="Salita privada"><b>Salita privada</b><small style="color:${sal ? 'var(--orange)' : 'var(--green)'}">${!rm.hora ? 'Elige antes la hora' : sal ? 'Ya reservada a esta hora' : 'Disponible'}</small></button>
     </div>`}
-    <div class="field"><label for="nota">Algo que debamos saber (opcional)</label><input id="nota" placeholder="Alergias, trona, celebración…"></div>
+    <div class="field"><label for="nota">Algo que debamos saber (opcional)</label><input id="nota" placeholder="Trona, celebración…"></div>
     <div style="height:110px"></div></div>
     <div class="bar">${rm.hora ? `<button class="btn or" data-act="confirmarMesa">Confirmar · ${dn(days[rm.day])} ${days[rm.day].getDate()}, ${rm.hora}, ${rm.pax} pers.</button>` : `<div class="btn gh" style="background:#fff;pointer-events:none;color:var(--muted)">Elige día y hora</div>`}</div>`, rm.txoko ? 'reservas' : 'restaurante');
 };
 
 /* ---------- confirmación ---------- */
-let done = { t: '', s: '', back: '#/reservas' };
+let done = { t: '', s: '' };
 V.hecho = () => page(`<div class="done"><div class="ok">✓</div><h1 class="pageT">${done.t}</h1><p class="muted" style="margin:10px 0 26px;font-size:15px">${done.s}</p>
-  <button class="btn nv" data-go="${done.back}">Ver mis reservas</button><button class="btn gh" style="margin-top:10px" data-go="#/inicio">Volver al inicio</button></div>`, 'inicio');
+  <button class="btn nv" data-act="verReservas">Ver en Reservas</button><button class="btn gh" style="margin-top:10px" data-go="#/inicio">Volver al inicio</button></div>`, 'reservas');
 
 /* ---------- cursillos ---------- */
 let cu = { temp: 'Verano' };
 V.cursillos = () => page(header({ back: true, title: 'Cursillos y clases' }) + `<div class="pad">
-  <h1 class="pageT" style="margin:16px 0 4px">Cursillos y clases</h1><p class="muted" style="font-size:14px">Para socios y su familia</p>
+  <h1 class="pageT" style="margin:16px 0 4px">Cursillos y clases</h1><p class="muted" style="font-size:14px">Para ti y tu familia</p>
   <div class="row" style="margin:14px 0">${['Verano', 'Invierno'].map(x => `<button class="chip ${cu.temp === x ? 'on' : ''}" data-act="cuTemp" data-v="${x}">${x}</button>`).join('')}</div>
   ${CURSILLOS.filter(c => c.temp === cu.temp).map(c => { const insc = S.inscripciones.filter(i => i.cu === c.id); return `<div class="evrow" style="cursor:default"><div class="im"><img class="ph" src="${c.img}" alt=""></div><div class="tx"><b>${c.n}</b><span class="muted" style="font-size:12.5px">${c.edad[1] >= 99 ? 'Adultos' : c.edad[0] + '–' + c.edad[1] + ' años'} · ${c.precio}</span><span class="muted" style="font-size:12px">${c.h}</span>
-    ${insc.length ? `<span class="go ok">${insc.map(i => i.quien.split(' ')[0]).join(', ')} ✓</span>` : `<button class="go" data-act="cuInscribir" data-v="${c.id}">Inscribir</button>`}</div></div>`; }).join('')}
+    ${insc.length ? `<span class="go ok">${insc.map(i => i.quien === 'yo' ? 'Tú' : persona(i.quien).nombre.split(' ')[0]).join(', ')} ✓</span>` : `<button class="go" data-act="cuInscribir" data-v="${c.id}">Inscribir</button>`}</div></div>`; }).join('')}
 </div>`, 'inicio');
 
 /* ---------- mi cuenta ---------- */
-V.cuenta = () => {
-  const ev = S.inscripciones.filter(i => i.ev), cs = S.inscripciones.filter(i => i.cu);
-  return page(header() + `<div class="pad">
-  <div style="display:flex;align-items:center;gap:14px;margin-top:18px"><div class="av" style="width:60px;height:60px;font-size:20px">${SOCIO.ini}</div><div><h1 class="pageT" style="font-size:28px">${SOCIO.nombre}</h1><div class="muted">Socio ${SOCIO.num} · ${SOCIO.tipo}</div></div></div>
+V.cuenta = () => page(header() + `<div class="pad">
+  <div style="display:flex;align-items:center;gap:14px;margin-top:18px">${av(persona('yo'), 60)}<div><h1 class="pageT" style="font-size:28px">${SOCIO.nombre}</h1><div class="muted">Socio ${SOCIO.num} · ${SOCIO.tipo}</div></div></div>
   <button class="q card" style="margin-top:16px;width:100%;box-shadow:none" data-act="carnet"><div class="ic">${ic('qr')}</div><div style="flex:1"><b>${t('carnet')}</b><span>${t('verQR')}</span></div><span style="font-size:22px;opacity:.7">›</span></button>
-  <div class="k">Mis inscripciones</div>
-  <div class="list">${[...ev.map(i => { const e = EVENTOS.find(x => x.id === i.ev); const d = fromIso(e.fecha); return `<div class="it"><div class="dt"><b>${d.getDate()}</b><span>${mon(d)}</span></div><div><b class="t">${e.n}</b><div class="s">${i.pareja ? 'Con ' + i.pareja + ' · ' : ''}${i.nivel}</div></div><button class="rep" data-go="#/evento/${e.id}">Ver</button></div>`; }),
-    ...cs.map(i => { const c = CURSILLOS.find(x => x.id === i.cu); return `<div class="it"><div class="dt" style="background:var(--orange-l);color:var(--orange)"><b style="font-size:15px">${c.temp === 'Verano' ? 'VER' : 'INV'}</b></div><div><b class="t">${c.n}</b><div class="s">${i.quien} · ${c.h}</div></div><button class="rep" style="color:var(--muted)" data-act="cuBaja" data-id="${i.id}">Baja</button></div>`; })].join('') || `<div class="empty" style="padding:14px 0">Aún no estás apuntado a nada.<br><a data-go="#/cursillos" style="color:var(--navy);font-weight:700">Ver cursillos</a> · <a data-go="#/agenda" style="color:var(--navy);font-weight:700">Ver torneos</a></div>`}</div>
   <div class="k">Mi familia</div>
-  <div class="list">${FAMILIA.map(f => `<div class="it" style="grid-template-columns:44px 1fr"><div class="av" style="width:44px;height:44px;background:var(--navy-l);color:var(--navy)">${f.nombre.split(' ').map(w => w[0]).join('')}</div><div><b class="t">${f.nombre}</b><div class="s">${f.rel} · ${f.num}</div></div></div>`).join('')}</div>
+  <div class="list">${FAMILIA.map(f => `<button class="it" style="grid-template-columns:44px 1fr auto;width:100%;text-align:left" ${f.adulto ? '' : `data-act="fichaHijo" data-v="${f.id}"`}>${av(f, 44)}<div><b class="t">${f.nombre}</b><div class="s">${f.id === 'yo' ? 'Titular · tú' : f.adulto ? f.rel + (f.app ? ' · con app' : '') : f.rel + ' · ' + f.edad + ' años'}</div></div>${f.adulto ? '<span></span>' : '<span class="muted" style="font-size:20px">›</span>'}</button>`).join('')}</div>
+  <p class="muted" style="font-size:12.5px;margin-top:6px">¿Falta alguien o algo está mal? <a data-act="avisarClub" style="color:var(--navy);font-weight:700">Avisar al club</a></p>
   <div class="k">Ajustes</div>
   <div class="list">
     <div class="it" style="grid-template-columns:1fr auto"><div><b class="t">Idioma</b><div class="s">Castellano o euskera</div></div><div class="lang"><button data-act="lang" data-l="es" class="${S.lang === 'es' ? 'on' : ''}">ES</button><button data-act="lang" data-l="eu" class="${S.lang === 'eu' ? 'on' : ''}">EU</button></div></div>
@@ -341,9 +422,9 @@ V.cuenta = () => {
     <div class="it" style="grid-template-columns:1fr auto"><div><b class="t">Entrar con Face ID / huella</b><div class="s">En este móvil</div></div><span class="pill" style="background:var(--green-l);color:var(--green)">Activado</span></div>
   </div>
   <button class="btn gh" style="margin:22px 0 10px;color:#C0392B" data-act="logout">Cerrar sesión</button>
-  <button class="btn gh" style="margin-bottom:10px;font-size:13px;color:var(--muted)" data-act="reset">Reiniciar datos del prototipo</button><p class="muted" style="font-size:11.5px;text-align:center;margin-bottom:10px">Prototipo de propuesta · no es la app oficial del club · datos de ejemplo</p>
+  <button class="btn gh" style="margin-bottom:10px;font-size:13px;color:var(--muted)" data-act="reset">Reiniciar datos del prototipo</button>
+  <p class="muted" style="font-size:11.5px;text-align:center;margin-bottom:10px">Prototipo de propuesta · no es la app oficial del club · datos de ejemplo</p>
   </div>`, 'cuenta');
-};
 
 /* =========================================================
    CAPAS: carnet, menú, hojas
@@ -351,10 +432,10 @@ V.cuenta = () => {
 let qrTimer;
 function qrSvg(seed) {
   const N = 25; let x = seed >>> 0; const rnd = () => (x = (x * 1664525 + 1013904223) >>> 0) / 4294967296;
-  const finder = (r, c) => [[0, 0], [0, N - 7], [N - 7, 0]].some(([a, b]) => r >= a && r < a + 7 && c >= b && c < b + 7);
+  const zone = (r, c) => (r < 8 && c < 8) || (r < 8 && c > N - 9) || (r > N - 9 && c < 8);
   let p = '';
   for (const [a, b] of [[0, 0], [0, N - 7], [N - 7, 0]]) p += `<path d="M${b} ${a}h7v7h-7zM${b + 1} ${a + 1}v5h5v-5zM${b + 2} ${a + 2}h3v3h-3z" fill-rule="evenodd"/>`;
-  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { if (finder(r, c) || (r < 8 && c < 8) || (r < 8 && c > N - 9) || (r > N - 9 && c < 8)) continue; if (rnd() < .47) p += `<rect x="${c}" y="${r}" width="1" height="1"/>`; }
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { if (zone(r, c)) continue; if (rnd() < .47) p += `<rect x="${c}" y="${r}" width="1" height="1"/>`; }
   return `<svg viewBox="-1 -1 ${N + 2} ${N + 2}" shape-rendering="crispEdges"><g fill="#0C3A6D">${p}</g></svg>`;
 }
 function openCarnet() {
@@ -378,8 +459,8 @@ function openMenu() {
   const it = (h, n, s) => `<button class="mi" data-go="${h}"><div><div class="serif">${n}</div>${s ? `<small>${s}</small>` : ''}</div><span style="opacity:.5;font-size:20px">›</span></button>`;
   const el = document.createElement('div'); el.className = 'menuv'; el.id = 'menu';
   el.innerHTML = `<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><div class="brand"><img src="img/logo.png" alt=""><b>Kai Eder</b></div><button class="icb" style="background:rgba(255,255,255,.14);color:#fff;font-size:22px" data-act="closeMenu">×</button></div>
-    <div style="display:flex;align-items:center;gap:12px;margin:18px 0 4px;background:rgba(255,255,255,.08);border-radius:18px;padding:12px 14px"><div class="av" style="background:var(--orange)">${SOCIO.ini}</div><div><b>${SOCIO.nombre}</b><div style="font-size:12.5px;color:#A9C0DD">Socio ${SOCIO.num} · ${SOCIO.tipo}</div></div></div>
-    ${it('#/cuenta', 'Mis inscripciones', 'Cursillos y torneos')}${it('#/cursillos', 'Cursillos y clases')}${it('#/agenda', 'Agenda y torneos')}${it('#/instalaciones', 'Instalaciones y horarios')}${it('#/cuenta', 'Mi familia', 'Socios de tu cuota')}${it('#/contacto', 'Contacto', 'Llamar, WhatsApp o email')}
+    <div style="display:flex;align-items:center;gap:12px;margin:18px 0 4px;background:rgba(255,255,255,.08);border-radius:18px;padding:12px 14px">${av(persona('yo'), 44)}<div><b>${SOCIO.nombre}</b><div style="font-size:12.5px;color:#A9C0DD">Socio ${SOCIO.num} · ${SOCIO.tipo}</div></div></div>
+    ${it('#/cursillos', 'Cursillos y clases', 'Para ti y tu familia')}${it('#/torneos', 'Torneos', 'Cuadros, partidos y resultados')}${it('#/instalaciones', 'Instalaciones y horarios')}${it('#/cuenta', 'Mi familia', 'Socios de tu cuota')}${it('#/contacto', 'Contacto', 'Llamar o escribir al club')}
     <div style="margin-top:auto;padding-top:24px;display:flex;justify-content:space-between;align-items:center;font-size:14px"><div class="lang" style="border-color:rgba(255,255,255,.4)"><button data-act="lang" data-l="es" style="${S.lang === 'es' ? 'background:#fff;color:var(--navy)' : ''}">ES</button><button data-act="lang" data-l="eu" style="${S.lang === 'eu' ? 'background:#fff;color:var(--navy)' : ''}">EU</button></div><button data-go="#/cuenta" style="opacity:.75">Ajustes</button><button data-act="logout" style="color:#FFB59A;font-weight:600">Cerrar sesión</button></div></div>`;
   document.body.appendChild(el);
 }
@@ -392,7 +473,7 @@ const closeLayers = () => { ['#carnet', '#menu', '#sheet'].forEach(s => $(s)?.re
 
 /* ---------- páginas sencillas del menú ---------- */
 V.instalaciones = () => page(header({ back: true, title: 'Instalaciones' }) + `<div class="pad"><h1 class="pageT" style="margin:16px 0 12px">Instalaciones y horarios</h1>
-  ${[['Club', 'Martes a domingo · 9:00 – 23:00'], ['Restaurante', '13:00 – 16:00 · 20:30 – 23:00'], ['Pistas y frontones', '9:00 – 22:30'], ['Gimnasio y sauna', '8:00 – 22:00'], ['Piscinas', 'Junio a septiembre'], ['Oficina', 'Ma a vi 10:00–13:30 · 15:30–18:30']].map(([a, b]) => `<div class="notice" style="grid-template-columns:1fr"><div><b>${a}</b><div>${b}</div></div></div>`).join('')}
+  ${[['Club', 'Martes a domingo · 9:00 – 23:00'], ['Restaurante', '13:00 – 16:00 · 20:30 – 23:00'], ['Pistas y frontones', '9:00 – 22:00 · turnos de 1 hora'], ['Gimnasio y sauna', '8:00 – 22:00'], ['Piscinas', 'Junio a septiembre'], ['Oficina', 'Ma a vi 10:00–13:30 · 15:30–18:30']].map(([a, b]) => `<div class="notice" style="grid-template-columns:1fr"><div><b>${a}</b><div>${b}</div></div></div>`).join('')}
   <p class="muted" style="font-size:13px;margin-top:14px">Horarios de ejemplo para el prototipo.</p></div>`, 'inicio');
 V.contacto = () => page(header({ back: true, title: 'Contacto' }) + `<div class="pad"><h1 class="pageT" style="margin:16px 0 16px">Contacto</h1>
   <a class="btn nv" href="tel:+34946770876">Llamar · 94 677 08 76</a><a class="btn gh" style="margin-top:10px" href="mailto:club@kaieder.net">Escribir un email</a>
@@ -408,13 +489,20 @@ const A = {
   logout: () => { S.logged = false; save(); closeLayers(); go('#/bienvenida'); },
   reset: () => { localStorage.removeItem(KEY); location.hash = '#/bienvenida'; location.reload(); },
   olvido: () => toast('Te enviaríamos un código por SMS para crear una nueva'),
+  avisarClub: () => toast('Se enviaría un aviso a la oficina del club'),
+  empezarActivar: () => { act.step = 1; go('#/activar'); render(); },
   actBack: () => { if (act.step > 1) { act.step--; render(); } else go('#/bienvenida'); },
+  actFin: () => { S.logged = true; save(); act.step = 1; go('#/inicio'); setTimeout(faceId, 500); },
+  verReservas: () => { resTab = 'prox'; resWho = 'todos'; go('#/reservas'); },
   resTab: el => { resTab = el.dataset.v; render(); },
+  resWho: el => { resWho = el.dataset.v; render(); },
+  tzTab: el => { tz.tab = el.dataset.v; render(); },
+  tzDep: el => { tz.dep = el.dataset.v; render(); },
   nueva: () => sheet(`<div class="serif" style="font-size:30px;color:var(--navy)">¿Qué quieres reservar?</div><p class="muted" style="margin:2px 0 16px;font-size:14px">Elige y te llevamos directo al calendario</p>
     <button class="opt" data-go="#/pista"><div class="ic">${ic('court')}</div><div><b>Pista</b><span>Pádel, tenis o frontón</span></div><span>›</span></button>
     <button class="opt" data-go="#/mesa"><div class="ic">${ic('fork')}</div><div><b>Mesa en el restaurante</b><span>Comedor o salita privada</span></div><span>›</span></button>
     <button class="opt" data-go="#/mesa/txoko"><div class="ic">${ic('house')}</div><div><b>Txoko</b><span>Para grupos · lo confirma el club</span></div><span>›</span></button>
-    <button class="opt" data-go="#/cursillos" style="margin:0"><div class="ic">${ic('user')}</div><div><b>Clase o cursillo</b><span>Con monitor del club</span></div><span>›</span></button>`),
+    <button class="opt" data-go="#/cursillos" style="margin:0"><div class="ic">${ic('user')}</div><div><b>Clase o cursillo</b><span>Para ti o tus hijos</span></div><span>›</span></button>`),
   cancelar: el => {
     const r = S.reservas.find(x => x.id === el.dataset.id);
     sheet(`<div class="serif" style="font-size:28px;color:var(--navy)">¿Cancelar la reserva?</div><p class="muted" style="margin:6px 0 20px">${resName(r)} · ${resSub(r)}</p>
@@ -424,7 +512,7 @@ const A = {
   repetir: el => { const r = S.reservas.find(x => x.id === el.dataset.id); if (r.tipo === 'pista') { rp = { pista: r.pista, day: 0, hora: null }; go('#/pista'); } else go('#/mesa'); },
   ics: el => {
     const r = S.reservas.find(x => x.id === el.dataset.id), [h, m] = r.hora.split(':').map(Number), d = fromIso(r.fecha);
-    const st = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m), en = new Date(st.getTime() + 90 * 60000);
+    const st = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m), en = new Date(st.getTime() + 60 * 60000);
     const f = x => x.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
     const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kai Eder//Prototipo//ES', 'BEGIN:VEVENT', 'UID:' + r.id + '@kaieder-prototipo', 'DTSTAMP:' + f(new Date()), 'DTSTART:' + f(st), 'DTEND:' + f(en), 'SUMMARY:' + resName(r) + ' · Kai Eder', 'LOCATION:Club Kai Eder, Plentzia', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'reserva-kaieder.ics'; a.click();
@@ -434,9 +522,9 @@ const A = {
   rpDay: el => { rp.day = +el.dataset.v; rp.hora = null; render(); },
   rpHora: el => { rp.hora = rp.hora === el.dataset.v ? null : el.dataset.v; render(); },
   confirmarPista: () => {
-    const d = addDays(TODAY, rp.day), P = PISTAS.find(p => p.id === rp.pista);
-    S.reservas.push({ id: 'r' + Date.now(), tipo: 'pista', pista: rp.pista, fecha: iso(d), hora: rp.hora }); save();
-    done = { t: '¡Pista reservada!', s: `${P.n} · ${DL[d.getDay()]} ${d.getDate()} de ${MONL[d.getMonth()]} · ${rp.hora}`, back: '#/reservas' };
+    const d = addDays(TODAY, rp.day), Pi = PISTAS.find(p => p.id === rp.pista);
+    S.reservas.push({ id: 'r' + Date.now(), quien: 'yo', tipo: 'pista', pista: rp.pista, fecha: iso(d), hora: rp.hora }); save();
+    done = { t: '¡Pista reservada!', s: `${Pi.n} · ${DL[d.getDay()]} ${d.getDate()} de ${MONL[d.getMonth()]} · ${rp.hora} – ${finHora(rp.hora)}` };
     rp.hora = null; go('#/hecho');
   },
   restTab: el => { restTab = el.dataset.v; render(); },
@@ -446,32 +534,44 @@ const A = {
   rmZona: el => { rm.zona = el.dataset.v; render(); },
   confirmarMesa: () => {
     const d = addDays(TODAY, rm.day);
-    S.reservas.push({ id: 'r' + Date.now(), tipo: rm.txoko ? 'txoko' : 'mesa', fecha: iso(d), hora: rm.hora, pax: rm.pax, zona: rm.txoko ? 'Txoko Zaharra' : rm.zona, pendiente: rm.txoko }); save();
-    done = rm.txoko ? { t: 'Solicitud enviada', s: `Txoko · ${DL[d.getDay()]} ${d.getDate()} · ${rm.hora} · ${rm.pax} personas. El club la revisará y te avisaremos.`, back: '#/reservas' }
-      : { t: '¡Mesa reservada!', s: `Te esperamos el ${DL[d.getDay()]} ${d.getDate()} de ${MONL[d.getMonth()]} a las ${rm.hora} · ${rm.pax} personas · ${rm.zona}`, back: '#/reservas' };
+    S.reservas.push({ id: 'r' + Date.now(), quien: 'yo', tipo: rm.txoko ? 'txoko' : 'mesa', fecha: iso(d), hora: rm.hora, pax: rm.pax, zona: rm.txoko ? 'Txoko Zaharra' : rm.zona, pendiente: rm.txoko }); save();
+    done = rm.txoko ? { t: 'Solicitud enviada', s: `Txoko · ${DL[d.getDay()]} ${d.getDate()} · ${rm.hora} · ${rm.pax} personas. El club la revisará y te avisaremos.` }
+      : { t: '¡Mesa reservada!', s: `Te esperamos el ${DL[d.getDay()]} ${d.getDate()} de ${MONL[d.getMonth()]} a las ${rm.hora} · ${rm.pax} personas · ${rm.zona}` };
     rm.hora = null; go('#/hecho');
   },
+  irApuntar: el => { ap = { quien: 'yo', pareja: null, nivel: 'Medio', q: '', cat: null }; go('#/apuntarme/' + el.dataset.ev); },
+  apQuien: el => { ap.quien = el.dataset.v; ap.pareja = null; render(); },
   elegirPareja: el => { ap.pareja = [el.dataset.n, el.dataset.num]; ap.q = ''; render(); },
   quitarPareja: () => { ap.pareja = null; render(); },
   nivel: el => { ap.nivel = el.dataset.v; render(); },
   confirmarEvento: el => {
     const e = EVENTOS.find(x => x.id === el.dataset.ev);
-    if (e.pareja && !ap.pareja) { $('#err').textContent = 'Elige a tu pareja para continuar'; return; }
-    S.inscripciones.push({ id: 'i' + Date.now(), ev: e.id, pareja: ap.pareja ? ap.pareja[0] : null, nivel: ap.nivel }); save();
-    done = { t: '¡Apuntado!', s: `${e.n} · ${e.fechaTxt}. Te avisaremos cuando salga el cuadro.`, back: '#/cuenta' };
-    ap = { pareja: null, nivel: 'Medio', q: '' }; go('#/hecho');
+    if (e.pareja && !ap.pareja) { $('#err').textContent = 'Elige a su pareja para continuar'; return; }
+    S.inscripciones.push({ id: 'i' + Date.now(), ev: e.id, quien: ap.quien, pareja: ap.pareja ? ap.pareja[0] : null, nivel: ap.nivel, cat: e.cats ? ap.cat : null }); save();
+    const p = persona(ap.quien);
+    done = { t: ap.quien === 'yo' ? '¡Apuntado!' : `¡${p.nombre.split(' ')[0]} está apuntado!`, s: `${e.n} · ${e.fechaTxt}. Lo verás en Reservas y te avisaremos cuando salga el cuadro.` };
+    go('#/hecho');
   },
-  desapuntar: el => { S.inscripciones = S.inscripciones.filter(i => i.ev !== el.dataset.ev); save(); render(); toast('Inscripción cancelada'); },
+  desapuntar: el => { S.inscripciones = S.inscripciones.filter(i => i.id !== el.dataset.id); save(); render(); toast('Inscripción cancelada'); },
   cuTemp: el => { cu.temp = el.dataset.v; render(); },
   cuInscribir: el => {
     const c = CURSILLOS.find(x => x.id === el.dataset.v);
-    const ok = FAMILIA.filter(f => { const m = f.rel.match(/(\d+) años/); const age = m ? +m[1] : 40; return age >= c.edad[0] && age <= c.edad[1]; });
+    const ok = FAMILIA.filter(f => f.edad >= c.edad[0] && f.edad <= c.edad[1]);
     sheet(`<div class="serif" style="font-size:28px;color:var(--navy)">${c.n}</div><p class="muted" style="margin:2px 0 14px;font-size:14px">${c.h} · ${c.precio}</p><div class="k nv" style="margin-top:0">¿A quién inscribes?</div>
-      ${ok.length ? ok.map(f => `<button class="person" style="margin-bottom:8px" data-act="cuOk" data-c="${c.id}" data-q="${f.nombre}"><div class="av">${f.nombre.split(' ').map(w => w[0]).join('')}</div><div><b>${f.nombre}</b><div class="muted" style="font-size:12.5px">${f.rel}</div></div></button>`).join('') : '<p class="muted">Nadie de tu familia tiene la edad de este cursillo.</p>'}
+      ${ok.length ? ok.map(f => `<button class="person" style="margin-bottom:8px" data-act="cuOk" data-c="${c.id}" data-q="${f.id}">${av(f)}<div><b>${f.nombre}</b><div class="muted" style="font-size:12.5px">${f.id === 'yo' ? 'Tú' : f.rel + (f.adulto ? '' : ' · ' + f.edad + ' años')}</div></div></button>`).join('') : '<p class="muted">Nadie de tu familia tiene la edad de este cursillo.</p>'}
       <p class="muted" style="font-size:12.5px;margin-top:8px">Se cargará en tu cuota de socio</p>`);
   },
-  cuOk: el => { S.inscripciones.push({ id: 'c' + Date.now(), cu: el.dataset.c, quien: el.dataset.q }); save(); closeLayers(); render(); toast(el.dataset.q.split(' ')[0] + ' inscrito/a ✓'); },
-  cuBaja: el => { S.inscripciones = S.inscripciones.filter(i => i.id !== el.dataset.id); save(); render(); toast('Baja realizada'); }
+  cuOk: el => { S.inscripciones.push({ id: 'c' + Date.now(), cu: el.dataset.c, quien: el.dataset.q }); save(); closeLayers(); const p = persona(el.dataset.q), c = CURSILLOS.find(x => x.id === el.dataset.c); done = { t: el.dataset.q === 'yo' ? '¡Inscrito!' : `¡${p.nombre.split(' ')[0]} está inscrito/a!`, s: `${c.n} · ${c.h}. Lo verás en Reservas.` }; go('#/hecho'); },
+  cuBaja: el => { S.inscripciones = S.inscripciones.filter(i => i.id !== el.dataset.id); save(); render(); toast('Baja realizada'); },
+  fichaHijo: el => {
+    const f = persona(el.dataset.v), g = S.gestion[f.id] || f.gestionan;
+    sheet(`<div style="display:flex;align-items:center;gap:14px">${av(f, 56)}<div><div class="serif" style="font-size:28px;color:var(--navy);line-height:1">${f.nombre}</div><div class="muted" style="font-size:13.5px">${f.rel} · socio ${f.num}</div></div></div>
+      <div class="field"><label>Fecha de nacimiento</label><input value="${f.nac}" readonly></div>
+      <div class="k nv">Quién ${f.rel === 'Hija' ? 'la' : 'lo'} gestiona</div>
+      ${FAMILIA.filter(x => x.adulto).map(x => `<div class="it" style="display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)">${av(x, 34)}<div><b style="font-size:14.5px">${x.nombre.split(' ')[0]}</b><div class="muted" style="font-size:12px">Puede apuntar${f.rel === 'Hija' ? 'la' : 'lo'} y ver sus reservas</div></div><button class="sw ${g.includes(x.id) ? '' : 'off'}" data-act="gestion" data-h="${f.id}" data-v="${x.id}" aria-label="Cambiar"></button></div>`).join('')}
+      <button class="btn nv" style="margin-top:18px" data-act="closeSheet">Guardar</button>`);
+  },
+  gestion: el => { const h = el.dataset.h, v = el.dataset.v, f = persona(h); let g = [...(S.gestion[h] || f.gestionan)]; g = g.includes(v) ? g.filter(x => x !== v) : [...g, v]; if (!g.length) { toast('Al menos un adulto tiene que gestionarlo'); return; } S.gestion[h] = g; save(); el.classList.toggle('off'); }
 };
 
 /* ---------- formularios ---------- */
@@ -479,7 +579,7 @@ const F = {
   login: () => { if (!$('#u').value.trim() || !$('#p').value) { $('#err').textContent = 'Escribe tu número de socio y tu contraseña'; return; } S.logged = true; save(); go('#/inicio'); setTimeout(faceId, 500); },
   act1: () => { if (!$('#a1').value.trim()) { $('#err').textContent = 'Escribe tu número de socio o DNI'; return; } act.step = 2; render(); },
   act2: () => { if (!/^\d{6}$/.test($('#a2').value)) { $('#err').textContent = 'El código tiene 6 cifras'; return; } act.step = 3; render(); },
-  act3: () => { if ($('#a3').value.length < 8) { $('#err').textContent = 'Mínimo 8 caracteres'; return; } S.logged = true; save(); act.step = 1; go('#/inicio'); setTimeout(faceId, 500); }
+  act3: () => { if ($('#a3').value.length < 8) { $('#err').textContent = 'Mínimo 8 caracteres'; return; } act.step = 4; render(); }
 };
 function faceId() {
   sheet(`<div style="text-align:center"><div style="width:86px;height:86px;border-radius:26px;background:var(--navy-l);margin:0 auto 18px;display:grid;place-items:center;color:var(--navy)"><svg width="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></div>
@@ -491,12 +591,12 @@ function faceId() {
    ROUTER Y EVENTOS
    ========================================================= */
 function render() {
-  let [, view = '', arg] = (location.hash || '').split('/');
+  let [, view = '', arg, arg2] = (location.hash || '').split('/');
   if (!S.logged && !['bienvenida', 'entrar', 'activar'].includes(view)) view = 'bienvenida';
   if (S.logged && ['', 'bienvenida', 'entrar', 'activar'].includes(view)) { view = 'inicio'; history.replaceState(null, '', '#/inicio'); }
   if (!V[view]) view = S.logged ? 'inicio' : 'bienvenida';
   document.documentElement.lang = S.lang;
-  app.innerHTML = V[view](arg);
+  app.innerHTML = V[view](arg, arg2);
   if (view === 'apuntarme') { const b = $('#buscar'); if (b) { b.oninput = () => { ap.q = b.value; const pos = b.selectionStart; render(); const nb = $('#buscar'); nb.focus(); nb.setSelectionRange(pos, pos); }; } }
 }
 let lastView = '';
