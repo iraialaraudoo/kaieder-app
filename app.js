@@ -227,7 +227,7 @@ V.torneo = (id, sub) => {
     const n = x.parejas.length;
     body = `<div class="muted" style="font-size:13px;margin-bottom:8px">${x.tipo === 'cuadro' ? n + ' parejas · eliminatoria' : 'Liga · 3 puntos por victoria'}</div>
       <div class="stt hd"><span>#</span><span>${/·/.test(x.parejas[0].n) ? 'PAREJA' : 'JUGADOR'}</span><span>PJ</span><span>PG</span><span>PP</span></div>
-      ${x.parejas.map(p => `<div class="stt ${p.mia ? 'mia' : ''} ${p.st === 'Fuera' ? 'out' : ''}"><span class="sd">${p.s}</span><span><b>${p.n}</b><small>${p.mia ? 'Tú · ' : ''}${p.st}</small></span><span>${p.pj}</span><span class="pg">${p.pg}</span><span>${p.pp}</span></div>`).join('')}
+      ${x.parejas.map(p => `<div class="stt ${p.mia ? 'mia' : ''} ${p.st === 'Fuera' ? 'out' : ''}"><span class="sd">${p.s}</span><span><b>${p.n}</b>${p.mia ? '<small>Tu pareja</small>' : ''}</span><span>${p.pj}</span><span class="pg">${p.pg}</span><span>${p.pp}</span></div>`).join('')}
       <p class="muted" style="font-size:11.5px;margin-top:10px">PJ jugados · PG ganados · PP perdidos</p>`;
   }
   return page(`<div style="padding:16px 18px 0"><div style="display:flex;align-items:center;gap:12px"><button class="back" data-act="back">‹</button><span style="font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.1em">${x.fechas}</span></div>
