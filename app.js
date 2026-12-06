@@ -7,10 +7,36 @@ const app = $('#app');
 const KEY = 'kaieder_app_v2';
 
 /* ---------- estado guardado ---------- */
+let MI_AP = 'Basterra';
 const S = Object.assign({ logged: false, lang: 'es', reservas: [], inscripciones: [], seeded: false, gestion: {} }, JSON.parse(localStorage.getItem(KEY) || '{}'));
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 /* ?demo en la dirección entra directamente (útil para enseñarla en la reunión) */
 if (/[?&]demo\b/.test(location.search)) S.logged = true;
+/* ?nuevo en la dirección empieza de cero (borra los datos de este móvil) */
+if (/[?&]nuevo\b/.test(location.search)) { localStorage.removeItem(KEY); location.replace(location.pathname + '#/bienvenida'); }
+
+/* ---------- tu cuenta (si te has registrado) ---------- */
+const COLORES = ['#0C3A6D', '#F05A28', '#2FB36B', '#7A5AF8', '#C98A00', '#D6457A'];
+const iniciales = n => n.trim().split(/\s+/).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+const edadDe = nac => { const [d, m, y] = nac.split('/').map(Number); const h = new Date(); let e = h.getFullYear() - y; if (h.getMonth() < m - 1 || (h.getMonth() === m - 1 && h.getDate() < d)) e--; return e; };
+const fechaOk = nac => { const mm = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(nac.trim()); if (!mm) return false; const [, d, m, y] = mm.map(Number); const f = new Date(y, m - 1, d); return f.getDate() === d && f.getMonth() === m - 1 && f <= new Date() && y > 1900; };
+const dniOk = v => { const m = /^(\d{8})([A-Za-z])$/.exec(v); return !!m && 'TRWAGMYFPDXBNJZSQVHLCKE'[+m[1] % 23] === m[2].toUpperCase(); };
+function cargarCuenta() {
+  const a = S.account; if (!a) return;
+  const nombre = a.nombre + ' ' + a.apellidos, ap1 = a.apellidos.split(' ')[0];
+  SOCIO = { id: 'yo', nombre, ini: iniciales(nombre), num: a.socio, tipo: a.hijos.length || a.pareja ? 'Familiar' : 'Individual', tel: a.tel };
+  FAMILIA = [{ id: 'yo', nombre, ini: SOCIO.ini, rel: 'Titular', num: a.socio, edad: 40, color: COLORES[0], adulto: true }];
+  if (a.pareja) FAMILIA.push({ id: 'pareja', nombre: a.pareja, ini: iniciales(a.pareja), rel: 'Pareja', num: a.socio + '-1', edad: 40, color: COLORES[1], adulto: true, app: true });
+  const adultos = FAMILIA.map(f => f.id);
+  a.hijos.forEach((h, i) => FAMILIA.push({ id: 'h' + i, nombre: h.nombre, ini: iniciales(h.nombre), rel: h.sexo === 'a' ? 'Hija' : 'Hijo', num: a.socio + '-' + (i + 2), edad: edadDe(h.nac), nac: h.nac, color: COLORES[(i + 2) % COLORES.length], gestionan: adultos }));
+  /* los torneos de ejemplo te muestran a ti en tu pareja de pádel */
+  MI_AP = ap1;
+  const sw = x => JSON.parse(JSON.stringify(x).split('Andoni Basterra').join(nombre).split('Andoni B.').join(a.nombre + ' ' + ap1[0] + '.').split('Basterra').join(ap1));
+  TORNEOS = sw(TORNEOS);
+}
+cargarCuenta();
+
+
 
 /* ---------- fechas ---------- */
 const TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
@@ -61,7 +87,7 @@ const av = (p, size = 40) => `<span class="av" style="width:${size}px;height:${s
 const tagFor = id => { const p = persona(id); return `<span class="for" style="background:${p.color}1a;color:${p.color}">${av(p, 18)}${id === 'yo' ? 'Tú' : p.nombre.split(' ')[0]}</span>`; };
 
 /* Reservas de ejemplo la primera vez */
-if (!S.seeded) {
+if (!S.seeded && !S.account) {
   S.reservas = [
     { id: 'r1', quien: 'yo', tipo: 'pista', pista: 'padel', fecha: iso(addDays(TODAY, 1)), hora: '18:00' },
     { id: 'r2', quien: 'yo', tipo: 'mesa', fecha: iso(addDays(TODAY, 3)), hora: '14:00', pax: 4, zona: 'Comedor' },
@@ -140,25 +166,51 @@ V.entrar = () => page(`<div style="padding:16px 22px">
   <p class="muted" style="text-align:center;font-size:13px;margin-top:22px">¿Es tu primera vez? <a data-act="empezarActivar" style="color:var(--orange);font-weight:700">Activar mi cuenta</a></p>
 </div>`);
 
-let act = { step: 1 };
+let act = { step: 1, num: '', code: '', nombre: '', apellidos: '', pass: '', tieneHijos: null, hijos: [], pareja: '', sexo: 'o' };
+const pasos = 5;
 V.activar = () => {
   const s = act.step;
-  const step = `<div class="pill" style="margin-top:18px;background:none;padding:0;letter-spacing:.12em">PASO ${s} DE 4</div>`;
-  const body = s === 1 ? `${step}<h1 class="pageT" style="margin:6px 0 6px">¿Quién eres?</h1><p class="muted">Escribe tu número de socio o tu DNI. Así te encontramos en la lista del club.</p>
-      <form data-form="act1"><div class="field"><label for="a1">Nº de socio o DNI</label><input id="a1" placeholder="1482"></div><div class="err" id="err"></div><p class="muted" style="font-size:13px;margin-top:10px">Te enviaremos un código al teléfono que tiene el club</p><button class="btn nv" style="margin-top:20px">Continuar</button></form>`
-    : s === 2 ? `${step}<h1 class="pageT" style="margin:6px 0 6px">Hola, ${SOCIO.nombre.split(' ')[0]}</h1><p class="muted">Te hemos enviado un código por SMS al ${SOCIO.tel} para comprobar que eres tú.</p>
-      <form data-form="act2"><div class="field"><label for="a2">Código de 6 cifras</label><input id="a2" inputmode="numeric" maxlength="6" placeholder="123456" style="letter-spacing:.4em;font-size:22px;text-align:center"></div><div class="err" id="err"></div><button class="btn nv" style="margin-top:20px">Continuar</button></form>
-      <p class="muted" style="font-size:13px;margin-top:16px;text-align:center">Prototipo: vale cualquier código de 6 cifras<br>¿Has cambiado de teléfono? Llama a la oficina: 94 677 08 76</p>`
-    : s === 3 ? `${step}<h1 class="pageT" style="margin:6px 0 6px">Crea tu contraseña</h1><p class="muted">Solo la sabrás tú, ni el club la conoce. La usarás si cambias de móvil.</p>
-      <form data-form="act3"><div class="field"><label for="a3">Contraseña</label><input id="a3" type="password" placeholder="Mínimo 8 caracteres"></div><div class="err" id="err"></div><button class="btn nv" style="margin-top:20px">Continuar</button></form>`
-    : `${step}<h1 class="pageT" style="margin:6px 0 6px">Tu familia en el club</h1><p class="muted">Según el club, en tu cuota estáis estas personas. Desde tu app podrás apuntar y reservar para tus hijos.</p>
-      <div class="k nv">Adultos</div>${FAMILIA.filter(f => f.adulto).map(f => `<div class="person" style="margin-bottom:8px">${av(f)}<div><b>${f.nombre}</b><div class="muted" style="font-size:12.5px">${f.id === 'yo' ? 'Titular · tú' : f.rel + ' · gestiona también a los hijos'}</div></div></div>`).join('')}
-      <div class="k nv">Hijos</div>${FAMILIA.filter(f => !f.adulto).map(f => `<div class="person" style="margin-bottom:8px">${av(f)}<div style="flex:1"><b>${f.nombre}</b><div class="muted" style="font-size:12.5px">${f.edad} años</div></div><span style="color:var(--green);font-weight:700">✓</span></div>`).join('')}
-      <p class="muted" style="font-size:13px;margin-top:6px">¿Falta alguien o algo está mal? <a data-act="avisarClub" style="color:var(--navy);font-weight:700">Avisar al club</a></p>
-      <button class="btn or" style="margin-top:20px" data-act="actFin">Todo correcto · Entrar</button>`;
-  return page(`<div style="padding:16px 22px"><button class="back" data-act="actBack">‹</button>
-    <div style="display:flex;gap:6px;margin-top:20px">${[1, 2, 3, 4].map(i => `<i style="flex:1;height:4px;border-radius:9px;background:${i <= s ? 'var(--navy)' : 'var(--line)'}"></i>`).join('')}</div>${body}</div>`);
+  const step = `<div class="pill" style="margin-top:18px;background:none;padding:0;letter-spacing:.12em">PASO ${s} DE ${pasos}</div>`;
+  let body = '';
+  if (s === 1) body = `${step}<h1 class="pageT" style="margin:6px 0 6px">¿Quién eres?</h1><p class="muted">Escribe tu número de socio o tu DNI. Así te encontramos en la lista del club.</p>
+      <form data-form="act1"><div class="field"><label for="a1">Nº de socio o DNI</label><input id="a1" value="${esc(act.num)}" placeholder="Ej.: 1482 o 12345678Z" autocomplete="off"></div>
+      <p class="muted" style="font-size:12.5px;margin-top:6px">Nº de socio: 4 cifras · DNI: 8 números y la letra</p>
+      <div class="field"><label for="a1t">Tu móvil</label><input id="a1t" inputmode="tel" placeholder="600 123 456"></div>
+      <div class="err" id="err"></div><p class="muted" style="font-size:13px">Te enviaremos un código por SMS a este número</p><button class="btn nv" style="margin-top:18px">Enviarme el código</button></form>`;
+  else if (s === 2) body = `${step}<h1 class="pageT" style="margin:6px 0 6px">Escribe el código</h1><p class="muted">Te lo hemos enviado por SMS al ${act.tel.replace(/\d(?=\d{2})/g, '·')}.</p>
+      <form data-form="act2"><div class="field"><label for="a2">Código de 6 cifras</label><input id="a2" inputmode="numeric" maxlength="6" placeholder="······" autocomplete="one-time-code" style="letter-spacing:.4em;font-size:22px;text-align:center"></div><div class="err" id="err"></div><button class="btn nv" style="margin-top:18px">Continuar</button></form>
+      <p class="muted" style="font-size:13px;margin-top:16px;text-align:center"><a data-act="reenviar" style="color:var(--navy);font-weight:700">Reenviar el código</a></p>`;
+  else if (s === 3) body = `${step}<h1 class="pageT" style="margin:6px 0 6px">Tus datos</h1><p class="muted">Así aparecerás en tu carnet y en los torneos.</p>
+      <form data-form="act3"><div class="field"><label for="n1">Nombre</label><input id="n1" value="${esc(act.nombre)}" placeholder="Andoni" autocomplete="given-name"></div>
+      <div class="field"><label for="n2">Apellidos</label><input id="n2" value="${esc(act.apellidos)}" placeholder="Basterra Uriarte" autocomplete="family-name"></div><div class="err" id="err"></div><button class="btn nv" style="margin-top:18px">Continuar</button></form>`;
+  else if (s === 4) body = `${step}<h1 class="pageT" style="margin:6px 0 6px">Crea tu contraseña</h1><p class="muted">Solo la sabrás tú, ni el club la conoce. La usarás si cambias de móvil.</p>
+      <form data-form="act4"><div class="field"><label for="p1">Contraseña</label><input id="p1" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres y un número"></div>
+      <div class="field"><label for="p2">Repite la contraseña</label><input id="p2" type="password" autocomplete="new-password"></div><div class="err" id="err"></div><button class="btn nv" style="margin-top:18px">Continuar</button></form>`;
+  else {
+    const hijoForm = `<form data-form="hijo" class="hform"><div class="row" style="margin-bottom:4px">${[['o', 'Hijo'], ['a', 'Hija']].map(([k, n]) => `<button type="button" class="chip sm ${act.sexo === k ? 'on' : ''}" data-act="sexo" data-v="${k}">${n}</button>`).join('')}</div>
+      <div class="field" style="margin-top:8px"><label for="h1">Nombre y apellidos</label><input id="h1" placeholder="Unai ${esc(act.apellidos)}"></div>
+      <div class="field"><label for="h2">Fecha de nacimiento</label><input id="h2" inputmode="numeric" placeholder="dd/mm/aaaa"></div><div class="err" id="errh"></div>
+      <button class="btn gh" style="margin-top:12px">+ Añadir ${act.sexo === 'a' ? 'hija' : 'hijo'}</button></form>`;
+    body = `${step}<h1 class="pageT" style="margin:6px 0 6px">Tu familia en el club</h1><p class="muted">Si tienes hijos, añádelos para poder apuntarlos a cursillos y torneos desde tu app.</p>
+      <div class="k nv">¿Tienes hijos que usen el club?</div>
+      <div class="row">${[['si', 'Sí'], ['no', 'No']].map(([k, n]) => `<button class="chip ${act.tieneHijos === k ? 'on' : ''}" data-act="tieneHijos" data-v="${k}">${n}</button>`).join('')}</div>
+      ${act.tieneHijos === 'si' ? `${act.hijos.map((h, i) => `<div class="person" style="margin-top:10px">${av({ ini: iniciales(h.nombre), color: COLORES[(i + 2) % COLORES.length] })}<div style="flex:1"><b>${esc(h.nombre)}</b><div class="muted" style="font-size:12.5px">${h.sexo === 'a' ? 'Hija' : 'Hijo'} · ${edadDe(h.nac)} años</div></div><button data-act="quitarHijo" data-v="${i}" style="color:var(--muted);font-size:20px" aria-label="Quitar">×</button></div>`).join('')}
+        <div class="addbox">${hijoForm}</div>` : ''}
+      <div class="k nv">Tu pareja (opcional)</div>
+      <div class="field" style="margin-top:0"><input id="pa" value="${esc(act.pareja)}" placeholder="Nombre y apellidos, si está en tu cuota"></div>
+      <p class="muted" style="font-size:12.5px;margin-top:6px">Podrá gestionar también a vuestros hijos desde su app</p>
+      <div class="err" id="err"></div>
+      <button class="btn or" style="margin-top:18px" data-act="actFin">Entrar en la app</button>`;
+  }
+  return page(`<div style="padding:16px 22px 30px"><button class="back" data-act="actBack">‹</button>
+    <div style="display:flex;gap:6px;margin-top:20px">${[...Array(pasos)].map((_, i) => `<i style="flex:1;height:4px;border-radius:9px;background:${i < s ? 'var(--navy)' : 'var(--line)'}"></i>`).join('')}</div>${body}</div>`);
 };
+function smsSimulado(code) {
+  $('#sms')?.remove();
+  const el = document.createElement('div'); el.id = 'sms'; el.className = 'sms';
+  el.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:11.5px;opacity:.7;margin-bottom:3px"><b>MENSAJES</b><span>ahora</span></div><b>Kai Eder</b><div>Tu código para activar la app es <b>${code}</b>. No lo compartas con nadie.</div>`;
+  document.body.appendChild(el); setTimeout(() => el.classList.add('show'), 50); setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 500); }, 9000);
+}
 
 /* ---------- inicio ---------- */
 V.inicio = () => page(`
@@ -215,9 +267,9 @@ V.torneo = (id, sub) => {
   let body = '';
   if (sub === 'cuadro') {
     body = `<div class="br">${x.rondas.map(([rn, ms]) => `<div><div class="rh">${rn.toUpperCase()}</div><div class="rd">${ms.map(([a, b, sa, sb, w, when]) => {
-      const me = a === 'Basterra' || b === 'Basterra';
+      const me = a === MI_AP || b === MI_AP;
       const line = (n, sc, win, mine) => `<div class="${mine ? 'mee' : win === true ? 'w' : win === false ? 'l' : ''} ${/Ganador/.test(n) ? 'p' : ''}"><span>${n}</span><span>${sc}</span></div>`;
-      return `<div class="m ${me ? 'me' : ''}">${line(a, sa, w ? w === 1 : null, a === 'Basterra')}${line(b, sb, w ? w === 2 : null, b === 'Basterra')}${when ? `<div class="p" style="font-size:10px;justify-content:center">${when}</div>` : ''}</div>`;
+      return `<div class="m ${me ? 'me' : ''}">${line(a, sa, w ? w === 1 : null, a === MI_AP)}${line(b, sb, w ? w === 2 : null, b === MI_AP)}${when ? `<div class="p" style="font-size:10px;justify-content:center">${when}</div>` : ''}</div>`;
     }).join('')}</div></div>`).join('')}</div><p class="muted" style="font-size:12px;margin-top:6px">● En naranja, tu pareja · cada pareja aparece con el apellido del primer jugador</p>`;
   } else if (sub === 'partidos') {
     body = x.partidos.map(([dia, ms]) => `<div class="dayh">${dia}</div>${ms.map(([h, a, b, sa, sb, w, me]) => `<div class="match ${me ? 'me' : ''}"><div class="t"><span>${h}</span><span style="color:${w ? 'var(--green)' : me ? 'var(--orange)' : 'var(--muted)'}">${w ? 'Final' : me ? 'Tu partido' : 'Pendiente'}</span></div>
@@ -314,8 +366,8 @@ V.reservas = () => {
   return page(header() + `<div class="pad"><div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px"><h1 class="pageT">${t('misRes')}</h1><button class="chip on" style="background:var(--orange);border-color:var(--orange);font-weight:700" data-act="nueva">${t('nueva')}</button></div>
     <div class="seg"><button class="${resTab === 'prox' ? 'on' : ''}" data-act="resTab" data-v="prox">${t('proximas')}</button><button class="${resTab === 'hist' ? 'on' : ''}" data-act="resTab" data-v="hist">${t('historial')}</button></div>
     <div class="whof"><button class="wc all ${resWho === 'todos' ? 'on' : ''}" data-act="resWho" data-v="todos">${t('todos')}</button>${FAMILIA.filter(f => f.id === 'yo' || !f.adulto).map(f => `<button class="wc ${resWho === f.id ? 'on' : ''}" data-act="resWho" data-v="${f.id}">${av(f, 24)}${f.id === 'yo' ? t('yo') : f.nombre.split(' ')[0]}</button>`).join('')}</div>
-    ${p ? `<div class="kid" style="background:${p.color}1a">${av(p)}<div><b>${p.nombre}</b><div style="font-size:12.5px;color:${p.color}">${p.edad} años · lo gestionáis ${FAMILIA.filter(f => f.adulto).map(f => f.nombre.split(' ')[0]).join(' y ')}</div></div></div>` : ''}
-    ${body}${p ? `<p class="muted" style="font-size:12.5px;margin-top:10px">Si ${persona('nerea').nombre.split(' ')[0]} apunta a ${p.nombre.split(' ')[0]} a algo, también te aparece aquí, y al revés.</p>` : ''}</div>`, 'reservas');
+    ${p ? `<div class="kid" style="background:${p.color}1a">${av(p)}<div><b>${p.nombre}</b><div style="font-size:12.5px;color:${p.color}">${p.edad} años · ${FAMILIA.filter(f => f.adulto).length > 1 ? 'lo gestionáis ' + FAMILIA.filter(f => f.adulto).map(f => f.nombre.split(' ')[0]).join(' y ') : 'lo gestionas tú'}</div></div></div>` : ''}
+    ${body}${p && FAMILIA.find(f => f.adulto && f.id !== 'yo') ? `<p class="muted" style="font-size:12.5px;margin-top:10px">Si ${FAMILIA.find(f => f.adulto && f.id !== 'yo').nombre.split(' ')[0]} apunta a ${p.nombre.split(' ')[0]} a algo, también te aparece aquí, y al revés.</p>` : ''}</div>`, 'reservas');
 };
 
 /* ---------- reservar pista ---------- */
@@ -419,7 +471,7 @@ V.cuenta = () => page(header() + `<div class="pad">
   <button class="q card" style="margin-top:16px;width:100%;box-shadow:none" data-act="carnet"><div class="ic">${ic('qr')}</div><div style="flex:1"><b>${t('carnet')}</b><span>${t('verQR')}</span></div><span style="font-size:22px;opacity:.7">›</span></button>
   <div class="k">Mi familia</div>
   <div class="list">${FAMILIA.map(f => `<button class="it" style="grid-template-columns:44px 1fr auto;width:100%;text-align:left" ${f.adulto ? '' : `data-act="fichaHijo" data-v="${f.id}"`}>${av(f, 44)}<div><b class="t">${f.nombre}</b><div class="s">${f.id === 'yo' ? 'Titular · tú' : f.adulto ? f.rel + (f.app ? ' · con app' : '') : f.rel + ' · ' + f.edad + ' años'}</div></div>${f.adulto ? '<span></span>' : '<span class="muted" style="font-size:20px">›</span>'}</button>`).join('')}</div>
-  <p class="muted" style="font-size:12.5px;margin-top:6px">¿Falta alguien o algo está mal? <a data-act="avisarClub" style="color:var(--navy);font-weight:700">Avisar al club</a></p>
+  ${S.account ? '<button class="btn gh" style="margin-top:10px" data-act="addHijoCuenta">+ Añadir hijo o hija</button>' : '<p class="muted" style="font-size:12.5px;margin-top:6px">¿Falta alguien o algo está mal? <a data-act="avisarClub" style="color:var(--navy);font-weight:700">Avisar al club</a></p>'}
   <div class="k">Ajustes</div>
   <div class="list">
     <div class="it" style="grid-template-columns:1fr auto"><div><b class="t">Idioma</b><div class="s">Castellano o euskera</div></div><div class="lang"><button data-act="lang" data-l="es" class="${S.lang === 'es' ? 'on' : ''}">ES</button><button data-act="lang" data-l="eu" class="${S.lang === 'eu' ? 'on' : ''}">EU</button></div></div>
@@ -495,9 +547,23 @@ const A = {
   reset: () => { localStorage.removeItem(KEY); location.hash = '#/bienvenida'; location.reload(); },
   olvido: () => toast('Te enviaríamos un código por SMS para crear una nueva'),
   avisarClub: () => toast('Se enviaría un aviso a la oficina del club'),
-  empezarActivar: () => { act.step = 1; go('#/activar'); render(); },
+  empezarActivar: () => { act = { step: 1, num: '', code: '', nombre: '', apellidos: '', pass: '', tieneHijos: null, hijos: [], pareja: '', sexo: 'o', tel: '' }; go('#/activar'); render(); },
+  reenviar: () => { act.code = String(Math.floor(100000 + Math.random() * 900000)); smsSimulado(act.code); },
+  tieneHijos: el => { act.pareja = ($('#pa') || {}).value || act.pareja; act.tieneHijos = el.dataset.v; render(); },
+  sexo: el => { act.pareja = ($('#pa') || {}).value || act.pareja; act.sexo = el.dataset.v; render(); },
+  quitarHijo: el => { act.pareja = ($('#pa') || {}).value || act.pareja; act.hijos.splice(+el.dataset.v, 1); render(); },
+  addHijoCuenta: () => sheet(`<div class="serif" style="font-size:28px;color:var(--navy)">Añadir hijo o hija</div><p class="muted" style="font-size:13.5px;margin:4px 0 6px">El club lo comprobará con tu cuota</p><form data-form="hijoCuenta"><div class="row" style="margin-top:10px"><label class="chip sm"><input type="radio" name="sx" value="o" checked> Hijo</label><label class="chip sm"><input type="radio" name="sx" value="a"> Hija</label></div><div class="field"><label for="ch1">Nombre y apellidos</label><input id="ch1"></div><div class="field"><label for="ch2">Fecha de nacimiento</label><input id="ch2" inputmode="numeric" placeholder="dd/mm/aaaa"></div><div class="err" id="errc"></div><button class="btn nv" style="margin-top:14px">Añadir</button></form>`),
   actBack: () => { if (act.step > 1) { act.step--; render(); } else go('#/bienvenida'); },
-  actFin: () => { S.logged = true; save(); act.step = 1; go('#/inicio'); setTimeout(faceId, 500); },
+  actFin: () => {
+    act.pareja = ($('#pa') || {}).value || '';
+    if (!act.tieneHijos) { $('#err').textContent = 'Dinos si tienes hijos que usen el club'; return; }
+    if (act.tieneHijos === 'si' && !act.hijos.length) { $('#err').textContent = 'Añade al menos un hijo o marca "No"'; return; }
+    if (act.pareja && act.pareja.trim().split(/\s+/).length < 2) { $('#err').textContent = 'Escribe nombre y apellido de tu pareja'; return; }
+    const dni = dniOk(act.num) ? act.num.toUpperCase() : null;
+    S.account = { socio: dni ? String(1000 + (+act.num.slice(0, 8) % 9000)) : act.num, dni, tel: act.tel, nombre: act.nombre, apellidos: act.apellidos, pass: act.pass, pareja: act.pareja.trim(), hijos: act.tieneHijos === 'si' ? act.hijos : [] };
+    S.reservas = []; S.inscripciones = []; S.seeded = true; S.logged = true; save();
+    location.hash = '#/inicio'; location.reload();
+  },
   verReservas: () => { resTab = 'prox'; resWho = 'todos'; go('#/reservas'); },
   verTorneos: () => { tz.tab = 'prox'; tz.dep = 'Todos'; go('#/torneos'); },
   resTab: el => { resTab = el.dataset.v; render(); },
@@ -572,7 +638,7 @@ const A = {
   fichaHijo: el => {
     const f = persona(el.dataset.v), g = S.gestion[f.id] || f.gestionan;
     sheet(`<div style="display:flex;align-items:center;gap:14px">${av(f, 56)}<div><div class="serif" style="font-size:28px;color:var(--navy);line-height:1">${f.nombre}</div><div class="muted" style="font-size:13.5px">${f.rel} · socio ${f.num}</div></div></div>
-      <div class="field"><label>Fecha de nacimiento</label><input value="${f.nac}" readonly></div>
+      <div class="field"><label>Fecha de nacimiento</label><input value="${f.nac || ''}" readonly></div>
       <div class="k nv">Quién ${f.rel === 'Hija' ? 'la' : 'lo'} gestiona</div>
       ${FAMILIA.filter(x => x.adulto).map(x => `<div class="it" style="display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)">${av(x, 34)}<div><b style="font-size:14.5px">${x.nombre.split(' ')[0]}</b><div class="muted" style="font-size:12px">Puede apuntar${f.rel === 'Hija' ? 'la' : 'lo'} y ver sus reservas</div></div><button class="sw ${g.includes(x.id) ? '' : 'off'}" data-act="gestion" data-h="${f.id}" data-v="${x.id}" aria-label="Cambiar"></button></div>`).join('')}
       <button class="btn nv" style="margin-top:18px" data-act="closeSheet">Guardar</button>`);
@@ -582,10 +648,46 @@ const A = {
 
 /* ---------- formularios ---------- */
 const F = {
-  login: () => { if (!$('#u').value.trim() || !$('#p').value) { $('#err').textContent = 'Escribe tu número de socio y tu contraseña'; return; } S.logged = true; save(); go('#/inicio'); setTimeout(faceId, 500); },
-  act1: () => { if (!$('#a1').value.trim()) { $('#err').textContent = 'Escribe tu número de socio o DNI'; return; } act.step = 2; render(); },
-  act2: () => { if (!/^\d{6}$/.test($('#a2').value)) { $('#err').textContent = 'El código tiene 6 cifras'; return; } act.step = 3; render(); },
-  act3: () => { if ($('#a3').value.length < 8) { $('#err').textContent = 'Mínimo 8 caracteres'; return; } act.step = 4; render(); }
+  login: () => {
+    const u = $('#u').value.trim().toUpperCase(), p = $('#p').value, a = S.account;
+    if (!u || !p) { $('#err').textContent = 'Escribe tu número de socio o DNI y tu contraseña'; return; }
+    if (!a) { $('#err').innerHTML = 'No hay ninguna cuenta activada en este móvil con ese número. Si es tu primera vez, pulsa <b>Activar mi cuenta</b>.'; return; }
+    if ((u !== a.socio && u !== a.dni) || p !== a.pass) { $('#err').textContent = 'El número o la contraseña no son correctos'; return; }
+    S.logged = true; save(); go('#/inicio'); setTimeout(faceId, 500);
+  },
+  act1: () => {
+    const v = $('#a1').value.trim(), tel = $('#a1t').value.replace(/\s/g, '');
+    if (!/^\d{4}$/.test(v) && !dniOk(v)) { $('#err').textContent = /^\d{8}[A-Za-z]$/.test(v) ? 'La letra del DNI no corresponde a ese número' : 'Escribe tu nº de socio (4 cifras) o tu DNI (8 números y la letra)'; return; }
+    if (!/^[67]\d{8}$/.test(tel)) { $('#err').textContent = 'Escribe un móvil de 9 cifras que empiece por 6 o 7'; return; }
+    act.num = v; act.tel = tel; act.code = String(Math.floor(100000 + Math.random() * 900000)); act.step = 2; render(); setTimeout(() => smsSimulado(act.code), 700);
+  },
+  act2: () => { if ($('#a2').value.trim() !== act.code) { $('#err').textContent = 'El código no es correcto'; return; } act.step = 3; render(); },
+  act3: () => {
+    const n = $('#n1').value.trim(), ap = $('#n2').value.trim();
+    if (n.length < 2) { $('#err').textContent = 'Escribe tu nombre'; return; }
+    if (ap.length < 2) { $('#err').textContent = 'Escribe tus apellidos'; return; }
+    act.nombre = n.replace(/^./, c => c.toUpperCase()); act.apellidos = ap.replace(/(^|\s)\S/g, c => c.toUpperCase()); act.step = 4; render();
+  },
+  act4: () => {
+    const p1 = $('#p1').value, p2 = $('#p2').value;
+    if (p1.length < 8 || !/\d/.test(p1)) { $('#err').textContent = 'Mínimo 8 caracteres y al menos un número'; return; }
+    if (p1 !== p2) { $('#err').textContent = 'Las dos contraseñas no coinciden'; return; }
+    act.pass = p1; act.step = 5; render();
+  },
+  hijo: () => {
+    act.pareja = ($('#pa') || {}).value || act.pareja;
+    const n = $('#h1').value.trim(), f = $('#h2').value.trim();
+    if (n.split(/\s+/).length < 2) { $('#errh').textContent = 'Escribe nombre y apellido'; return; }
+    if (!fechaOk(f)) { $('#errh').textContent = 'Fecha no válida (dd/mm/aaaa)'; return; }
+    if (edadDe(f) >= 18) { $('#errh').textContent = 'Para mayores de edad, pide al club que le dé su propio acceso'; return; }
+    act.hijos.push({ nombre: n.replace(/(^|\s)\S/g, c => c.toUpperCase()), nac: f, sexo: act.sexo }); render();
+  },
+  hijoCuenta: () => {
+    const n = $('#ch1').value.trim(), f = $('#ch2').value.trim(), sx = (document.querySelector('input[name=sx]:checked') || {}).value || 'o';
+    if (n.split(/\s+/).length < 2) { $('#errc').textContent = 'Escribe nombre y apellido'; return; }
+    if (!fechaOk(f) || edadDe(f) >= 18) { $('#errc').textContent = 'Fecha no válida o mayor de edad'; return; }
+    S.account.hijos.push({ nombre: n.replace(/(^|\s)\S/g, c => c.toUpperCase()), nac: f, sexo: sx }); save(); location.reload();
+  }
 };
 function faceId() {
   sheet(`<div style="text-align:center"><div style="width:86px;height:86px;border-radius:26px;background:var(--navy-l);margin:0 auto 18px;display:grid;place-items:center;color:var(--navy)"><svg width="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></div>

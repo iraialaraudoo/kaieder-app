@@ -2,10 +2,10 @@
    Kai Eder · datos de ejemplo del prototipo
    (en la app real vendrían del sistema del club)
    ========================================================= */
-const SOCIO = { id: 'yo', nombre: 'Andoni Basterra', ini: 'AB', num: '1482', tipo: 'Familiar', tel: '··· ·· ·· 76' };
+let SOCIO = { id: 'yo', nombre: 'Andoni Basterra', ini: 'AB', num: '1482', tipo: 'Familiar', tel: '··· ·· ·· 76' };
 
 /* Familia de la cuota, tal y como la tiene registrada el club */
-const FAMILIA = [
+let FAMILIA = [
   { id: 'yo', nombre: 'Andoni Basterra', ini: 'AB', rel: 'Titular', num: '1482', edad: 44, color: '#0C3A6D', adulto: true },
   { id: 'nerea', nombre: 'Nerea Aguirre', ini: 'NA', rel: 'Cónyuge', num: '1482-1', edad: 42, color: '#F05A28', adulto: true, app: true },
   { id: 'unai', nombre: 'Unai Basterra', ini: 'UB', rel: 'Hijo', num: '1482-2', edad: 9, nac: '22/05/2017', color: '#2FB36B', gestionan: ['yo', 'nerea'] },
@@ -47,7 +47,7 @@ const EVENTOS = [
 
 /* Torneos en juego y terminados (con cuadro, partidos y parejas) */
 const P = (a, b) => a + ' · ' + b;
-const TORNEOS = [
+let TORNEOS = [
   { id: 'navidad-live', estado: 'juego', dep: 'Pádel', img: 'img/07-padel-27042023.jpg', n: 'Torneo de Navidad de pádel', corto: '16 parejas · semifinales', fechas: 'PÁDEL · 13–14 DIC', tipo: 'cuadro',
     parejas: [
       { s: 1, n: P('Andoni Basterra', 'Ane Etxeberria'), c: 'Basterra', pj: 3, pg: 3, pp: 0, sf: 6, sc: 1, st: 'Semis', mia: true },
