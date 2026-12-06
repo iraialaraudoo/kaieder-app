@@ -193,7 +193,12 @@ V.torneos = arg => {
   const fil = x => tz.dep === 'Todos' || x.dep === tz.dep;
   const mio = TORNEOS.find(x => x.estado === 'juego' && x.proximo);
   let body = '';
-  if (tz.tab === 'prox') body = EVENTOS.filter(fil).map(evRow).join('') || '<div class="empty">No hay torneos próximos de este deporte</div>';
+  if (tz.tab === 'prox') {
+    const mias = S.inscripciones.filter(i => i.ev && fil(EVENTOS.find(e => e.id === i.ev)));
+    body = (mias.length ? '<div class="k" style="margin-top:0">Tus inscripciones</div>' + mias.map(i => { const e = EVENTOS.find(x => x.id === i.ev), d = fromIso(e.fecha), p = persona(i.quien);
+        return '<button class="insc" data-go="#/evento/' + e.id + '"><div class="dt" style="background:' + p.color + '1a;color:' + p.color + '"><b>' + d.getDate() + '</b><span>' + mon(d) + '</span></div><div><b>' + e.n + '</b><div class="s">' + e.fechaTxt + (i.pareja ? ' · con ' + i.pareja.split(' ')[0] : '') + (i.cat ? ' · ' + i.cat : '') + '</div>' + tagFor(i.quien) + '</div><span class="ok">Inscrito ✓</span></button>'; }).join('') + '<div class="k">Abiertos para apuntarse</div>' : '')
+      + (EVENTOS.filter(fil).map(evRow).join('') || '<div class="empty">No hay torneos próximos de este deporte</div>');
+  }
   else {
     const list = TORNEOS.filter(x => x.estado === (tz.tab === 'juego' ? 'juego' : 'fin') && fil(x));
     body = (tz.tab === 'juego' && mio && fil(mio) ? `<button class="mine" data-go="#/torneo/${mio.id}/partidos"><small>TU PRÓXIMO PARTIDO · ${mio.proximo.ronda.toUpperCase()}</small><div style="font-size:13px;opacity:.85;margin-top:3px">${mio.proximo.cuando}</div><div class="vs"><b>${mio.proximo.a}</b><span class="serif" style="font-size:18px;color:#FFB59A">vs</span><b>${mio.proximo.b}</b></div></button><div class="k">${tz.tab === 'juego' ? 'En juego' : ''}</div>` : '')
@@ -296,9 +301,9 @@ V.reservas = () => {
     if (!prox.length) body = `<div class="empty">No hay reservas próximas.<br><br><button class="btn or" data-act="nueva">Hacer una reserva</button></div>`;
     else {
       const n = prox[0], d = fromIso(n.fecha);
-      body = `<div class="next"><div class="bigdate"><small>${rel(d)}</small><b>${d.getDate()}</b><span>${dn(d)} · ${mon(d)}</span></div>
+      body = `<div class="next" ${n.k === 'res' && !n.pend ? `data-act="cancelar" data-id="${n.id}" style="cursor:pointer"` : ''}><div class="bigdate"><small>${rel(d)}</small><b>${d.getDate()}</b><span>${dn(d)} · ${mon(d)}</span></div>
         <div><div class="k" style="margin:0;color:#A9C0DD;font-size:11px">${t('tuProx')}</div><div class="serif" style="font-size:26px;line-height:1.05;margin:4px 0 2px">${n.n}</div><div style="font-size:14px;opacity:.9">${n.k === 'res' && n.r.tipo === 'pista' ? n.hora + ' – ' + finHora(n.hora) : n.k === 'ev' ? n.s.split(' · ')[0] : n.hora}</div>${resWho === 'todos' ? `<span class="for" style="background:rgba(255,255,255,.14);color:#fff">${av(persona(n.quien), 18)}${n.quien === 'yo' ? 'Tú' : persona(n.quien).nombre.split(' ')[0]}</span>` : ''}</div>
-        ${n.k === 'res' ? `<div class="acts"><button data-act="ics" data-id="${n.id}">${t('guardarCal')}</button><button data-act="cancelar" data-id="${n.id}">${t('cancelar')}</button></div>` : ''}</div>
+        </div>
         ${prox.length > 1 ? `<div class="k">${t('despues')}</div><div class="list">${prox.slice(1).map(row).join('')}</div>` : ''}`;
     }
   } else {
@@ -395,9 +400,9 @@ V.mesa = q => {
 };
 
 /* ---------- confirmación ---------- */
-let done = { t: '', s: '' };
+let done = { t: '', s: '', dest: 'reservas' };
 V.hecho = () => page(`<div class="done"><div class="ok">✓</div><h1 class="pageT">${done.t}</h1><p class="muted" style="margin:10px 0 26px;font-size:15px">${done.s}</p>
-  <button class="btn nv" data-act="verReservas">Ver en Reservas</button><button class="btn gh" style="margin-top:10px" data-go="#/inicio">Volver al inicio</button></div>`, 'reservas');
+  ${done.dest === 'torneos' ? '<button class="btn nv" data-act="verTorneos">Ver mis torneos</button>' : '<button class="btn nv" data-act="verReservas">Ver en Reservas</button>'}<button class="btn gh" style="margin-top:10px" data-go="#/inicio">Volver al inicio</button></div>`, 'reservas');
 
 /* ---------- cursillos ---------- */
 let cu = { temp: 'Verano' };
@@ -494,6 +499,7 @@ const A = {
   actBack: () => { if (act.step > 1) { act.step--; render(); } else go('#/bienvenida'); },
   actFin: () => { S.logged = true; save(); act.step = 1; go('#/inicio'); setTimeout(faceId, 500); },
   verReservas: () => { resTab = 'prox'; resWho = 'todos'; go('#/reservas'); },
+  verTorneos: () => { tz.tab = 'prox'; tz.dep = 'Todos'; go('#/torneos'); },
   resTab: el => { resTab = el.dataset.v; render(); },
   resWho: el => { resWho = el.dataset.v; render(); },
   tzTab: el => { tz.tab = el.dataset.v; render(); },
@@ -524,7 +530,7 @@ const A = {
   confirmarPista: () => {
     const d = addDays(TODAY, rp.day), Pi = PISTAS.find(p => p.id === rp.pista);
     S.reservas.push({ id: 'r' + Date.now(), quien: 'yo', tipo: 'pista', pista: rp.pista, fecha: iso(d), hora: rp.hora }); save();
-    done = { t: '¡Pista reservada!', s: `${Pi.n} · ${DL[d.getDay()]} ${d.getDate()} de ${MONL[d.getMonth()]} · ${rp.hora} – ${finHora(rp.hora)}` };
+    done = { t: '¡Pista reservada!', s: `${Pi.n} · ${DL[d.getDay()]} ${d.getDate()} de ${MONL[d.getMonth()]} · ${rp.hora} – ${finHora(rp.hora)}`, dest: 'reservas' };
     rp.hora = null; go('#/hecho');
   },
   restTab: el => { restTab = el.dataset.v; render(); },
@@ -535,8 +541,8 @@ const A = {
   confirmarMesa: () => {
     const d = addDays(TODAY, rm.day);
     S.reservas.push({ id: 'r' + Date.now(), quien: 'yo', tipo: rm.txoko ? 'txoko' : 'mesa', fecha: iso(d), hora: rm.hora, pax: rm.pax, zona: rm.txoko ? 'Txoko Zaharra' : rm.zona, pendiente: rm.txoko }); save();
-    done = rm.txoko ? { t: 'Solicitud enviada', s: `Txoko · ${DL[d.getDay()]} ${d.getDate()} · ${rm.hora} · ${rm.pax} personas. El club la revisará y te avisaremos.` }
-      : { t: '¡Mesa reservada!', s: `Te esperamos el ${DL[d.getDay()]} ${d.getDate()} de ${MONL[d.getMonth()]} a las ${rm.hora} · ${rm.pax} personas · ${rm.zona}` };
+    done = rm.txoko ? { t: 'Solicitud enviada', s: `Txoko · ${DL[d.getDay()]} ${d.getDate()} · ${rm.hora} · ${rm.pax} personas. El club la revisará y te avisaremos.`, dest: 'reservas' }
+      : { t: '¡Mesa reservada!', s: `Te esperamos el ${DL[d.getDay()]} ${d.getDate()} de ${MONL[d.getMonth()]} a las ${rm.hora} · ${rm.pax} personas · ${rm.zona}`, dest: 'reservas' };
     rm.hora = null; go('#/hecho');
   },
   irApuntar: el => { ap = { quien: 'yo', pareja: null, nivel: 'Medio', q: '', cat: null }; go('#/apuntarme/' + el.dataset.ev); },
@@ -549,7 +555,7 @@ const A = {
     if (e.pareja && !ap.pareja) { $('#err').textContent = 'Elige a su pareja para continuar'; return; }
     S.inscripciones.push({ id: 'i' + Date.now(), ev: e.id, quien: ap.quien, pareja: ap.pareja ? ap.pareja[0] : null, nivel: ap.nivel, cat: e.cats ? ap.cat : null }); save();
     const p = persona(ap.quien);
-    done = { t: ap.quien === 'yo' ? '¡Apuntado!' : `¡${p.nombre.split(' ')[0]} está apuntado!`, s: `${e.n} · ${e.fechaTxt}. Lo verás en Reservas y te avisaremos cuando salga el cuadro.` };
+    done = { t: ap.quien === 'yo' ? '¡Apuntado!' : `¡${p.nombre.split(' ')[0]} está apuntado!`, s: `${e.n} · ${e.fechaTxt}. Lo tienes en Torneos y te avisaremos cuando salga el cuadro.`, dest: 'torneos' };
     go('#/hecho');
   },
   desapuntar: el => { S.inscripciones = S.inscripciones.filter(i => i.id !== el.dataset.id); save(); render(); toast('Inscripción cancelada'); },
@@ -561,7 +567,7 @@ const A = {
       ${ok.length ? ok.map(f => `<button class="person" style="margin-bottom:8px" data-act="cuOk" data-c="${c.id}" data-q="${f.id}">${av(f)}<div><b>${f.nombre}</b><div class="muted" style="font-size:12.5px">${f.id === 'yo' ? 'Tú' : f.rel + (f.adulto ? '' : ' · ' + f.edad + ' años')}</div></div></button>`).join('') : '<p class="muted">Nadie de tu familia tiene la edad de este cursillo.</p>'}
       <p class="muted" style="font-size:12.5px;margin-top:8px">Se cargará en tu cuota de socio</p>`);
   },
-  cuOk: el => { S.inscripciones.push({ id: 'c' + Date.now(), cu: el.dataset.c, quien: el.dataset.q }); save(); closeLayers(); const p = persona(el.dataset.q), c = CURSILLOS.find(x => x.id === el.dataset.c); done = { t: el.dataset.q === 'yo' ? '¡Inscrito!' : `¡${p.nombre.split(' ')[0]} está inscrito/a!`, s: `${c.n} · ${c.h}. Lo verás en Reservas.` }; go('#/hecho'); },
+  cuOk: el => { S.inscripciones.push({ id: 'c' + Date.now(), cu: el.dataset.c, quien: el.dataset.q }); save(); closeLayers(); const p = persona(el.dataset.q), c = CURSILLOS.find(x => x.id === el.dataset.c); done = { t: el.dataset.q === 'yo' ? '¡Inscrito!' : `¡${p.nombre.split(' ')[0]} está inscrito/a!`, s: `${c.n} · ${c.h}. Lo verás en Reservas.`, dest: 'reservas' }; go('#/hecho'); },
   cuBaja: el => { S.inscripciones = S.inscripciones.filter(i => i.id !== el.dataset.id); save(); render(); toast('Baja realizada'); },
   fichaHijo: el => {
     const f = persona(el.dataset.v), g = S.gestion[f.id] || f.gestionan;
