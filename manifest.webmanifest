@@ -1,0 +1,9 @@
+{
+  "name": "Kai Eder · Socios",
+  "short_name": "Kai Eder",
+  "start_url": "./#/inicio",
+  "display": "standalone",
+  "background_color": "#0C3A6D",
+  "theme_color": "#0C3A6D",
+  "icons": [{ "src": "img/logo.png", "sizes": "100x100", "type": "image/png" }]
+}
