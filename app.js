@@ -197,11 +197,11 @@ V.activar = () => {
       <div class="row">${[['si', 'Sí'], ['no', 'No']].map(([k, n]) => `<button class="chip ${act.tieneHijos === k ? 'on' : ''}" data-act="tieneHijos" data-v="${k}">${n}</button>`).join('')}</div>
       ${act.tieneHijos === 'si' ? `${act.hijos.map((h, i) => `<div class="person" style="margin-top:10px">${av({ ini: iniciales(h.nombre), color: COLORES[(i + 2) % COLORES.length] })}<div style="flex:1"><b>${esc(h.nombre)}</b><div class="muted" style="font-size:12.5px">${h.sexo === 'a' ? 'Hija' : 'Hijo'} · ${edadDe(h.nac)} años</div></div><button data-act="quitarHijo" data-v="${i}" style="color:var(--muted);font-size:20px" aria-label="Quitar">×</button></div>`).join('')}
         <div class="addbox">${hijoForm}</div>` : ''}
-      <div class="k nv">¿Tu pareja está en tu cuota familiar?</div>
-      <div class="pareja-info">Si tu pareja es socia contigo (misma cuota), añádela. <b>Le enviaremos un SMS</b> para que active su propia app con su móvil. Así los dos podréis apuntar a vuestros hijos y ver sus reservas. Es opcional.</div>
-      <div class="field"><label for="pa">Nombre y apellidos de tu pareja</label><input id="pa" value="${esc(act.pareja || '')}" placeholder="Ej.: Nerea Aguirre Larrea" autocomplete="off"></div>
-      <div class="field"><label for="pt">Su móvil</label><input id="pt" inputmode="tel" value="${esc(act.parejaTel || '')}" placeholder="600 123 456" autocomplete="off"></div>
-      <p class="muted" style="font-size:12.5px;margin-top:6px">Si no es socia o no quiere la app, déjalo en blanco.</p>
+      ${act.tieneHijos === 'si' ? `<div class="k nv">¿Quieres que tu pareja también vea a vuestros hijos? <span style="color:var(--muted);font-weight:600;letter-spacing:0;text-transform:none">· opcional</span></div>
+      <div class="pareja-info">Si tu pareja también es socia en tu cuota, puede tener <b>su propia app</b> y ver lo mismo que tú de vuestros hijos: sus cursillos, torneos y reservas. Cualquiera de los dos podrá apuntarlos. Le enviaremos un SMS para que active su cuenta.</div>
+      <div class="row" style="margin-top:10px">${[['no', 'No, solo yo'], ['si', 'Sí, añadir a mi pareja']].map(([k, n]) => `<button class="chip ${(act.conPareja || 'no') === k ? 'on' : ''}" data-act="conPareja" data-v="${k}">${n}</button>`).join('')}</div>
+      ${act.conPareja === 'si' ? `<div class="field"><label for="pa">Nombre y apellidos de tu pareja</label><input id="pa" value="${esc(act.pareja || '')}" placeholder="Ej.: Nerea Aguirre Larrea" autocomplete="off"></div>
+      <div class="field"><label for="pt">Su móvil (para enviarle el SMS)</label><input id="pt" inputmode="tel" value="${esc(act.parejaTel || '')}" placeholder="600 123 456" autocomplete="off"></div>` : ''}` : ''}
       <div class="err" id="err"></div>
       <button class="btn or" style="margin-top:18px" data-act="actFin">Entrar en la app</button>`;
   }
@@ -553,6 +553,7 @@ const A = {
   olvido: () => toast('Te enviaríamos un código por SMS para crear una nueva'),
   avisarClub: () => toast('Se enviaría un aviso a la oficina del club'),
   empezarActivar: () => { act = { step: 1, num: '', code: '', nombre: '', apellidos: '', pass: '', tieneHijos: null, hijos: [], pareja: '', sexo: 'o', tel: '' }; go('#/activar'); render(); },
+  conPareja: el => { keepPareja(); act.conPareja = el.dataset.v; render(); },
   reenviar: () => { act.code = String(Math.floor(100000 + Math.random() * 900000)); smsSimulado(act.code); },
   tieneHijos: el => { keepPareja(); act.tieneHijos = el.dataset.v; render(); },
   sexo: el => { keepPareja(); act.sexo = el.dataset.v; render(); },
@@ -563,7 +564,9 @@ const A = {
     keepPareja();
     if (!act.tieneHijos) { $('#err').textContent = 'Dinos si tienes hijos que usen el club'; return; }
     if (act.tieneHijos === 'si' && !act.hijos.length) { $('#err').textContent = 'Añade al menos un hijo o marca "No"'; return; }
+    if (act.tieneHijos !== 'si' || act.conPareja !== 'si') { act.pareja = ''; act.parejaTel = ''; }
     act.pareja = (act.pareja || '').trim(); act.parejaTel = (act.parejaTel || '').replace(/\s/g, '');
+    if (act.conPareja === 'si' && act.tieneHijos === 'si' && !act.pareja) { $('#err').textContent = 'Escribe el nombre de tu pareja o elige "No, solo yo"'; return; }
     if (act.pareja && act.pareja.split(/\s+/).length < 2) { $('#err').textContent = 'Escribe nombre y apellido de tu pareja'; return; }
     if (act.pareja && !/^[67]\d{8}$/.test(act.parejaTel)) { $('#err').textContent = 'Escribe el móvil de tu pareja (9 cifras) para enviarle el SMS'; return; }
     if (!act.pareja && act.parejaTel) { $('#err').textContent = 'Escribe también el nombre de tu pareja'; return; }
