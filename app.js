@@ -26,7 +26,7 @@ function cargarCuenta() {
   const nombre = a.nombre + ' ' + a.apellidos, ap1 = a.apellidos.split(' ')[0];
   SOCIO = { id: 'yo', nombre, ini: iniciales(nombre), num: a.socio, tipo: a.hijos.length || a.pareja ? 'Familiar' : 'Individual', tel: a.tel };
   FAMILIA = [{ id: 'yo', nombre, ini: SOCIO.ini, rel: 'Titular', num: a.socio, edad: 40, color: COLORES[0], adulto: true }];
-  if (a.pareja) FAMILIA.push({ id: 'pareja', nombre: a.pareja, ini: iniciales(a.pareja), rel: 'Pareja', num: a.socio + '-1', edad: 40, color: COLORES[1], adulto: true, app: true });
+  if (a.pareja) FAMILIA.push({ id: 'pareja', nombre: a.pareja, ini: iniciales(a.pareja), rel: 'Pareja', num: a.socio + '-1', edad: 40, color: COLORES[1], adulto: true, invitada: true, tel: a.parejaTel });
   const adultos = FAMILIA.map(f => f.id);
   a.hijos.forEach((h, i) => FAMILIA.push({ id: 'h' + i, nombre: h.nombre, ini: iniciales(h.nombre), rel: h.sexo === 'a' ? 'Hija' : 'Hijo', num: a.socio + '-' + (i + 2), edad: edadDe(h.nac), nac: h.nac, color: COLORES[(i + 2) % COLORES.length], gestionan: adultos }));
   /* los torneos de ejemplo te muestran a ti en tu pareja de pádel */
@@ -35,6 +35,7 @@ function cargarCuenta() {
   TORNEOS = sw(TORNEOS);
 }
 cargarCuenta();
+if (S.account && S.account.invitar) { const a = S.account; a.invitar = false; localStorage.setItem(KEY, JSON.stringify(S)); setTimeout(() => toast('SMS enviado a ' + a.pareja.split(' ')[0] + ' (··· ' + a.parejaTel.slice(-3) + ') para que active su app'), 1400); }
 
 
 
@@ -146,7 +147,7 @@ V.bienvenida = () => `<div class="welcome">
     <p style="font-size:15px;opacity:.85;margin-bottom:28px">Reserva pistas y mesa, apúntate a torneos y lleva tu carnet en el móvil.</p>
     <button class="btn or" data-go="#/entrar">Ya tengo cuenta</button>
     <button class="btn line" data-act="empezarActivar">Es mi primera vez · Activar cuenta</button>
-    <p style="font-size:13px;opacity:.7;text-align:center;margin-top:18px">¿No eres socio? Conoce el club en kaieder.com</p>
+    <p style="font-size:13px;text-align:center;margin-top:18px"><span style="opacity:.7">¿No eres socio?</span> <a href="https://www.kaieder.com" target="_blank" rel="noopener" style="color:#fff;font-weight:700;text-decoration:underline">Conoce el club en kaieder.com ↗</a></p>
     <p style="font-size:11px;opacity:.5;text-align:center;margin-top:8px;letter-spacing:.06em">PROTOTIPO DE PROPUESTA · DATOS DE EJEMPLO</p>
   </div></div>`;
 
@@ -196,15 +197,18 @@ V.activar = () => {
       <div class="row">${[['si', 'Sí'], ['no', 'No']].map(([k, n]) => `<button class="chip ${act.tieneHijos === k ? 'on' : ''}" data-act="tieneHijos" data-v="${k}">${n}</button>`).join('')}</div>
       ${act.tieneHijos === 'si' ? `${act.hijos.map((h, i) => `<div class="person" style="margin-top:10px">${av({ ini: iniciales(h.nombre), color: COLORES[(i + 2) % COLORES.length] })}<div style="flex:1"><b>${esc(h.nombre)}</b><div class="muted" style="font-size:12.5px">${h.sexo === 'a' ? 'Hija' : 'Hijo'} · ${edadDe(h.nac)} años</div></div><button data-act="quitarHijo" data-v="${i}" style="color:var(--muted);font-size:20px" aria-label="Quitar">×</button></div>`).join('')}
         <div class="addbox">${hijoForm}</div>` : ''}
-      <div class="k nv">Tu pareja (opcional)</div>
-      <div class="field" style="margin-top:0"><input id="pa" value="${esc(act.pareja)}" placeholder="Nombre y apellidos, si está en tu cuota"></div>
-      <p class="muted" style="font-size:12.5px;margin-top:6px">Podrá gestionar también a vuestros hijos desde su app</p>
+      <div class="k nv">¿Tu pareja está en tu cuota familiar?</div>
+      <div class="pareja-info">Si tu pareja es socia contigo (misma cuota), añádela. <b>Le enviaremos un SMS</b> para que active su propia app con su móvil. Así los dos podréis apuntar a vuestros hijos y ver sus reservas. Es opcional.</div>
+      <div class="field"><label for="pa">Nombre y apellidos de tu pareja</label><input id="pa" value="${esc(act.pareja || '')}" placeholder="Ej.: Nerea Aguirre Larrea" autocomplete="off"></div>
+      <div class="field"><label for="pt">Su móvil</label><input id="pt" inputmode="tel" value="${esc(act.parejaTel || '')}" placeholder="600 123 456" autocomplete="off"></div>
+      <p class="muted" style="font-size:12.5px;margin-top:6px">Si no es socia o no quiere la app, déjalo en blanco.</p>
       <div class="err" id="err"></div>
       <button class="btn or" style="margin-top:18px" data-act="actFin">Entrar en la app</button>`;
   }
   return page(`<div style="padding:16px 22px 30px"><button class="back" data-act="actBack">‹</button>
     <div style="display:flex;gap:6px;margin-top:20px">${[...Array(pasos)].map((_, i) => `<i style="flex:1;height:4px;border-radius:9px;background:${i < s ? 'var(--navy)' : 'var(--line)'}"></i>`).join('')}</div>${body}</div>`);
 };
+function keepPareja() { if ($('#pa')) { act.pareja = $('#pa').value; act.parejaTel = $('#pt').value; } }
 function smsSimulado(code) {
   $('#sms')?.remove();
   const el = document.createElement('div'); el.id = 'sms'; el.className = 'sms';
@@ -471,7 +475,7 @@ V.cuenta = () => page(header() + `<div class="pad">
   <div style="display:flex;align-items:center;gap:14px;margin-top:18px">${av(persona('yo'), 60)}<div><h1 class="pageT" style="font-size:28px">${SOCIO.nombre}</h1><div class="muted">Socio ${SOCIO.num} · ${SOCIO.tipo}</div></div></div>
   <button class="q card" style="margin-top:16px;width:100%;box-shadow:none" data-act="carnet"><div class="ic">${ic('qr')}</div><div style="flex:1"><b>${t('carnet')}</b><span>${t('verQR')}</span></div><span style="font-size:22px;opacity:.7">›</span></button>
   <div class="k">Mi familia</div>
-  <div class="list">${FAMILIA.map(f => `<button class="it" style="grid-template-columns:44px 1fr auto;width:100%;text-align:left" ${f.adulto ? '' : `data-act="fichaHijo" data-v="${f.id}"`}>${av(f, 44)}<div><b class="t">${f.nombre}</b><div class="s">${f.id === 'yo' ? 'Titular · tú' : f.adulto ? f.rel + (f.app ? ' · con app' : '') : f.rel + ' · ' + f.edad + ' años'}</div></div>${f.adulto ? '<span></span>' : '<span class="muted" style="font-size:20px">›</span>'}</button>`).join('')}</div>
+  <div class="list">${FAMILIA.map(f => `<button class="it" style="grid-template-columns:44px 1fr auto;width:100%;text-align:left" ${f.adulto ? '' : `data-act="fichaHijo" data-v="${f.id}"`}>${av(f, 44)}<div><b class="t">${f.nombre}</b><div class="s">${f.id === 'yo' ? 'Titular · tú' : f.adulto ? f.rel + (f.app ? ' · con app' : f.invitada ? ' · invitación enviada por SMS' : '') : f.rel + ' · ' + f.edad + ' años'}</div></div>${f.adulto ? '<span></span>' : '<span class="muted" style="font-size:20px">›</span>'}</button>`).join('')}</div>
   ${S.account ? '<button class="btn gh" style="margin-top:10px" data-act="addHijoCuenta">+ Añadir hijo o hija</button>' : '<p class="muted" style="font-size:12.5px;margin-top:6px">¿Falta alguien o algo está mal? <a data-act="avisarClub" style="color:var(--navy);font-weight:700">Avisar al club</a></p>'}
   <div class="k">Ajustes</div>
   <div class="list">
@@ -550,18 +554,21 @@ const A = {
   avisarClub: () => toast('Se enviaría un aviso a la oficina del club'),
   empezarActivar: () => { act = { step: 1, num: '', code: '', nombre: '', apellidos: '', pass: '', tieneHijos: null, hijos: [], pareja: '', sexo: 'o', tel: '' }; go('#/activar'); render(); },
   reenviar: () => { act.code = String(Math.floor(100000 + Math.random() * 900000)); smsSimulado(act.code); },
-  tieneHijos: el => { act.pareja = ($('#pa') || {}).value || act.pareja; act.tieneHijos = el.dataset.v; render(); },
-  sexo: el => { act.pareja = ($('#pa') || {}).value || act.pareja; act.sexo = el.dataset.v; render(); },
-  quitarHijo: el => { act.pareja = ($('#pa') || {}).value || act.pareja; act.hijos.splice(+el.dataset.v, 1); render(); },
+  tieneHijos: el => { keepPareja(); act.tieneHijos = el.dataset.v; render(); },
+  sexo: el => { keepPareja(); act.sexo = el.dataset.v; render(); },
+  quitarHijo: el => { keepPareja(); act.hijos.splice(+el.dataset.v, 1); render(); },
   addHijoCuenta: () => sheet(`<div class="serif" style="font-size:28px;color:var(--navy)">Añadir hijo o hija</div><p class="muted" style="font-size:13.5px;margin:4px 0 6px">El club lo comprobará con tu cuota</p><form data-form="hijoCuenta"><div class="row" style="margin-top:10px"><label class="chip sm"><input type="radio" name="sx" value="o" checked> Hijo</label><label class="chip sm"><input type="radio" name="sx" value="a"> Hija</label></div><div class="field"><label for="ch1">Nombre y apellidos</label><input id="ch1"></div><div class="field"><label for="ch2">Fecha de nacimiento</label><input id="ch2" inputmode="numeric" maxlength="10" data-mask="fecha" placeholder="dd/mm/aaaa"></div><div class="err" id="errc"></div><button class="btn nv" style="margin-top:14px">Añadir</button></form>`),
   actBack: () => { if (act.step > 1) { act.step--; render(); } else go('#/bienvenida'); },
   actFin: () => {
-    act.pareja = ($('#pa') || {}).value || '';
+    keepPareja();
     if (!act.tieneHijos) { $('#err').textContent = 'Dinos si tienes hijos que usen el club'; return; }
     if (act.tieneHijos === 'si' && !act.hijos.length) { $('#err').textContent = 'Añade al menos un hijo o marca "No"'; return; }
-    if (act.pareja && act.pareja.trim().split(/\s+/).length < 2) { $('#err').textContent = 'Escribe nombre y apellido de tu pareja'; return; }
+    act.pareja = (act.pareja || '').trim(); act.parejaTel = (act.parejaTel || '').replace(/\s/g, '');
+    if (act.pareja && act.pareja.split(/\s+/).length < 2) { $('#err').textContent = 'Escribe nombre y apellido de tu pareja'; return; }
+    if (act.pareja && !/^[67]\d{8}$/.test(act.parejaTel)) { $('#err').textContent = 'Escribe el móvil de tu pareja (9 cifras) para enviarle el SMS'; return; }
+    if (!act.pareja && act.parejaTel) { $('#err').textContent = 'Escribe también el nombre de tu pareja'; return; }
     const dni = dniOk(act.num) ? act.num.toUpperCase() : null;
-    S.account = { socio: dni ? String(1000 + (+act.num.slice(0, 8) % 9000)) : act.num, dni, tel: act.tel, nombre: act.nombre, apellidos: act.apellidos, pass: act.pass, pareja: act.pareja.trim(), hijos: act.tieneHijos === 'si' ? act.hijos : [] };
+    S.account = { socio: dni ? String(1000 + (+act.num.slice(0, 8) % 9000)) : act.num, dni, tel: act.tel, nombre: act.nombre, apellidos: act.apellidos, pass: act.pass, pareja: act.pareja, parejaTel: act.parejaTel, invitar: !!act.pareja, hijos: act.tieneHijos === 'si' ? act.hijos : [] };
     S.reservas = []; S.inscripciones = []; S.seeded = true; S.logged = true; save();
     location.hash = '#/inicio'; location.reload();
   },
@@ -676,7 +683,7 @@ const F = {
     act.pass = p1; act.step = 5; render();
   },
   hijo: () => {
-    act.pareja = ($('#pa') || {}).value || act.pareja;
+    keepPareja();
     const n = $('#h1').value.trim(), f = $('#h2').value.trim();
     if (n.split(/\s+/).length < 2) { $('#errh').textContent = 'Escribe nombre y apellido'; return; }
     if (!fechaOk(f)) { $('#errh').textContent = 'Fecha no válida (dd/mm/aaaa)'; return; }

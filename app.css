@@ -294,3 +294,4 @@ label.chip{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
 .dep-padel{background:#E8EEF6;color:#0C3A6D}
 .dep-tenis{background:#EAF6EF;color:#1F7A48}
 .dep-fronton{background:#FDEEE8;color:#C2461C}
+.pareja-info{background:var(--navy-l);color:var(--navy);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.45}
