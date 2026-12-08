@@ -1090,3 +1090,24 @@ html.shot .vcap span:first-child{opacity:.92}
 .pst-4 .pcard .pd{color:#1b2d4b;font-size:19px}
 .pst-4 .pcard [style*="D85A30"],.pst-4 .pcard .kid,.pst-4 .pcard .pr{color:#B8431B!important}
 .pst-4 .pcard [style*="6b7a8f"]{color:#3f4f66!important}
+/* agenda B: destacados */
+.agd{display:grid;grid-template-columns:repeat(5,1fr);border-top:2px solid var(--navy);border-bottom:1px solid var(--line)}
+.agi{padding:30px 24px 34px;border-right:1px solid var(--line);display:block;transition:background .25s}
+.agi:last-child{border-right:0}
+.agi:hover{background:#fff}
+.agi small{font-family:'Roboto Condensed',sans-serif;text-transform:uppercase;letter-spacing:.22em;font-size:12px;font-weight:700;color:var(--orange)}
+.agi b{display:block;font-size:68px;line-height:1;color:var(--navy);margin-top:16px}
+.agi span{display:block;font-family:'Roboto Condensed',sans-serif;text-transform:uppercase;letter-spacing:.2em;font-size:13px;color:var(--muted);margin-top:6px}
+.agi h4{font-size:22px;line-height:1.15;color:var(--navy);margin-top:20px}
+.agi p{font-size:14px;color:var(--muted);margin-top:8px}
+/* agenda C: por meses */
+.agm{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:2px solid var(--navy)}
+.agc{padding:22px 24px 8px;border-right:1px solid var(--line)}
+.agc:last-child{border-right:0}
+.agch{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.agch b{font-family:'Roboto Condensed',sans-serif;text-transform:uppercase;letter-spacing:.2em;font-size:18px;color:var(--navy)}
+.agch small{color:var(--orange);font-weight:700;font-size:13px}
+.agc a{display:grid;grid-template-columns:54px 1fr;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:15px;color:var(--ink);line-height:1.3}
+.agc a i{font-style:normal;font-family:'DM Serif Display',serif;font-size:20px;color:var(--navy);line-height:1}
+.agc a.agmas{display:block;color:var(--orange);font-weight:700;font-size:14px}
+@media (max-width:900px){.agd{grid-template-columns:1fr 1fr}.agi{border-bottom:1px solid var(--line)}.agm{grid-template-columns:1fr}.agc{border-right:0}}

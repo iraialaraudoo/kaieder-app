@@ -218,6 +218,18 @@ function restAlt(v) {
       <div class="rcc">${menu}${btns}</div></div></section>`;
 }
 
+/* agenda en portada: destacados o por meses */
+function agDest() {
+  const pick = [['Junio', 1], ['Julio', 1], ['Agosto', 0], ['Agosto', 13], ['Septiembre', 0]];
+  const ev = pick.map(([m, i]) => [m, ...CALENDARIO[m][i]]);
+  return `<div class="agd reveal">${ev.map(([m, d, n, ty, x]) => `<a href="#/calendario" class="agi"><small>${ty}</small><b class="serif">${d}</b><span>${m}</span><h4 class="serif">${n}</h4>${x ? `<p>${x}</p>` : ''}</a>`).join('')}</div>
+    <div style="text-align:center;margin-top:30px"><a class="btn n" href="#/calendario">Ver las ${Object.values(CALENDARIO).flat().length} citas del verano</a></div>`;
+}
+function agMeses() {
+  return `<div class="agm reveal">${Object.entries(CALENDARIO).map(([m, es]) => { const fe = es.filter(e => e[0]); return `<div class="agc"><div class="agch"><b>${m}</b><small>${es.length} ${es.length === 1 ? 'cita' : 'citas'}</small></div>${fe.slice(0, 5).map(([d, n]) => `<a href="#/calendario"><i>${d}</i><span>${n}</span></a>`).join('')}${es.length > 5 ? `<a href="#/calendario" class="agmas">y ${es.length - 5} más →</a>` : ''}</div>`; }).join('')}</div>
+    <div style="text-align:center;margin-top:30px"><a class="btn n" href="#/calendario">Ver el calendario completo</a></div>`;
+}
+
 /* historia por años, con flechas */
 const HIMG = [['img/historiaclub_01_primer_club.jpg', 'img/recuerdos_Primer_Club.jpg'], ['img/historiaclub_02_txurrua.jpg', 'img/recuerdos_Desde_Txurrua.jpg'], ['img/historiaclub_03_apertura.jpg', 'img/historiaclub_03a_piscina.jpg'], ['img/historiaclub_05_piscina.jpg', 'img/historiaclub_06_solarium.jpg'], ['img/historiaclub_50-ANIVERSARIO-CLUB.jpg', 'img/01_club.jpg'], ['img/Terraza-ria.jpg', 'img/piscina2.jpg']];
 function historia() {
@@ -365,7 +377,7 @@ ${REST === 'a' ? `  <section class="restsec"><div class="wrap">
 
   <section style="padding-top:0"><div class="wrap">
     <div class="head reveal"><div><div class="eyebrow or">Agenda</div><h2 class="h2 serif" style="margin-top:10px">Un verano<br><em>lleno de planes</em></h2></div><a class="btn g sm" style="color:var(--navy)" href="#/calendario">Calendario completo</a></div>
-    <div class="reveal">${agenda(false)}</div></div></section>
+    ${AG === 'b' ? agDest() : AG === 'c' ? agMeses() : `<div class="reveal">${agenda(false)}</div>`}</div></section>
 
   <section id="cuotas-home"><div class="wrap"><div class="join ph-join reveal"><img class="jbg" src="img/piscina2.jpg" alt="" loading="lazy">
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;position:relative;z-index:1;margin-bottom:30px"><div><div class="eyebrow" style="color:#FFB59A">Hazte socio</div><h2 class="h2 serif" style="color:#fff;margin-top:10px">Elige tu cuota<br>y <em style="color:#FFB59A">empieza este verano</em></h2></div>
@@ -581,6 +593,7 @@ let DRON = null, DRONT = 0;
 const HERO = (/hero=([abc])/.exec(location.search) || [, 'b'])[1];
 const CEST = (/carta=([1-4])/.exec(location.search) || [, '4'])[1];
 const GLASS = (/vidrio=([0-3])/.exec(location.search) || [, '1'])[1];
+const AG = (/ag=([abc])/.exec(location.search) || [, 'b'])[1];
 const REST = (/rest=([abcd])/.exec(location.search) || [, 'd'])[1];
 const INTRO = (/intro=([a-l])/.exec(location.search) || [, 'j'])[1];
 const CLUBXY = [-2.9450, 43.40955];
