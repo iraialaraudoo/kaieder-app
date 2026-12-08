@@ -116,7 +116,7 @@ function agenda(full) {
     <div class="acal"><div class="ah"><button class="aarr" data-ames="-1" ${st.ames === 0 ? 'disabled' : ''} aria-label="Mes anterior">${svg('arrowL')}</button><b>${m.toUpperCase()}, 2026</b><button class="aarr" data-ames="1" ${st.ames === meses.length - 1 ? 'disabled' : ''} aria-label="Mes siguiente">${svg('arrowR')}</button></div>
       <div class="awk">${['LUN.', 'MAR.', 'MIÉ.', 'JUE.', 'VIE.', 'SÁB.', 'DOM.'].map(x => `<b>${x}</b>`).join('')}</div><div class="agr">${cells}</div>
       <a class="btn n abtn" href="${PDF.calendario}" target="_blank" rel="noopener">Descarga el calendario anual de actividades</a></div>
-    <div class="alist" id="alist">${evs.map(([d, n, ty, x], k) => { const r = rango(d); return `<div class="ae" id="ae-${k}"><div class="ad">${r ? `<b>${r[0]}</b><small>${r[0] !== r[1] ? 'al ' + r[1] + ' ' : ''}${ab}</small>` : '<b>·</b><small>por fijar</small>'}</div><div class="ax"><p>${n}<span class="ety"> · ${ty}</span></p>${x ? `<small>${x}</small>` : ''}</div></div>`; }).join('')}</div>
+    <div class="alist" id="alist">${evs.map(([d, n, ty, x], k) => { const r = rango(d); return `<div class="ae" id="ae-${k}"><div class="ad">${r ? `<b>${r[0]}</b>${r[0] !== r[1] ? `<small>al ${r[1]}</small>` : ''}` : '<b>·</b><small>por fijar</small>'}</div><div class="ax"><p>${n}<span class="ety"> · ${ty}</span></p>${x ? `<small>${x}</small>` : ''}</div></div>`; }).join('')}</div>
   </div>`;
 }
 
@@ -593,7 +593,7 @@ let DRON = null, DRONT = 0;
 const HERO = (/hero=([abc])/.exec(location.search) || [, 'b'])[1];
 const CEST = (/carta=([1-4])/.exec(location.search) || [, '4'])[1];
 const GLASS = (/vidrio=([0-3])/.exec(location.search) || [, '1'])[1];
-const AG = (/ag=([a-f])/.exec(location.search) || [, 'd'])[1];
+const AG = (/ag=([a-f])/.exec(location.search) || [, 'e'])[1];
 const REST = (/rest=([abcd])/.exec(location.search) || [, 'd'])[1];
 const INTRO = (/intro=([a-l])/.exec(location.search) || [, 'j'])[1];
 const CLUBXY = [-2.9450, 43.40955];
