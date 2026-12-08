@@ -228,7 +228,7 @@ P.inicio = () => {
   const evs = Object.entries(CALENDARIO).flatMap(([m, es]) => es.filter(e => e[0]).map(e => [m, ...e]));
   const desde = CUOTAS.map(c => parseInt(c.a)).sort((a, b) => a - b)[0], nInst = Object.values(INSTALACIONES).reduce((n, x) => n + x.grupos.reduce((a, g) => a + g[1].length, 0), 0);
   const SL = [['img/Terraza-ria.jpg', 'La terraza sobre la ría', '50% 60%'], ['img/piscina2.jpg', 'Las piscinas en verano', '50% 50%'], ['img/plentzia_ria.jpg', 'La ría de Plentzia', '50% 50%'], ['img/tenis2.jpg', 'Las pistas de tenis', '50% 50%'], ['img/06_terraza.jpg', 'La terraza principal', '50% 50%']];
-  return `<div class="vhero" id="vhero"><div class="vsl">${SL.map(([im, , pos], i) => `<div class="vs" style="background-image:url(${im});background-position:${pos};animation-delay:${i * 7}s"></div>`).join('')}</div><div id="dron" class="vmap"></div>
+  return `<div class="vhero h-${HERO}" id="vhero"><div class="vsl">${SL.map(([im, , pos], i) => `<div class="vs" style="background-image:url(${im});background-position:${pos};animation-delay:${i * 7}s"></div>`).join('')}</div><div id="dron" class="vmap"></div>
     <div class="vt"><div class="pe">Club Kai Eder · Plentzia</div><h1>Frente a la ría,<br>desde 1963</h1>
       <div class="vbtn"><a class="btn o lg" href="#/socio">Hazte socio</a><a class="btn g lg" style="color:#fff" href="#/restaurante/reservar">Reservar mesa</a></div></div>
     <div class="vcap">${SL.map(([, c], i) => `<span style="animation-delay:${i * 7}s">${c}</span>`).join('')}</div>
@@ -472,15 +472,22 @@ P.contacto = () => pageHead('Contacto y localización', 'Ven a <em>vernos</em>',
 
 /* ---------- vuelo 3D sobre Plentzia (ortofoto PNOA del IGN + relieve) ---------- */
 let DRON = null, DRONT = 0;
+const HERO = (/hero=([abc])/.exec(location.search) || [, 'a'])[1];
 const CLUBXY = [-2.9450, 43.40955];
-const VUELO = [
+const VUELO_A = [
   { t: 'Plentzia, desde el cielo', v: { center: CLUBXY, zoom: 14.8, pitch: 0, bearing: 0, padding: 'PL' } },
   { t: 'Bajando hacia el club', v: { center: CLUBXY, zoom: 16.7, pitch: 45, bearing: 25, padding: 'PL' }, d: 8000 },
   { t: 'Club Kai Eder', v: { center: CLUBXY, zoom: 17.6, pitch: 62, bearing: 70, padding: 'PL' }, d: 8000 },
   { t: 'Piscinas, tenis y pádel', v: { center: CLUBXY, zoom: 17.8, pitch: 60, bearing: 175, padding: 'PL' }, d: 16000 }
 ];
-const vv = v => { const pl = innerWidth > 900 ? Math.round(innerWidth * .4) : 0; return { ...v, padding: v.padding ? { left: pl, right: 0, top: 0, bottom: 0 } : { left: 0, right: 0, top: 0, bottom: 0 } }; };
+const vv = v => { const pl = innerWidth > 900 && HERO !== 'c' ? Math.round(innerWidth * .4) : 0; return { ...v, padding: v.padding ? { left: pl, right: 0, top: 0, bottom: 0 } : { left: 0, right: 0, top: 0, bottom: 0 } }; };
+const VUELO_B = [
+  { t: 'Plentzia, desde el cielo', v: { center: CLUBXY, zoom: 15.2, pitch: 0, bearing: 0, padding: 'PL' } },
+  { t: 'Club Kai Eder', v: { center: CLUBXY, zoom: 17.9, pitch: 0, bearing: 0, padding: 'PL' }, d: 22000 },
+  { t: 'Piscinas, tenis y pádel', v: { center: CLUBXY, zoom: 18.1, pitch: 0, bearing: 12, padding: 'PL' }, d: 9000 }
+];
 function dron() {
+  const VUELO = HERO === 'b' ? VUELO_B : VUELO_A;
   const el = $('#dron');
   const forzar = /dron/.test(location.search);
   if (!el || !window.maplibregl || (!forzar && (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('shot')))) return;
