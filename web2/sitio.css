@@ -1078,3 +1078,8 @@ html.shot .vcap span:first-child{opacity:.92}
 .pst-4 .pcard::before{content:"";position:absolute;top:28px;left:50%;width:68px;height:68px;margin-left:-34px;background:url(img/logo.png) center/cover;border-radius:50%}
 .pst-4 .ps{font-family:'Roboto Condensed',sans-serif;text-transform:uppercase;letter-spacing:.32em;font-size:13px;font-weight:700;color:#0C3A6D;margin-top:22px}
 .pst-4 .ps::before,.pst-4 .ps::after{content:"—";color:#F05A28;margin:0 10px;letter-spacing:0}
+/* plantilla 4 con papel translúcido */
+.pst-4.gl-1 .poster,.pst-4.gl-2 .poster,.pst-4.gl-3 .poster{-webkit-backdrop-filter:blur(var(--bl));backdrop-filter:blur(var(--bl));background:rgba(251,248,242,var(--op))}
+.pst-4.gl-1 .pcard,.pst-4.gl-2 .pcard,.pst-4.gl-3 .pcard{background:transparent}
+.gl-1{--op:.86;--bl:4px}.gl-2{--op:.72;--bl:10px}.gl-3{--op:.55;--bl:16px}
+.gl-3 .pcard .pd{color:#14294a}
