@@ -120,6 +120,28 @@ function agenda(full) {
   </div>`;
 }
 
+/* lo que ofrece el club: tres maneras de enseñarlo */
+const OFERTA = [
+  ['Piscinas', 'Dos piscinas descubiertas, de adultos e infantil, con hamacas, bar de verano y socorrista.', 'img/piscina3.jpg', 'deporte'],
+  ['Tenis y pádel', 'Dos pistas de tenis y una de pádel, con escuela y torneos sociales.', 'img/tenis2.jpg', 'deporte'],
+  ['Frontones', 'Frontón cubierto y descubierto para paleta, pelota y frontenis, llueva o no.', 'img/frontenis1.jpg', 'deporte'],
+  ['Para los peques', 'Zona de recreo, sala infantil, cursillos desde los 4 años y fiestas cada verano.', 'img/Guarderia_1.jpg', 'espacio-social'],
+  ['Vida de club', 'Terrazas sobre la ría, txokos y asador, conciertos, cócteles y campeonatos.', 'img/06_terraza.jpg', 'espacio-social'],
+  ['Gimnasio y sauna', 'Gimnasio, tatami y sauna para cuidarte todo el año.', 'img/espaciosocial_03_club.jpg', 'deporte']
+];
+function oferta(v) {
+  const top = `<div class="picob home" id="intro"><img src="img/logo.png" alt="Club Kai Eder"><b>CLUB KAI EDER</b>
+    <p class="lead2">Un club deportivo y social de toda la vida, a la orilla de la ría de Plentzia.</p></div>`;
+  if (v === 'd') return top + `<div class="wrap"><div class="ofd reveal">${OFERTA.slice(0, 5).map(([n, d, im, k]) => `<a class="ofp" href="#/instalaciones/${k}"><img class="ph" src="${im}" alt="${n}" loading="lazy"><div><b>${n}</b><span>${d}</span></div></a>`).join('')}</div>
+    <div class="qlinks" style="margin-top:26px"><a href="#/instalaciones">Ver todas las instalaciones</a><a href="#/cursillos">Cursillos</a><a href="#/club">Historia</a></div></div>`;
+  if (v === 'e') return top + `<div class="wrap"><div class="ofe reveal"><div class="ofl">${OFERTA.map(([n, d, , k], i) => `<a href="#/instalaciones/${k}" data-ofi="${i}" class="${i ? '' : 'on'}"><small>0${i + 1}</small><b>${n}</b><span>${d}</span></a>`).join('')}
+      <div class="qlinks" style="justify-content:flex-start;margin-top:24px"><a href="#/instalaciones">Todas las instalaciones →</a></div></div>
+    <div class="ofi">${OFERTA.map(([n, , im], i) => `<img class="ph ${i ? '' : 'on'}" src="${im}" alt="${n}" loading="lazy">`).join('')}</div></div></div>`;
+  const items = OFERTA.map(([n, d, im, k]) => `<a class="ofm" href="#/instalaciones/${k}"><img class="ph" src="${im}" alt="${n}" loading="lazy"><b>${n}</b><span>${d}</span></a>`).join('');
+  return top + `<div class="offwrap reveal"><div class="off">${items}${items}</div></div>
+    <div class="qlinks" style="margin-top:6px"><a href="#/instalaciones">Instalaciones</a><a href="#/cursillos">Cursillos</a><a href="#/calendario">Calendario</a><a href="#/club">Historia</a></div>`;
+}
+
 /* historia por años, con flechas */
 const HIMG = [['img/historiaclub_01_primer_club.jpg', 'img/recuerdos_Primer_Club.jpg'], ['img/historiaclub_02_txurrua.jpg', 'img/recuerdos_Desde_Txurrua.jpg'], ['img/historiaclub_03_apertura.jpg', 'img/historiaclub_03a_piscina.jpg'], ['img/historiaclub_05_piscina.jpg', 'img/historiaclub_06_solarium.jpg'], ['img/historiaclub_50-ANIVERSARIO-CLUB.jpg', 'img/01_club.jpg'], ['img/Terraza-ria.jpg', 'img/piscina2.jpg']];
 function historia() {
@@ -236,7 +258,7 @@ P.inicio = () => {
     <div class="dcap"><small>A vista de dron</small><b id="dcap">Plentzia, desde el cielo</b></div><div class="dbar" id="dbar"><i></i><i></i><i></i></div>
     <div class="dattr">Vista 3D · Ortofoto PNOA © Instituto Geográfico Nacional</div>
     <a class="vdown" href="#/inicio" data-scroll="intro" aria-label="Bajar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></a></div>
-${INTRO === 'b' ? `  <div class="wrap" id="intro"><div class="cifras reveal">${[['2', 'piscinas al aire libre'], [nInst, 'instalaciones y servicios'], [CURSILLOS['Verano 2026'].length + CURSILLOS['Invierno 2026–27'].length, 'cursillos para todas las edades'], [String(2026 - 1963), 'años frente a la ría']].map(([a, b]) => `<div><b class="serif">${a}</b><span>${b}</span></div>`).join('')}
+${['d', 'e', 'f'].includes(INTRO) ? oferta(INTRO) : INTRO === 'b' ? `  <div class="wrap" id="intro"><div class="cifras reveal">${[['2', 'piscinas al aire libre'], [nInst, 'instalaciones y servicios'], [CURSILLOS['Verano 2026'].length + CURSILLOS['Invierno 2026–27'].length, 'cursillos para todas las edades'], [String(2026 - 1963), 'años frente a la ría']].map(([a, b]) => `<div><b class="serif">${a}</b><span>${b}</span></div>`).join('')}
     <div class="cfc"><small>Cuota desde</small><b class="serif">${desde} €<i>/mes</i></b><a class="btn o sm" href="#/socio">Hazte socio</a></div></div></div>
 ` : INTRO === 'c' ? `  <section class="bienv" id="intro"><div class="wrap bgrid">
     <div class="reveal"><div class="eyebrow or">Bienvenidos</div><h2 class="h2 serif" style="margin-top:12px">Un club de toda la vida,<br><em>a la orilla de la ría</em></h2>
@@ -249,10 +271,6 @@ ${INTRO === 'b' ? `  <div class="wrap" id="intro"><div class="cifras reveal">${[
     <div class="desde">Cuota desde <b>${desde} €/mes</b> · <a href="#/socio" data-scroll2="cuotas">Ver cuotas</a></div></div>
 `}
 
-  <section id="cuotas-home"><div class="wrap"><div class="join ph-join reveal"><img class="jbg" src="img/piscina2.jpg" alt="" loading="lazy">
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;position:relative;z-index:1;margin-bottom:30px"><div><div class="eyebrow" style="color:#FFB59A">Hazte socio</div><h2 class="h2 serif" style="color:#fff;margin-top:10px">Elige tu cuota<br>y <em style="color:#FFB59A">empieza este verano</em></h2></div>
-      <div class="jsteps">${['Envía la solicitud', 'Te llamamos y te enseñamos el club', 'Activas tu app y a disfrutar'].map((x, i) => `<div><i>${i + 1}</i>${x}</div>`).join('')}</div></div>
-    <div class="plans">${CUOTAS.map(c => `<div class="pl ${c.hl ? 'hl' : ''}"><h5>${c.n}${c.hl ? ' · la más elegida' : ''}</h5><div class="a">${c.a}</div><small>${c.per}</small><ul>${c.l.slice(0, 3).map(x => `<li>${x}</li>`).join('')}</ul><a class="btn ${c.hl ? 'o' : 'w'} sm" style="width:100%;margin-top:14px" href="#/socio/solicitud" data-cuota="${c.n}">Solicitar ${c.n.toLowerCase()}</a></div>`).join('')}</div></div></div></section>
   <section class="restsec"><div class="wrap">
     <div class="head reveal"><div><div class="eyebrow or">Restaurante · abierto a todo el público</div><h2 class="h2 serif" style="margin-top:10px">Ven a conocernos:<br><em>comer frente a la ría</em></h2></div><p class="sub">No hace falta ser socio. Menú del día, carta y cenas con reserva previa, con el comedor y la salita privada mirando al puerto.</p></div>
     <div class="rest2">
@@ -273,6 +291,10 @@ ${INTRO === 'b' ? `  <div class="wrap" id="intro"><div class="cifras reveal">${[
     <div class="head reveal"><div><div class="eyebrow or">Agenda</div><h2 class="h2 serif" style="margin-top:10px">Un verano<br><em>lleno de planes</em></h2></div><a class="btn g sm" style="color:var(--navy)" href="#/calendario">Calendario completo</a></div>
     <div class="reveal">${agenda(false)}</div></div></section>
 
+  <section id="cuotas-home"><div class="wrap"><div class="join ph-join reveal"><img class="jbg" src="img/piscina2.jpg" alt="" loading="lazy">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;position:relative;z-index:1;margin-bottom:30px"><div><div class="eyebrow" style="color:#FFB59A">Hazte socio</div><h2 class="h2 serif" style="color:#fff;margin-top:10px">Elige tu cuota<br>y <em style="color:#FFB59A">empieza este verano</em></h2></div>
+      <div class="jsteps">${['Envía la solicitud', 'Te llamamos y te enseñamos el club', 'Activas tu app y a disfrutar'].map((x, i) => `<div><i>${i + 1}</i>${x}</div>`).join('')}</div></div>
+    <div class="plans">${CUOTAS.map(c => `<div class="pl ${c.hl ? 'hl' : ''}"><h5>${c.n}${c.hl ? ' · la más elegida' : ''}</h5><div class="a">${c.a}</div><small>${c.per}</small><ul>${c.l.slice(0, 3).map(x => `<li>${x}</li>`).join('')}</ul><a class="btn ${c.hl ? 'o' : 'w'} sm" style="width:100%;margin-top:14px" href="#/socio/solicitud" data-cuota="${c.n}">Solicitar ${c.n.toLowerCase()}</a></div>`).join('')}</div></div></div></section>
 `;
 };
 
@@ -481,7 +503,7 @@ P.contacto = () => pageHead('Contacto y localización', 'Ven a <em>vernos</em>',
 /* ---------- vuelo 3D sobre Plentzia (ortofoto PNOA del IGN + relieve) ---------- */
 let DRON = null, DRONT = 0;
 const HERO = (/hero=([abc])/.exec(location.search) || [, 'b'])[1];
-const INTRO = (/intro=([abc])/.exec(location.search) || [, 'a'])[1];
+const INTRO = (/intro=([a-f])/.exec(location.search) || [, 'e'])[1];
 const CLUBXY = [-2.9450, 43.40955];
 const VUELO_A = [
   { t: 'Plentzia, desde el cielo', v: { center: CLUBXY, zoom: 14.8, pitch: 0, bearing: 0, padding: 'PL' } },
@@ -575,6 +597,7 @@ function onScroll() {
 addEventListener('scroll', onScroll, { passive: true });
 addEventListener('hashchange', () => { $('#mm')?.classList.remove('open'); render(); });
 addEventListener('keydown', e => { const lb = $('#lb.open'); if (!lb) return; if (e.key === 'Escape') lb.classList.remove('open'); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { LB.i = (LB.i + (e.key === 'ArrowRight' ? 1 : -1) + LB.list.length) % LB.list.length; lbDraw(); } });
+document.addEventListener('mouseover', e => { const a = e.target.closest('[data-ofi]'); if (!a || a.classList.contains('on')) return; const i = +a.dataset.ofi; document.querySelectorAll('[data-ofi]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('.ofi img').forEach((x, j) => x.classList.toggle('on', j === i)); });
 document.addEventListener('input', e => { if (e.target.id === 'nq') { st.nq = e.target.value; $('#nres').innerHTML = noticiasLista(); reveals(); } });
 
 document.addEventListener('click', e => {
