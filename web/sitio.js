@@ -293,20 +293,25 @@ P.club = () => {
     </div></div></section>`;
 };
 
+const ISEC = [
+  { k: 'deporte', key: 'Deportes', t: 'Deporte', h: 'Para jugar <em>todo el año</em>', fotos: ['img/tenis2.jpg', 'img/frontenis1.jpg', 'img/piscina3.jpg'] },
+  { k: 'espacio-social', key: 'Espacio social', t: 'Espacio social', h: 'Terrazas, salones <em>y txokos</em>', fotos: ['img/Terraza-ria.jpg', 'img/Cafeteria_1.jpg', 'img/serviciosclub_txokos_Txoko_bielo.jpg'] },
+  { k: 'servicios', key: 'Servicios', t: 'Servicios', h: 'Todo lo que <em>el club te ofrece</em>', fotos: ['img/Comedor.jpg', 'img/Guarderia_1.jpg', 'img/Barra.jpg'] }
+];
 P.instalaciones = sub => {
-  const tabs = [['deporte', 'Deportes'], ['espacio-social', 'Espacio social'], ['servicios', 'Servicios'], ['galeria', 'Galería']];
-  const cur = tabs.find(x => x[0] === sub) ? sub : 'deporte';
-  const name = tabs.find(x => x[0] === cur)[1];
-  let body;
-  if (cur === 'galeria') body = `<p class="sub" style="margin:4px 0 18px">Nuestras instalaciones en imágenes. Pulsa una foto para verla en grande.</p><div class="mas">${GALERIA.map((s, i) => `<button data-lb="gal" data-i="${i}" class="reveal"><img src="${s}" alt="" loading="lazy"></button>`).join('')}</div>`;
-  else if (cur === 'servicios') { const S = INSTALACIONES.Servicios; body = `<p class="sub" style="margin:4px 0 18px">${S.intro}</p><div class="svcs">${S.grupos[0][1].map(x => `<${x.link ? `a href="${x.link}"` : 'div'} class="card svc reveal ${x.big ? 'big' : ''}">${x.img ? `<div class="sim"><img class="ph" src="${x.img}" alt=""></div>` : `<span class="ii">${svg(x.ic)}</span>`}<div class="sb"><h4 class="serif">${x.n}</h4><p>${x.s}</p>${x.link ? '<span class="or" style="font-weight:700">Ver el restaurante →</span>' : ''}</div></${x.link ? 'a' : 'div'}>`).join('')}</div>`; }
-  else { const S = INSTALACIONES[name]; body = `<p class="sub" style="margin:4px 0 18px">${S.intro}</p>${S.grupos.map(([g, items]) => `${g ? `<h3 class="ghd">${g}<span>${items.length}</span></h3>` : ''}<div class="igrid">${items.map(instTile).join('')}</div>`).join('')}`; }
   const total = Object.values(INSTALACIONES).reduce((n, x) => n + x.grupos.reduce((a, g) => a + g[1].length, 0), 0);
-  return `<div class="wrap ihead"><div><div class="crumbs"><a href="#/inicio">Inicio</a> / Instalaciones</div><div class="eyebrow or">Club Kai Eder</div><h1 class="h1 serif" style="margin-top:10px">Instalaciones</h1><p class="sub">${total} espacios y servicios para el deporte, el ocio y la familia, frente a la ría de Plentzia.</p>
-      <div class="ifacts">${[['2', 'piscinas'], ['2', 'pistas de tenis'], ['2', 'frontones'], ['1', 'pista de pádel'], ['2', 'txokos y asador']].map(([a, b]) => `<div><b class="serif">${a}</b><span>${b}</span></div>`).join('')}</div></div>
-    <figure class="aerial reveal"><img src="img/historiaclub_11_club_aire.jpg" alt="El club desde el aire"><figcaption><b>El club desde el aire</b><span>Tenis, pádel y las dos piscinas, junto a la playa de Plentzia</span></figcaption></figure></div>` +
-    `<div class="stick"><div class="wrap" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="seg">${tabs.map(([k, n]) => `<a href="#/instalaciones/${k}"><button class="${cur === k ? 'on' : ''}">${n}</button></a>`).join('')}</div><a class="btn g sm" style="color:var(--navy)" href="#/horarios">${svg('clock').replace('<svg', '<svg width="16"')} Horarios</a></div></div>
-    <div class="wrap" style="padding-top:16px;padding-bottom:60px">${body}</div>`;
+  return `<div class="wrap ihead"><div><div class="crumbs"><a href="#/inicio">Inicio</a> / Instalaciones</div><div class="eyebrow or">Club Kai Eder</div><h1 class="h1 serif" style="margin-top:10px">Instalaciones</h1><p class="sub">${total} espacios y servicios frente a la ría de Plentzia: dos piscinas, dos pistas de tenis, pádel, dos frontones, gimnasio, txokos, restaurante y mucho más.</p></div>
+    <figure class="aerial reveal"><img src="img/historiaclub_11_club_aire.jpg" alt="El club desde el aire"><figcaption><b>El club desde el aire</b><span>Tenis, pádel y las dos piscinas, junto a la playa de Plentzia</span></figcaption></figure></div>
+    <div class="stick"><div class="wrap ianc">${ISEC.map((x, i) => `<a href="#/instalaciones/${x.k}" data-isec="${x.k}"><small>0${i + 1}</small>${x.t}</a>`).join('')}<a href="#/instalaciones/galeria" data-isec="galeria"><small>04</small>Galería</a><a href="#/horarios" class="hlink">Horarios →</a></div></div>
+    <div class="wrap" style="padding-bottom:40px">${ISEC.map((x, i) => { const S = INSTALACIONES[x.key]; const n = S.grupos.reduce((a, g) => a + g[1].length, 0);
+      return `<section class="isec ${i % 2 ? 'r' : ''}" id="sec-${x.k}">
+        <div class="imos reveal"><div class="m1"><img class="ph" src="${x.fotos[0]}" alt="" loading="lazy"></div><div class="m2"><img class="ph" src="${x.fotos[1]}" alt="" loading="lazy"></div><div class="m3"><img class="ph" src="${x.fotos[2]}" alt="" loading="lazy"></div></div>
+        <div class="itx reveal"><div class="eyebrow or">0${i + 1} · ${x.t} · ${n}</div><h2 class="h2 serif" style="margin-top:10px">${x.h}</h2><p class="lead">${S.intro}</p>
+          ${S.grupos.map(([g, items]) => `${g ? `<h4 class="igh">${g}</h4>` : ''}<div class="ilist ${x.k === 'servicios' ? 'one' : ''}">${items.map(it => `<${it.link ? `a href="${it.link}"` : 'div'} class="irow"><b>${it.n}</b><span>${it.s}</span></${it.link ? 'a' : 'div'}>`).join('')}</div>`).join('')}
+        </div></section>`; }).join('')}
+      <section class="igal" id="sec-galeria"><div class="head reveal"><div><div class="eyebrow or">04 · Galería</div><h2 class="h2 serif" style="margin-top:10px">El club <em>en imágenes</em></h2></div>${arrows('gal')}</div>
+        <div class="car strip" id="car-gal">${GALERIA.map((src, i) => `<button class="gph" data-lb="gal" data-i="${i}"><img class="ph" src="${src}" alt="" loading="lazy"></button>`).join('')}</div></section>
+    </div>`;
 };
 
 P.horarios = () => {
@@ -359,10 +364,6 @@ P.cursillos = () => {
 P.calendario = () => {
   const meses = Object.keys(CALENDARIO);
   const total = Object.values(CALENDARIO).flat().length;
-  const ics = (m, d, n) => { const r = rango(d); if (!r) return ''; const mm = String(MESNUM[m]).padStart(2, '0'), p = x => String(x).padStart(2, '0');
-    const fin = new Date(2026, MESNUM[m] - 1, r[1] + 1), f2 = fin.getFullYear() + p(fin.getMonth() + 1) + p(fin.getDate());
-    const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Club Kai Eder//ES', 'BEGIN:VEVENT', 'UID:' + slug(n) + '-' + mm + r[0] + '@kaieder', 'DTSTART;VALUE=DATE:2026' + mm + p(r[0]), 'DTEND;VALUE=DATE:' + f2, 'SUMMARY:' + n + ' · Club Kai Eder', 'LOCATION:Club Kai Eder\\, Txurrua s/n\\, Plentzia', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-    return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(txt); };
   return pageHead('Deportivo, cultural y recreativo', 'Calendario <em>2026</em>', 'Este programa puede sufrir variaciones si es aconsejable. Se anunciarán con la antelación posible.', 'Calendario') +
     `<div class="stick"><div class="wrap calbar">
       <div class="mjump">${meses.map(m => `<a href="#/calendario" data-mes="${m}">${m}<small>${CALENDARIO[m].length}</small></a>`).join('')}</div>
@@ -370,7 +371,7 @@ P.calendario = () => {
     <div class="wrap" style="padding-top:10px;padding-bottom:60px">${meses.map(m => {
       const evs = CALENDARIO[m];
       return `<div class="calm reveal" id="mes-${m}"><div class="calh"><h2 class="serif">${m}</h2><span class="muted">${evs.length} ${evs.length === 1 ? 'cita' : 'citas'}</span>${miniCal(m, evs)}</div>
-      <div class="card" style="overflow:hidden">${evs.map(([d, n, ty, x]) => { const r = rango(d); return `<div class="evl" ${r ? `data-dia="${m}-${r[0]}" data-hasta="${r[1]}"` : ''}><b class="d">${d || '<span class="tbd">Por<br>fijar</span>'}${d ? `<small>${m.slice(0, 3).toUpperCase()}</small>` : ''}</b><div class="evb"><div class="tx">${n}<span class="ety">· ${ty}</span></div>${x ? `<div class="xx">${x}</div>` : ''}</div>${r ? `<a class="addc" href="${ics(m, d, n)}" download="kaieder-${slug(n).slice(0, 30)}.ics" title="Añadir a mi calendario">+ Añadir a mi calendario</a>` : '<span></span>'}</div>`; }).join('')}</div></div>`;
+      <div class="card" style="overflow:hidden">${evs.map(([d, n, ty, x]) => { const r = rango(d); return `<div class="evl" ${r ? `data-dia="${m}-${r[0]}" data-hasta="${r[1]}"` : ''}><b class="d">${d || '<span class="tbd">Por<br>fijar</span>'}${d ? `<small>${m.slice(0, 3).toUpperCase()}</small>` : ''}</b><div class="evb"><div class="tx">${n}<span class="ety">· ${ty}</span></div>${x ? `<div class="xx">${x}</div>` : ''}</div></div>`; }).join('')}</div></div>`;
     }).join('')}</div>`;
 };
 
@@ -461,13 +462,14 @@ let lastPage = '';
 function render() {
   let [, page = 'inicio', sub] = (location.hash || '#/inicio').split('/');
   if (!P[page]) page = 'inicio';
-  const keepY = page === lastPage ? scrollY : 0;
+  const keepY = page === lastPage ? scrollY : 0; var lastPageAntes = lastPage;
   document.title = (page === 'inicio' ? '' : t(page) + ' · ') + 'Club Kai Eder · Plentzia';
   document.documentElement.lang = LANG;
   root.innerHTML = nav(page) + `<main ${page === lastPage ? 'style="animation:none"' : ''}>${P[page](sub)}</main>` + footer();
   if (page !== lastPage) scrollTo(0, 0); else scrollTo(0, keepY);
   lastPage = page;
   reveals(); onScroll(); cars();
+  if (page === 'instalaciones' && sub) setTimeout(() => { const t = $('#sec-' + sub); if (t) scrollTo({ top: t.getBoundingClientRect().top + scrollY - 150, behavior: page === lastPageAntes ? 'smooth' : 'auto' }); }, 60);
 }
 function reveals() {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -40px 0px' });
