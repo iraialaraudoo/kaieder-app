@@ -238,8 +238,8 @@ function cuotasAlt(v) {
       <div class="cpasos">${pasos.map((x, k) => `<span><i>${k + 1}</i>${x}</span>`).join('<b></b>')}</div></div>
     <div class="cplans reveal">${CUOTAS.map(c => `<div class="cp ${c.hl ? 'hl' : ''}">${c.hl ? '<em>La más elegida</em>' : ''}<h5>${c.n}</h5><div class="ca serif">${c.a}<small>/mes</small></div><p class="cper">${c.per.replace('al mes · ', '')}</p><ul>${c.l.map(x => `<li>${x}</li>`).join('')}</ul><a class="btn ${c.hl ? 'o' : 'n'}" href="#/socio/solicitud" data-cuota="${c.n}">Solicitar ${c.n.toLowerCase()}</a></div>`).join('')}</div>
     <p class="muted reveal" style="text-align:center;font-size:14px;margin-top:18px">¿Dudas? Llama a la oficina del club: <b style="color:var(--navy)">${CLUB.tel1}</b></p></div></section>`;
-  return `<section id="cuotas-home" class="cuc"><div class="wrap"><div class="cucg reveal">
-    <div class="cucl"><div class="eyebrow" style="color:#FFB59A">Hazte socio</div><h2 class="h2 serif" style="color:#fff;margin-top:12px">Elige tu cuota<br>y <em style="color:#FFB59A">empieza este verano</em></h2>
+  return `<section id="cuotas-home" class="cuc ${v === 'd' ? 'cucd' : ''}"><div class="wrap"><div class="cucg reveal">
+    <div class="cucl">${v === 'd' ? '<img class="ph" src="img/piscina2.jpg" alt="">' : ''}<div class="eyebrow" style="color:#FFB59A">Hazte socio</div><h2 class="h2 serif" style="color:#fff;margin-top:12px">Elige tu cuota<br>y <em style="color:#FFB59A">empieza este verano</em></h2>
       <ol>${pasos.map(x => `<li>${x}</li>`).join('')}</ol><p>¿Dudas? Llama al <b>${CLUB.tel1}</b></p></div>
     <div class="cucr">${CUOTAS.map(c => `<div class="cr ${c.hl ? 'hl' : ''}"><div><h5>${c.n}${c.hl ? ' <em>La más elegida</em>' : ''}</h5><p>${c.l.slice(0, 3).join(' · ')}</p></div><div class="crp"><b class="serif">${c.a}</b><small>${c.per}</small></div><a class="btn ${c.hl ? 'o' : 'n'} sm" href="#/socio/solicitud" data-cuota="${c.n}">Solicitar</a></div>`).join('')}</div></div></div></section>`;
 }
@@ -607,7 +607,7 @@ let DRON = null, DRONT = 0;
 const HERO = (/hero=([abc])/.exec(location.search) || [, 'b'])[1];
 const CEST = (/carta=([1-4])/.exec(location.search) || [, '4'])[1];
 const GLASS = (/vidrio=([0-3])/.exec(location.search) || [, '1'])[1];
-const CUO = (/cuo=([abc])/.exec(location.search) || [, 'b'])[1];
+const CUO = (/cuo=([abcd])/.exec(location.search) || [, 'd'])[1];
 const AG = (/ag=([a-f])/.exec(location.search) || [, 'e'])[1];
 const REST = (/rest=([abcd])/.exec(location.search) || [, 'd'])[1];
 const INTRO = (/intro=([a-l])/.exec(location.search) || [, 'j'])[1];
