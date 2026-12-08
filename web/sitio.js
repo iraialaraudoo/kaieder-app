@@ -294,9 +294,9 @@ P.club = () => {
 };
 
 const ISEC = [
-  { k: 'deporte', key: 'Deportes', t: 'Deporte', h: 'Para jugar <em>todo el año</em>', fotos: ['img/tenis2.jpg', 'img/frontenis1.jpg', 'img/piscina3.jpg'] },
-  { k: 'espacio-social', key: 'Espacio social', t: 'Espacio social', h: 'Terrazas, salones <em>y txokos</em>', fotos: ['img/Terraza-ria.jpg', 'img/Cafeteria_1.jpg', 'img/serviciosclub_txokos_Txoko_bielo.jpg'] },
-  { k: 'servicios', key: 'Servicios', t: 'Servicios', h: 'Todo lo que <em>el club te ofrece</em>', fotos: ['img/Comedor.jpg', 'img/Guarderia_1.jpg', 'img/Barra.jpg'] }
+  { k: 'deporte', key: 'Deportes', t: 'Deporte', h: 'Para jugar <em>todo el año</em>', fotos: [['piscina3', 'Dos piscinas descubiertas'], ['07-padel-27042023', 'Pista de pádel'], ['tenis2', 'Dos pistas de tenis'], ['piscina2', 'Dos piscinas descubiertas'], ['deportes_tenis_tenis3', 'Dos pistas de tenis'], ['frontenis1', 'Frontón cubierto'], ['deportes_frontenis_frontenis2', 'Frontón descubierto'], ['deportes_pista_10_pista', 'Pista polideportiva']] },
+  { k: 'espacio-social', key: 'Espacio social', t: 'Espacio social', h: 'Terrazas, salones <em>y txokos</em>', fotos: [['Terraza-ria', 'Terraza principal'], ['06_terraza', 'Terraza principal'], ['Comedor', 'Restaurante'], ['Cafeteria_1', 'Cafetería'], ['espaciosocial_TOLDO', 'Terraza de juegos de mesa'], ['serviciosclub_cafeteria_Sofa', 'Salón de TV'], ['espaciosocial_20140604_144840', 'Sala de juegos'], ['deportes_pista_12_vgen', 'Bar de verano'], ['serviciosclub_txokos_Txoko_bielo', 'Dos txokos'], ['Txoko_asador', 'Un asador'], ['Guarderia_1', 'Zona de recreo infantil'], ['horizontal-image-1', 'Zona de taquillas y hamacas'], ['espaciosocial_03_club', 'Oficinas de Administración']] },
+  { k: 'servicios', key: 'Servicios', t: 'Servicios', h: 'Todo lo que <em>el club te ofrece</em>', fotos: [['Comedor', 'Restaurante'], ['Terraza-ria-1', 'Restaurante'], ['Cafeteria_1', 'Cafetería'], ['Barra', 'Cafetería'], ['serviciosclub_guarderia_Guarderia_3', 'Sala infantil'], ['Guarderia_1', 'Sala infantil'], ['Txoko_asador', 'Txokos']] }
 ];
 P.instalaciones = sub => {
   const total = Object.values(INSTALACIONES).reduce((n, x) => n + x.grupos.reduce((a, g) => a + g[1].length, 0), 0);
@@ -305,9 +305,10 @@ P.instalaciones = sub => {
     <div class="stick"><div class="wrap ianc">${ISEC.map((x, i) => `<a href="#/instalaciones/${x.k}" data-isec="${x.k}"><small>0${i + 1}</small>${x.t}</a>`).join('')}<a href="#/instalaciones/galeria" data-isec="galeria"><small>04</small>Galería</a><a href="#/horarios" class="hlink">Horarios →</a></div></div>
     <div class="wrap" style="padding-bottom:40px">${ISEC.map((x, i) => { const S = INSTALACIONES[x.key]; const n = S.grupos.reduce((a, g) => a + g[1].length, 0);
       return `<section class="isec ${i % 2 ? 'r' : ''}" id="sec-${x.k}">
-        <div class="imos reveal"><div class="m1"><img class="ph" src="${x.fotos[0]}" alt="" loading="lazy"></div><div class="m2"><img class="ph" src="${x.fotos[1]}" alt="" loading="lazy"></div><div class="m3"><img class="ph" src="${x.fotos[2]}" alt="" loading="lazy"></div></div>
+        <div class="islide reveal"><div class="car" id="car-${x.k}">${x.fotos.map(([f, n]) => `<figure class="panel isl"><img class="ph" src="img/${f}.jpg" alt="${n}" loading="lazy"><figcaption>${n}</figcaption></figure>`).join('')}</div>
+          <div class="isbar"><span class="iscnt" id="cnt-${x.k}">1 / ${x.fotos.length}</span><div class="isprog"><i id="prog-${x.k}" style="width:${100 / x.fotos.length}%"></i></div>${arrows(x.k)}</div></div>
         <div class="itx reveal"><div class="eyebrow or">0${i + 1} · ${x.t} · ${n}</div><h2 class="h2 serif" style="margin-top:10px">${x.h}</h2><p class="lead">${S.intro}</p>
-          ${S.grupos.map(([g, items]) => `${g ? `<h4 class="igh">${g}</h4>` : ''}<div class="ilist ${x.k === 'servicios' ? 'one' : ''}">${items.map(it => `<${it.link ? `a href="${it.link}"` : 'div'} class="irow"><b>${it.n}</b><span>${it.s}</span></${it.link ? 'a' : 'div'}>`).join('')}</div>`).join('')}
+          ${S.grupos.map(([g, items]) => `${g ? `<h4 class="igh">${g}</h4>` : ''}<div class="ilist ${x.k === 'servicios' ? 'one' : ''}">${items.map(it => { const fi = x.fotos.findIndex(f => f[1] === it.n); return fi >= 0 ? `<button class="irow has" data-goto="${x.k}" data-i="${fi}"><b>${it.n}</b><span>${it.s}</span></button>` : `<${it.link ? `a href="${it.link}"` : 'div'} class="irow"><b>${it.n}</b><span>${it.s}</span></${it.link ? 'a' : 'div'}>`; }).join('')}</div>`).join('')}
         </div></section>`; }).join('')}
       <section class="igal" id="sec-galeria"><div class="head reveal"><div><div class="eyebrow or">04 · Galería</div><h2 class="h2 serif" style="margin-top:10px">El club <em>en imágenes</em></h2></div>${arrows('gal')}</div>
         <div class="car strip" id="car-gal">${GALERIA.map((src, i) => `<button class="gph" data-lb="gal" data-i="${i}"><img class="ph" src="${src}" alt="" loading="lazy"></button>`).join('')}</div></section>
@@ -483,6 +484,7 @@ function cars() {
       const max = c.scrollWidth - c.clientWidth - 2;
       document.querySelectorAll(`[data-car="${id}"]`).forEach(b => b.disabled = +b.dataset.dir < 0 ? c.scrollLeft <= 2 : c.scrollLeft >= max);
       if (dots) { const i = Math.round(c.scrollLeft / c.clientWidth); dots.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', i === j)); }
+      const cnt = $('#cnt-' + id); if (cnt) { const n = c.children.length, i = Math.round(c.scrollLeft / c.clientWidth); cnt.textContent = (i + 1) + ' / ' + n; $('#prog-' + id).style.width = ((i + 1) / n * 100) + '%'; document.querySelectorAll(`.irow.has[data-goto="${id}"]`).forEach(r => r.classList.toggle('on', c.children[i] && r.querySelector('b').textContent === c.children[i].querySelector('figcaption').textContent)); }
     };
     c.addEventListener('scroll', upd, { passive: true }); upd();
   });
