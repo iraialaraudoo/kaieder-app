@@ -236,10 +236,18 @@ P.inicio = () => {
     <div class="dcap"><small>A vista de dron</small><b id="dcap">Plentzia, desde el cielo</b></div><div class="dbar" id="dbar"><i></i><i></i><i></i></div>
     <div class="dattr">Vista 3D · Ortofoto PNOA © Instituto Geográfico Nacional</div>
     <a class="vdown" href="#/inicio" data-scroll="intro" aria-label="Bajar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></a></div>
-  <div class="picob home" id="intro"><img src="img/logo.png" alt="Club Kai Eder"><b>CLUB KAI EDER</b>
+${INTRO === 'b' ? `  <div class="wrap" id="intro"><div class="cifras reveal">${[['2', 'piscinas al aire libre'], [nInst, 'instalaciones y servicios'], [CURSILLOS['Verano 2026'].length + CURSILLOS['Invierno 2026–27'].length, 'cursillos para todas las edades'], [String(2026 - 1963), 'años frente a la ría']].map(([a, b]) => `<div><b class="serif">${a}</b><span>${b}</span></div>`).join('')}
+    <div class="cfc"><small>Cuota desde</small><b class="serif">${desde} €<i>/mes</i></b><a class="btn o sm" href="#/socio">Hazte socio</a></div></div></div>
+` : INTRO === 'c' ? `  <section class="bienv" id="intro"><div class="wrap bgrid">
+    <div class="reveal"><div class="eyebrow or">Bienvenidos</div><h2 class="h2 serif" style="margin-top:12px">Un club de toda la vida,<br><em>a la orilla de la ría</em></h2>
+      <p class="lead2" style="margin:18px 0 0;text-align:left">Desde 1963, familias de Plentzia y de todo Bizkaia vienen al Kai Eder a nadar, jugar al tenis y al pádel, aprender en los cursillos y comer frente al puerto.</p>
+      <div class="blinks">${[['#/instalaciones', 'Instalaciones', 'Piscinas, tenis, pádel, frontones y txokos'], ['#/cursillos', 'Cursillos', 'Para niños y adultos, también no socios'], ['#/club', 'Historia', 'Más de seis décadas de club']].map(([h, a, b]) => `<a href="${h}"><b>${a}</b><span>${b}</span><i>→</i></a>`).join('')}</div></div>
+    <div class="bph reveal"><img class="ph" src="img/Terraza-ria.jpg" alt="Terraza sobre la ría" loading="lazy"><span>Cuota desde <b>${desde} €/mes</b></span></div></div></section>
+` : `  <div class="picob home" id="intro"><img src="img/logo.png" alt="Club Kai Eder"><b>CLUB KAI EDER</b>
     <p class="lead2">Club deportivo y social creado por y para sus socios, a la orilla de la ría de Plentzia.</p>
     <nav class="qlinks"><a href="#/instalaciones">Instalaciones</a><a href="#/cursillos">Cursillos</a><a href="#/calendario">Calendario</a><a href="#/club">Historia</a><a href="#/noticias">Noticias</a></nav>
     <div class="desde">Cuota desde <b>${desde} €/mes</b> · <a href="#/socio" data-scroll2="cuotas">Ver cuotas</a></div></div>
+`}
 
   <section id="cuotas-home"><div class="wrap"><div class="join ph-join reveal"><img class="jbg" src="img/piscina2.jpg" alt="" loading="lazy">
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;position:relative;z-index:1;margin-bottom:30px"><div><div class="eyebrow" style="color:#FFB59A">Hazte socio</div><h2 class="h2 serif" style="color:#fff;margin-top:10px">Elige tu cuota<br>y <em style="color:#FFB59A">empieza este verano</em></h2></div>
@@ -472,7 +480,8 @@ P.contacto = () => pageHead('Contacto y localización', 'Ven a <em>vernos</em>',
 
 /* ---------- vuelo 3D sobre Plentzia (ortofoto PNOA del IGN + relieve) ---------- */
 let DRON = null, DRONT = 0;
-const HERO = (/hero=([abc])/.exec(location.search) || [, 'a'])[1];
+const HERO = (/hero=([abc])/.exec(location.search) || [, 'b'])[1];
+const INTRO = (/intro=([abc])/.exec(location.search) || [, 'a'])[1];
 const CLUBXY = [-2.9450, 43.40955];
 const VUELO_A = [
   { t: 'Plentzia, desde el cielo', v: { center: CLUBXY, zoom: 14.8, pitch: 0, bearing: 0, padding: 'PL' } },
