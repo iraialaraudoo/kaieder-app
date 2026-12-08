@@ -203,7 +203,7 @@ function restAlt(v) {
   const RT = /rtab=1/.test(location.search);
   if (v === 'd') { const carta = `<div class="poster"><div class="pcard"><div style="font-family:'Playfair Display',serif;font-style:italic;font-size:48px;line-height:.9">Carta</div><div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;color:#D85A30;margin-top:6px">Cocina de siempre, vistas a la ría</div>
       ${CARTA.map(([t, items]) => `<div class="ps">${t}</div>${items.filter(x => !x[2]).map(([n, p]) => `<div class="pd">${n} <span class="pr">${p}</span></div>`).join('')}`).join('')}</div></div>`;
-    return `<section class="rc rd reveal"><img class="ph" src="img/Terraza-ria-1.jpg" alt="Terraza del restaurante sobre la ría" loading="lazy">
+    return `<section class="rc rd pst-${CEST} reveal"><img class="ph" src="img/Terraza-ria-1.jpg" alt="Terraza del restaurante sobre la ría" loading="lazy">
     <div class="wrap rcin"><div class="rct"><div class="eyebrow" style="color:#FFB59A">Restaurante · abierto a todo el público</div><h2 class="h2 serif" style="color:#fff;margin-top:12px">Comer frente<br><em style="color:#FFB59A">a la ría</em></h2><p>No hace falta ser socio. Comedor y terraza mirando al puerto de Plentzia.</p>
         <div class="rdh"><div><small>Comidas</small><b>${HOY.getDay() === 0 || HOY.getDay() === 6 ? '14:00' : '13:30'} – 16:00</b></div><div><small>Cenas</small><b>21:00 – 23:00</b></div><div><small>Teléfono</small><b>${CLUB.telRest}</b></div></div>
         <div class="vbtn" style="justify-content:flex-start;margin-top:26px"><a class="btn o" href="#/restaurante/reservar">Reservar mesa</a></div></div>
@@ -579,6 +579,7 @@ P.contacto = () => pageHead('Contacto y localización', 'Ven a <em>vernos</em>',
 /* ---------- vuelo 3D sobre Plentzia (ortofoto PNOA del IGN + relieve) ---------- */
 let DRON = null, DRONT = 0;
 const HERO = (/hero=([abc])/.exec(location.search) || [, 'b'])[1];
+const CEST = (/carta=([1-4])/.exec(location.search) || [, '1'])[1];
 const REST = (/rest=([abcd])/.exec(location.search) || [, 'd'])[1];
 const INTRO = (/intro=([a-l])/.exec(location.search) || [, 'j'])[1];
 const CLUBXY = [-2.9450, 43.40955];
