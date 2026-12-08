@@ -142,6 +142,27 @@ function oferta(v) {
     <div class="qlinks" style="margin-top:6px"><a href="#/instalaciones">Instalaciones</a><a href="#/cursillos">Cursillos</a><a href="#/calendario">Calendario</a><a href="#/club">Historia</a></div>`;
 }
 
+/* resumen del club: todas las secciones, solo con las fotos más bonitas */
+const RESUMEN = [
+  ['Instalaciones', 'Dos piscinas, tenis, pádel, frontones y txokos frente a la ría.', 'img/piscina3.jpg', '#/instalaciones'],
+  ['Restaurante', 'Menú del día, carta y cenas mirando al puerto. Abierto a todos.', 'img/Terraza-ria-1.jpg', '#/restaurante'],
+  ['Cursillos', 'Natación, tenis, pádel, baile y bienestar para todas las edades.', 'img/tenis2.jpg', '#/cursillos'],
+  ['El club', 'Más de seis décadas de historia y vida social en Plentzia.', 'img/recuerdos_Desde_Txurrua.jpg', '#/club'],
+  ['Agenda', 'Fiestas, campeonatos, conciertos y planes durante todo el verano.', 'img/06_terraza.jpg', '#/calendario']
+];
+function resumen(v) {
+  const top = `<div class="picob home" id="intro"><img src="img/logo.png" alt="Club Kai Eder"><b>CLUB KAI EDER</b>
+    <p class="lead2">Un club deportivo y social de toda la vida, a la orilla de la ría de Plentzia.</p></div>`;
+  const bw = n => n === 'El club' ? 'bw' : '';
+  if (v === 'g') return top + `<div class="wrap"><div class="arcs">${RESUMEN.map(([n, d, im, h]) => `<a class="arc reveal" href="${h}"><div class="arci"><img class="ph ${bw(n)}" src="${im}" alt="${n}" loading="lazy"></div><b>${n}</b><span>${d}</span><em>Descubrir</em></a>`).join('')}</div></div>`;
+  if (v === 'h') { const [f, ...r] = RESUMEN; return top + `<div class="wrap"><div class="edit reveal">
+      <a class="edf" href="${f[3]}"><img class="ph" src="${f[2]}" alt="${f[0]}" loading="lazy"><div><small>Lo primero</small><b>${f[0]}</b><span>${f[1]}</span></div></a>
+      <div class="edl">${r.map(([n, d, im, h]) => `<a href="${h}"><img class="ph ${bw(n)}" src="${im}" alt="${n}" loading="lazy"><div><b>${n}</b><span>${d}</span></div><i>→</i></a>`).join('')}</div></div></div>`; }
+  return `<div id="intro"></div><section class="band reveal">${RESUMEN.map(([n, , im], i) => `<img class="ph ${bw(n)} ${i ? '' : 'on'}" src="${im}" alt="">`).join('')}
+    <div class="wrap bandin"><div class="bandh"><img src="img/logo.png" alt=""><b>CLUB KAI EDER</b><p>Un club deportivo y social de toda la vida, a la orilla de la ría de Plentzia.</p></div>
+      <div class="bandl">${RESUMEN.map(([n, d, , h], i) => `<a href="${h}" data-bdi="${i}" class="${i ? '' : 'on'}"><b>${n}</b><span>${d}</span></a>`).join('')}</div></div></section>`;
+}
+
 /* historia por años, con flechas */
 const HIMG = [['img/historiaclub_01_primer_club.jpg', 'img/recuerdos_Primer_Club.jpg'], ['img/historiaclub_02_txurrua.jpg', 'img/recuerdos_Desde_Txurrua.jpg'], ['img/historiaclub_03_apertura.jpg', 'img/historiaclub_03a_piscina.jpg'], ['img/historiaclub_05_piscina.jpg', 'img/historiaclub_06_solarium.jpg'], ['img/historiaclub_50-ANIVERSARIO-CLUB.jpg', 'img/01_club.jpg'], ['img/Terraza-ria.jpg', 'img/piscina2.jpg']];
 function historia() {
@@ -258,7 +279,7 @@ P.inicio = () => {
     <div class="dcap"><small>A vista de dron</small><b id="dcap">Plentzia, desde el cielo</b></div><div class="dbar" id="dbar"><i></i><i></i><i></i></div>
     <div class="dattr">Vista 3D · Ortofoto PNOA © Instituto Geográfico Nacional</div>
     <a class="vdown" href="#/inicio" data-scroll="intro" aria-label="Bajar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></a></div>
-${['d', 'e', 'f'].includes(INTRO) ? oferta(INTRO) : INTRO === 'b' ? `  <div class="wrap" id="intro"><div class="cifras reveal">${[['2', 'piscinas al aire libre'], [nInst, 'instalaciones y servicios'], [CURSILLOS['Verano 2026'].length + CURSILLOS['Invierno 2026–27'].length, 'cursillos para todas las edades'], [String(2026 - 1963), 'años frente a la ría']].map(([a, b]) => `<div><b class="serif">${a}</b><span>${b}</span></div>`).join('')}
+${['g', 'h', 'i'].includes(INTRO) ? resumen(INTRO) : ['d', 'e', 'f'].includes(INTRO) ? oferta(INTRO) : INTRO === 'b' ? `  <div class="wrap" id="intro"><div class="cifras reveal">${[['2', 'piscinas al aire libre'], [nInst, 'instalaciones y servicios'], [CURSILLOS['Verano 2026'].length + CURSILLOS['Invierno 2026–27'].length, 'cursillos para todas las edades'], [String(2026 - 1963), 'años frente a la ría']].map(([a, b]) => `<div><b class="serif">${a}</b><span>${b}</span></div>`).join('')}
     <div class="cfc"><small>Cuota desde</small><b class="serif">${desde} €<i>/mes</i></b><a class="btn o sm" href="#/socio">Hazte socio</a></div></div></div>
 ` : INTRO === 'c' ? `  <section class="bienv" id="intro"><div class="wrap bgrid">
     <div class="reveal"><div class="eyebrow or">Bienvenidos</div><h2 class="h2 serif" style="margin-top:12px">Un club de toda la vida,<br><em>a la orilla de la ría</em></h2>
@@ -503,7 +524,7 @@ P.contacto = () => pageHead('Contacto y localización', 'Ven a <em>vernos</em>',
 /* ---------- vuelo 3D sobre Plentzia (ortofoto PNOA del IGN + relieve) ---------- */
 let DRON = null, DRONT = 0;
 const HERO = (/hero=([abc])/.exec(location.search) || [, 'b'])[1];
-const INTRO = (/intro=([a-f])/.exec(location.search) || [, 'e'])[1];
+const INTRO = (/intro=([a-i])/.exec(location.search) || [, 'g'])[1];
 const CLUBXY = [-2.9450, 43.40955];
 const VUELO_A = [
   { t: 'Plentzia, desde el cielo', v: { center: CLUBXY, zoom: 14.8, pitch: 0, bearing: 0, padding: 'PL' } },
@@ -597,6 +618,7 @@ function onScroll() {
 addEventListener('scroll', onScroll, { passive: true });
 addEventListener('hashchange', () => { $('#mm')?.classList.remove('open'); render(); });
 addEventListener('keydown', e => { const lb = $('#lb.open'); if (!lb) return; if (e.key === 'Escape') lb.classList.remove('open'); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { LB.i = (LB.i + (e.key === 'ArrowRight' ? 1 : -1) + LB.list.length) % LB.list.length; lbDraw(); } });
+document.addEventListener('mouseover', e => { const b = e.target.closest('[data-bdi]'); if (!b || b.classList.contains('on')) return; const i = +b.dataset.bdi; document.querySelectorAll('[data-bdi]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('.band > img').forEach((x, j) => x.classList.toggle('on', j === i)); });
 document.addEventListener('mouseover', e => { const a = e.target.closest('[data-ofi]'); if (!a || a.classList.contains('on')) return; const i = +a.dataset.ofi; document.querySelectorAll('[data-ofi]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('.ofi img').forEach((x, j) => x.classList.toggle('on', j === i)); });
 document.addEventListener('input', e => { if (e.target.id === 'nq') { st.nq = e.target.value; $('#nres').innerHTML = noticiasLista(); reveals(); } });
 
