@@ -167,16 +167,17 @@ function resumen(v) {
 const PERFIL = [
   ['Familia', 'img/piscina2.jpg', 'Veranos tranquilos con los niños', ['Dos piscinas con socorrista, de adultos e infantil', 'Cursillos de natación, tenis y baile desde los 4 años', 'Fiestas infantiles y chocolatadas cada verano'], ['#/cursillos', 'Ver cursillos']],
   ['Deporte', 'img/tenis2.jpg', 'Deporte todo el año, junto al mar', ['Dos pistas de tenis, pádel y dos frontones', 'Gimnasio, tatami y sauna', 'Torneos y campeonatos sociales'], ['#/instalaciones', 'Ver instalaciones']],
-  ['Restaurante', 'img/Terraza-ria-1.jpg', 'Una mesa frente al puerto', ['Menú del día, carta y cenas', 'Terraza y comedor mirando a la ría', 'Abierto también a quien no es socio'], ['#/restaurante/reservar', 'Reservar mesa']],
-  ['Vida social', 'img/06_terraza.jpg', 'Un plan cada semana del verano', ['Conciertos, cócteles y sardinadas', 'Concursos gastronómicos y de fotografía', 'Txokos y asador para tus celebraciones'], ['#/calendario', 'Ver la agenda']]
+  ['Restaurante', 'img/Terraza-ria-1.jpg', 'Una mesa frente al puerto', ['Menú del día, carta y cenas', 'Terraza y comedor mirando a la ría', 'Abierto también a quien no es socio'], ['#/restaurante/menu', 'Ver el menú']],
+  ['Vida social', 'img/06_terraza.jpg', 'Un plan cada semana del verano', ['Conciertos, cócteles y sardinadas', 'Concursos gastronómicos y de fotografía', 'Txokos y asador para tus celebraciones'], ['#/calendario', 'Ver actividades']]
 ];
 const DIA_KE = [['10:00', 'Partido de tenis', 'Las pistas, recién regadas, con la ría al fondo.', 'img/tenis2.jpg'], ['12:00', 'Baño en la piscina', 'Hamaca, socorrista y los niños en la infantil.', 'img/piscina3.jpg'], ['14:30', 'Comida en la terraza', 'Menú del día mirando al puerto.', 'img/Terraza-ria-1.jpg'], ['18:00', 'Pádel al caer la tarde', 'Un partido con amigos antes de cenar.', 'img/07-padel-27042023.jpg'], ['21:30', 'Cena frente a la ría', 'Y, algunos sábados, concierto en la terraza.', 'img/06_terraza.jpg']];
 function pregunta(v) {
   const head = (q, p) => `<div class="bandh"><img src="img/logo.png" alt=""><b>CLUB KAI EDER</b><h3 class="bq">${q}</h3><p>${p}</p></div>`;
-  if (v === 'j') return `<div id="intro"></div><section class="band qb reveal">${PERFIL.map(([, im], i) => `<img class="ph ${i ? '' : 'on'}" src="${im}" alt="">`).join('')}
+  const P0 = +((/perfil=([0-3])/.exec(location.search) || [, 0])[1]);
+  if (v === 'j') return `<div id="intro"></div><section class="band qb reveal">${PERFIL.map(([, im], i) => `<img class="ph ${i === P0 ? 'on' : ''}" src="${im}" alt="">`).join('')}
     <div class="wrap bandin">${head('¿Te imaginas disfrutar todo el año frente a la ría?', 'Familia, deporte, buena mesa y amigos, junto a la playa de Plentzia.')}
-      <div><div class="qchips">${PERFIL.map(([n], i) => `<button data-perfil="${i}" class="${i ? '' : 'on'}">${n}</button>`).join('')}</div>
-        ${PERFIL.map(([, , t, l, [h, c]], i) => `<div class="qans ${i ? '' : 'on'}" data-pans="${i}"><h4 class="serif">${t}</h4><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul><div class="vbtn" style="justify-content:flex-start;margin-top:22px"><a class="btn o" href="${h}">${c}</a><a class="btn g" style="color:#fff" href="#/socio">Hazte socio</a></div></div>`).join('')}</div></div></section>`;
+      <div><div class="qchips">${PERFIL.map(([n], i) => `<button data-perfil="${i}" class="${i === P0 ? 'on' : ''}">${n}</button>`).join('')}</div>
+        ${PERFIL.map(([, , t, l, [h, c]], i) => `<div class="qans ${i === P0 ? 'on' : ''}" data-pans="${i}"><h4 class="serif">${t}</h4><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul><div class="vbtn" style="justify-content:flex-start;margin-top:22px"><a class="btn o" href="${h}">${c}</a><a class="btn g" style="color:#fff" href="#/socio">Hazte socio</a></div></div>`).join('')}</div></div></section>`;
   if (v === 'k') return `<div id="intro"></div><section class="band qb reveal">${DIA_KE.map((d, i) => `<img class="ph ${i ? '' : 'on'}" src="${d[3]}" alt="">`).join('')}
     <div class="wrap bandin">${head('¿Cómo sería<br>un día tuyo aquí?', 'Un sábado de verano cualquiera en el Kai Eder. Pasa por cada hora.')}
       <div class="qday">${DIA_KE.map(([h, t, d], i) => `<a href="#/instalaciones" data-dhora="${i}" class="${i ? '' : 'on'}"><small>${h}</small><div><b>${t}</b><span>${d}</span></div></a>`).join('')}
