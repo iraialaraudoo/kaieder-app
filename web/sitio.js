@@ -164,7 +164,7 @@ function miniCal(mes, evs) {
   const mn = MESNUM[mes], first = new Date(2026, mn - 1, 1), dias = new Date(2026, mn, 0).getDate(), off = (first.getDay() + 6) % 7;
   const marca = {}; evs.forEach(([d, , ty]) => { const r = rango(d); if (!r) return; for (let i = r[0]; i <= r[1]; i++) { marca[i] = marca[i] || { single: false, range: false, ty }; if (r[0] === r[1]) { marca[i].single = true; marca[i].ty = ty; } else marca[i].range = true; } });
   let cells = ''; for (let i = 0; i < off; i++) cells += '<span></span>';
-  for (let d = 1; d <= dias; d++) { const m = marca[d]; cells += `<span class="${m ? (m.single ? 'ev1 t-' + slug(m.ty) : 'evr') : ''}">${d}</span>`; }
+  for (let d = 1; d <= dias; d++) { const m = marca[d]; cells += m ? `<button class="${m.single ? 'ev1' : 'evr'}" data-cdia="${mes}-${d}">${d}</button>` : `<span>${d}</span>`; }
   return `<div class="mcal"><div class="mh">${['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(x => `<b>${x}</b>`).join('')}</div><div class="mg">${cells}</div></div>`;
 }
 
@@ -190,9 +190,7 @@ P.inicio = () => {
   ];
   const sp = [6, 3, 3, 3, 3];
   const evs = Object.entries(CALENDARIO).flatMap(([m, es]) => es.filter(e => e[0]).map(e => [m, ...e]));
-  const vB = /[?&]portada=b/.test(location.search);
-  return `<div class="hero ${vB ? 'hb' : ''}">${vB ? '<img class="ph" id="heroimg" src="img/historiaclub_11_club_aire.jpg" alt="El club desde el aire: pistas de tenis y piscinas frente a la ría">' : '<img class="ph" id="heroimg" src="img/Terraza-ria.jpg" alt="Terraza del club sobre la ría de Plentzia" style="object-position:50% 60%">'}
-    ${vB ? '' : '<figure class="aereo"><img src="img/historiaclub_11_club_aire.jpg" alt="El club desde el aire"><figcaption>El club desde el aire · tenis, pádel y dos piscinas</figcaption></figure>'}<div class="wrap t">
+  return `<div class="hero"><img class="ph" id="heroimg" src="img/Terraza-ria.jpg" alt="Terraza del club sobre la ría de Plentzia" style="object-position:50% 60%"><div class="wrap t">
     <div class="eyebrow">Club Kai Eder · Plentzia, Bizkaia</div><h1>Tu club, frente<br>a <em>la ría</em>.</h1>
     <p>Deporte, familia y buena mesa desde 1963. Reserva mesa en el restaurante, consulta horarios, cursillos y todo lo que pasa en el club.</p>
     <div style="display:flex;gap:12px;margin-top:26px;flex-wrap:wrap"><a class="btn o" href="#/restaurante/reservar">Reservar mesa</a><a class="btn g" style="color:#fff" href="#/horarios">Horarios</a></div></div></div>
@@ -239,8 +237,8 @@ P.inicio = () => {
     <div class="car strip" id="car-cal">${evs.map(([m, d, n, ty, x]) => `<a class="tk t-${slug(ty)}" href="#/calendario"><div class="tkd"><b>${d}</b><small>${m.slice(0, 3).toUpperCase()}</small></div><div class="tkb">${tag(ty)}<h5>${n}</h5>${x ? `<small>${x}</small>` : ''}</div></a>`).join('')}</div>
     <div style="text-align:center;margin-top:22px"><a class="btn g" style="color:var(--navy)" href="#/calendario">Calendario completo · ${Object.values(CALENDARIO).flat().length} citas</a></div></div></section>
 
-  <section style="padding-top:0"><div class="wrap"><div class="join reveal">
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;position:relative;z-index:1;margin-bottom:30px"><div><div class="eyebrow" style="color:#FFB59A">Hazte socio</div><h2 class="h2 serif" style="color:#fff;margin-top:10px">Forma parte del Kai Eder</h2></div><a class="btn o" href="#/socio">Ver cuotas y solicitar</a></div>
+  <section style="padding-top:0"><div class="wrap"><div class="join ph-join reveal"><img class="jbg" src="img/piscina2.jpg" alt="" loading="lazy">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;position:relative;z-index:1;margin-bottom:30px"><div><div class="eyebrow" style="color:#FFB59A">Hazte socio</div><h2 class="h2 serif" style="color:#fff;margin-top:10px">Forma parte<br>del <em style="color:#FFB59A">Kai Eder</em></h2><p style="color:#dbe6f3;max-width:520px;margin-top:10px">Piscinas, pistas, cursillos, txokos y un restaurante frente a la ría, para toda la familia.</p></div><a class="btn o" href="#/socio">Ver cuotas y solicitar</a></div>
     <div class="plans">${CUOTAS.map(c => `<div class="pl ${c.hl ? 'hl' : ''}"><h5>${c.n}${c.hl ? ' · la más elegida' : ''}</h5><div class="a">${c.a}</div><small>${c.per}</small><ul>${c.l.slice(0, 3).map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div></div></div></section>
   ${contactoBloque()}`;
 };
@@ -304,7 +302,9 @@ P.instalaciones = sub => {
   else if (cur === 'servicios') { const S = INSTALACIONES.Servicios; body = `<p class="sub" style="margin:4px 0 18px">${S.intro}</p><div class="svcs">${S.grupos[0][1].map(x => `<${x.link ? `a href="${x.link}"` : 'div'} class="card svc reveal ${x.big ? 'big' : ''}">${x.img ? `<div class="sim"><img class="ph" src="${x.img}" alt=""></div>` : `<span class="ii">${svg(x.ic)}</span>`}<div class="sb"><h4 class="serif">${x.n}</h4><p>${x.s}</p>${x.link ? '<span class="or" style="font-weight:700">Ver el restaurante →</span>' : ''}</div></${x.link ? 'a' : 'div'}>`).join('')}</div>`; }
   else { const S = INSTALACIONES[name]; body = `<p class="sub" style="margin:4px 0 18px">${S.intro}</p>${S.grupos.map(([g, items]) => `${g ? `<h3 class="ghd">${g}<span>${items.length}</span></h3>` : ''}<div class="igrid">${items.map(instTile).join('')}</div>`).join('')}`; }
   const total = Object.values(INSTALACIONES).reduce((n, x) => n + x.grupos.reduce((a, g) => a + g[1].length, 0), 0);
-  return pageHead('Club Kai Eder', 'Instalaciones', `${total} espacios y servicios para el deporte, el ocio y la familia, frente a la ría de Plentzia.`, 'Instalaciones') +
+  return `<div class="wrap ihead"><div><div class="crumbs"><a href="#/inicio">Inicio</a> / Instalaciones</div><div class="eyebrow or">Club Kai Eder</div><h1 class="h1 serif" style="margin-top:10px">Instalaciones</h1><p class="sub">${total} espacios y servicios para el deporte, el ocio y la familia, frente a la ría de Plentzia.</p>
+      <div class="ifacts">${[['2', 'piscinas'], ['2', 'pistas de tenis'], ['2', 'frontones'], ['1', 'pista de pádel'], ['2', 'txokos y asador']].map(([a, b]) => `<div><b class="serif">${a}</b><span>${b}</span></div>`).join('')}</div></div>
+    <figure class="aerial reveal"><img src="img/historiaclub_11_club_aire.jpg" alt="El club desde el aire"><figcaption><b>El club desde el aire</b><span>Tenis, pádel y las dos piscinas, junto a la playa de Plentzia</span></figcaption></figure></div>` +
     `<div class="stick"><div class="wrap" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="seg">${tabs.map(([k, n]) => `<a href="#/instalaciones/${k}"><button class="${cur === k ? 'on' : ''}">${n}</button></a>`).join('')}</div><a class="btn g sm" style="color:var(--navy)" href="#/horarios">${svg('clock').replace('<svg', '<svg width="16"')} Horarios</a></div></div>
     <div class="wrap" style="padding-top:16px;padding-bottom:60px">${body}</div>`;
 };
@@ -358,16 +358,19 @@ P.cursillos = () => {
 
 P.calendario = () => {
   const meses = Object.keys(CALENDARIO);
-  const flat = Object.values(CALENDARIO).flat();
-  const tipos = ['Todos', ...new Set(flat.map(e => e[2]))];
-  const cuenta = tp => flat.filter(e => e[2] === tp).length;
+  const total = Object.values(CALENDARIO).flat().length;
+  const ics = (m, d, n) => { const r = rango(d); if (!r) return ''; const mm = String(MESNUM[m]).padStart(2, '0'), p = x => String(x).padStart(2, '0');
+    const fin = new Date(2026, MESNUM[m] - 1, r[1] + 1), f2 = fin.getFullYear() + p(fin.getMonth() + 1) + p(fin.getDate());
+    const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Club Kai Eder//ES', 'BEGIN:VEVENT', 'UID:' + slug(n) + '-' + mm + r[0] + '@kaieder', 'DTSTART;VALUE=DATE:2026' + mm + p(r[0]), 'DTEND;VALUE=DATE:' + f2, 'SUMMARY:' + n + ' · Club Kai Eder', 'LOCATION:Club Kai Eder\\, Txurrua s/n\\, Plentzia', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(txt); };
   return pageHead('Deportivo, cultural y recreativo', 'Calendario <em>2026</em>', 'Este programa puede sufrir variaciones si es aconsejable. Se anunciarán con la antelación posible.', 'Calendario') +
-    `<div class="wrap"><div class="calsum reveal">${tipos.slice(1).map(tp => `<button class="cs t-${slug(tp)} ${st.etipo === tp ? 'on' : ''}" data-etipo="${st.etipo === tp ? 'Todos' : tp}"><b class="serif">${cuenta(tp)}</b><span>${tp === 'Música' ? 'Música y danza' : tp === 'Fiesta' ? 'Fiestas' : tp === 'Club' ? 'Del club' : tp + (tp.endsWith('o') ? 's' : '')}</span></button>`).join('')}<a class="cs pdf" href="${PDF.calendario}" target="_blank" rel="noopener">${svg('doc')}<span>PDF original</span></a></div></div>
-    <div class="stick"><div class="wrap chips">${tipos.map(x => `<button class="chip ${st.etipo === x ? 'on' : ''}" data-etipo="${x}">${x}</button>`).join('')}</div></div>
+    `<div class="stick"><div class="wrap calbar">
+      <div class="mjump">${meses.map(m => `<a href="#/calendario" data-mes="${m}">${m}<small>${CALENDARIO[m].length}</small></a>`).join('')}</div>
+      <div class="calact"><span class="muted">${total} citas del verano · pulsa un día del calendario para ir a él</span><a class="btn g sm" style="color:var(--navy)" href="${PDF.calendario}" target="_blank" rel="noopener">Descargar PDF</a></div></div></div>
     <div class="wrap" style="padding-top:10px;padding-bottom:60px">${meses.map(m => {
-      const evs = CALENDARIO[m].filter(e => st.etipo === 'Todos' || e[2] === st.etipo); if (!evs.length) return '';
-      return `<div class="calm reveal"><div class="calh"><h2 class="serif">${m}</h2><span class="muted">${evs.length} ${evs.length === 1 ? 'cita' : 'citas'}</span>${miniCal(m, evs)}</div>
-      <div class="card" style="overflow:hidden">${evs.map(([d, n, ty, x]) => `<div class="evl"><b class="d">${d || '<span class="tbd">Por<br>fijar</span>'}${d ? `<small>${m.slice(0, 3).toUpperCase()}</small>` : ''}</b><div>${tag(ty)}<div class="tx">${n}</div>${x ? `<div class="xx">${x}</div>` : ''}</div></div>`).join('')}</div></div>`;
+      const evs = CALENDARIO[m];
+      return `<div class="calm reveal" id="mes-${m}"><div class="calh"><h2 class="serif">${m}</h2><span class="muted">${evs.length} ${evs.length === 1 ? 'cita' : 'citas'}</span>${miniCal(m, evs)}</div>
+      <div class="card" style="overflow:hidden">${evs.map(([d, n, ty, x]) => { const r = rango(d); return `<div class="evl" ${r ? `data-dia="${m}-${r[0]}" data-hasta="${r[1]}"` : ''}><b class="d">${d || '<span class="tbd">Por<br>fijar</span>'}${d ? `<small>${m.slice(0, 3).toUpperCase()}</small>` : ''}</b><div class="evb"><div class="tx">${n}<span class="ety">· ${ty}</span></div>${x ? `<div class="xx">${x}</div>` : ''}</div>${r ? `<a class="addc" href="${ics(m, d, n)}" download="kaieder-${slug(n).slice(0, 30)}.ics" title="Añadir a mi calendario">+ Añadir a mi calendario</a>` : '<span></span>'}</div>`; }).join('')}</div></div>`;
     }).join('')}</div>`;
 };
 
@@ -403,7 +406,12 @@ function reservaForm() {
     </div><div class="reveal" style="display:grid;gap:14px"><div style="border-radius:var(--r);overflow:hidden;height:320px"><img class="ph" src="img/Terraza-toldo.jpg" alt=""></div><div class="card" style="padding:24px"><b class="serif" style="font-size:24px;color:var(--navy)">Grupos y celebraciones</b><p class="muted" style="margin-top:6px">Para comuniones, cumpleaños o comidas de empresa, llámanos al ${CLUB.telRest} y te preparamos un menú.</p></div></div></div>`;
 }
 
-P.socio = () => pageHead('Hazte socio', 'Forma parte<br>del <em>Kai Eder</em>', 'Piscinas en verano, pistas todo el año, cursillos para los peques y un restaurante frente a la ría.', 'Hazte socio') + `
+P.socio = () => `<div class="shero"><img class="ph" id="heroimg" src="img/piscina2.jpg" alt="Piscinas del club en verano"><div class="wrap t">
+    <div class="crumbs" style="color:#cfdcec"><a href="#/inicio">Inicio</a> / Hazte socio</div><div class="eyebrow" style="color:#FFB59A;margin-top:14px">Hazte socio</div>
+    <h1>Forma parte<br>del <em>Kai Eder</em></h1><p>Veranos en las piscinas, pistas todo el año, cursillos para los peques y un restaurante frente a la ría. Desde 1963.</p>
+    <div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn o" href="#/socio" data-cuota="Familiar">Solicitar ser socio</a><a class="btn g" style="color:#fff" href="#cuotas" data-scroll="cuotas">Ver cuotas</a></div></div></div>
+  <div class="wrap"><div class="perks">${[['img/piscina3.jpg', 'Dos piscinas', 'De adultos e infantil, con bar de verano, hamacas y socorrista'], ['img/tenis2.jpg', 'Pistas todo el año', 'Tenis, pádel, frontones y polideportiva, reservando desde la app'], ['img/Guarderia_1.jpg', 'Para los peques', 'Guardería, sala infantil, cursillos y fiestas cada verano'], ['img/Terraza-toldo.jpg', 'Vida de club', 'Txokos, asador, campeonatos sociales, conciertos y cócteles']].map(([im, a, b]) => `<div class="perk reveal"><img class="ph" src="${im}" alt="" loading="lazy"><div><b class="serif">${a}</b><span>${b}</span></div></div>`).join('')}</div></div>
+  <div class="wrap" id="cuotas" style="padding-top:60px"><div class="head reveal"><div><div class="eyebrow or">Cuotas</div><h2 class="h2 serif" style="margin-top:10px">Elige <em>tu cuota</em></h2></div></div></div>` + `
   <div class="wrap" style="padding-bottom:60px">
     <div class="plans light">${CUOTAS.map(c => `<div class="pl ${c.hl ? 'hl' : ''} reveal"><h5>${c.n}${c.hl ? ' · la más elegida' : ''}</h5><div class="a">${c.a}</div><small>${c.per}</small><ul>${c.l.map(x => `<li>${x}</li>`).join('')}</ul><a class="btn ${c.hl ? 'o' : 'n'}" style="width:100%;margin-top:18px" href="#/socio/solicitud" data-cuota="${c.n}">Elegir ${c.n.toLowerCase()}</a></div>`).join('')}</div>
     <p class="muted" style="text-align:center;font-size:13.5px;margin-top:16px">Cuotas de ejemplo para la propuesta. El club pondría las suyas.</p>
@@ -499,14 +507,20 @@ document.addEventListener('click', e => {
   const lbx = e.target.closest('[data-lbx]');
   if (lbx) { if (lbx.dataset.lbx === 'close') return $('#lb').classList.remove('open'); LB.i = (LB.i + +lbx.dataset.lbx + LB.list.length) % LB.list.length; return lbDraw(); }
   if (e.target.id === 'lb') return e.target.classList.remove('open');
+  const cd = e.target.closest('[data-cdia]');
+  if (cd) { const [m, dd] = cd.dataset.cdia.split('-'); const rows = [...document.querySelectorAll(`.evl[data-dia^="${m}-"]`)]; const row = rows.find(r => +r.dataset.dia.split('-')[1] === +dd) || rows.find(r => +r.dataset.dia.split('-')[1] <= +dd && +r.dataset.hasta >= +dd);
+    if (row) { row.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.querySelectorAll('.evl.flash').forEach(x => x.classList.remove('flash')); row.classList.add('flash'); } return; }
+  const mj = e.target.closest('[data-mes]');
+  if (mj) { e.preventDefault(); const t = $('#mes-' + mj.dataset.mes); if (t) scrollTo({ top: t.getBoundingClientRect().top + scrollY - 170, behavior: 'smooth' }); return; }
   const qh = e.target.closest('[data-qhora]');
   if (qh) { st.res.hora = qh.dataset.qhora; st.res.done = null; return; }
   const ct = e.target.closest('a[data-ctipo]');
   if (ct) { st.ctipo = ct.dataset.ctipo; st.cedad = 'Todos'; return; }
 
-  const el = e.target.closest('[data-act],[data-lang],[data-ncat],[data-temp],[data-hdia],[data-ctemp],[data-cedad],[data-ctipo],[data-etipo],[data-rday],[data-rhora],[data-rpax],[data-rzona],[data-cuota]');
+  const el = e.target.closest('[data-scroll],[data-act],[data-lang],[data-ncat],[data-temp],[data-hdia],[data-ctemp],[data-cedad],[data-ctipo],[data-etipo],[data-rday],[data-rhora],[data-rpax],[data-rzona],[data-cuota]');
   if (!el) return;
   const d = el.dataset;
+  if (d.scroll) { e.preventDefault(); return $('#' + d.scroll)?.scrollIntoView({ behavior: 'smooth' }); }
   if (d.act === 'menu') return $('#mm').classList.add('open');
   if (d.act === 'close') return $('#mm').classList.remove('open');
   if (d.act === 'resNueva') { st.res = { day: 0, hora: null, pax: 2, zona: 'Comedor', done: null }; return render(); }

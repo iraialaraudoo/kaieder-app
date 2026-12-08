@@ -597,3 +597,54 @@ html.shot .reveal{opacity:1;transform:none}
 .nav .in{gap:14px}.menu{gap:14px;font-size:14px}.nav .lang button{padding:6px 9px}
 .cban{min-height:180px}
 .hero .aereo img{position:static;transform:none;inset:auto}
+/* =================== v5 =================== */
+/* instalaciones: cabecera con foto aérea */
+.wrap.ihead{display:grid;grid-template-columns:1fr 460px;gap:40px;align-items:center;padding:56px 40px 30px}
+.ihead .crumbs{font-size:14px;color:var(--muted);margin-bottom:14px}
+.ifacts{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.ifacts>div{background:#fff;border-radius:16px;padding:12px 16px;box-shadow:0 2px 12px rgba(12,58,109,.05)}
+.ifacts b{display:block;font-size:30px;color:var(--navy);line-height:1}.ifacts span{font-size:13px;color:var(--muted)}
+.aerial{background:#fff;border-radius:24px;padding:10px;box-shadow:0 20px 50px rgba(12,58,109,.15)}
+.aerial img{width:100%;height:330px;object-fit:cover;border-radius:16px;display:block}
+.aerial figcaption{padding:12px 8px 6px}.aerial b{display:block;font-family:'DM Serif Display',serif;font-weight:400;font-size:22px;color:var(--navy)}.aerial span{font-size:13.5px;color:var(--muted)}
+/* calendario */
+.calbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.mjump{display:flex;gap:4px;background:var(--bg2);border-radius:99px;padding:4px}
+.mjump a{padding:9px 18px;border-radius:99px;font-weight:700;font-size:14.5px;color:var(--navy);display:flex;gap:7px;align-items:center;transition:background .2s}
+.mjump a:hover{background:#fff}
+.mjump small{font-size:11.5px;background:#fff;color:var(--muted);border-radius:99px;padding:1px 7px}
+.calact{display:flex;gap:14px;align-items:center;font-size:14px}
+.evl{grid-template-columns:100px 1fr auto;padding:20px 24px;transition:background .6s}
+.evl .tx{font-size:20px;font-weight:600;color:var(--ink);line-height:1.3}
+.evl .ety{font-size:14px;font-weight:500;color:var(--muted);margin-left:6px;white-space:nowrap}
+.evl .xx{font-size:15px;margin-top:4px}
+.evl b.d{font-size:34px}
+.evl.flash{background:#FFF1EA}
+.addc{font-size:13px;font-weight:700;color:var(--navy);border:1.5px solid var(--line);border-radius:99px;padding:7px 12px;white-space:nowrap;transition:all .2s}
+.addc:hover{border-color:var(--navy);background:var(--navy);color:#fff}
+.mg button{font-size:12.5px;padding:6px 0;border-radius:8px;font-weight:700;cursor:pointer;transition:transform .15s}
+.mg button:hover{transform:scale(1.12)}
+.mg button.ev1{background:var(--orange);color:#fff}.mg button.evr{background:var(--navy-l);color:var(--navy)}
+/* hazte socio */
+.shero{position:relative;height:min(600px,76vh);color:#fff;border-radius:0 0 36px 36px;overflow:hidden}
+.shero img{position:absolute;inset:0;transform:scale(1.08)}
+.shero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,30,60,.85),rgba(8,30,60,.3) 65%,rgba(8,30,60,.1))}
+.shero .t{position:absolute;left:0;right:0;bottom:110px;z-index:1}
+.shero h1{font-family:'DM Serif Display',serif;font-weight:400;font-size:80px;line-height:1;margin:12px 0 16px}.shero h1 em{color:#FFB59A}
+.shero p{font-size:19px;max-width:560px;opacity:.92}
+.perks{position:relative;z-index:3;margin-top:-64px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.perk{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(12,58,109,.1)}
+.perk img{height:150px}
+.perk>div{padding:16px 18px 18px}.perk b{display:block;font-size:22px;color:var(--navy)}.perk span{font-size:14px;color:var(--muted)}
+.ph-join{background:var(--navy)}
+.ph-join .jbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.28;filter:saturate(1.1)}
+.ph-join::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,58,109,.95),rgba(12,58,109,.55))}
+.ph-join::after{z-index:0}
+.ph-join .plans{z-index:1}
+@media (max-width:900px){
+  .wrap.ihead{grid-template-columns:1fr;padding:36px 18px 18px;gap:20px}.aerial img{height:230px}
+  .mjump{overflow-x:auto;max-width:100%}.mjump a{padding:8px 12px}.calact span{display:none}
+  .evl{grid-template-columns:62px 1fr;padding:16px}.evl .addc{grid-column:2;justify-self:start;margin-top:4px}.evl .tx{font-size:17px}.evl b.d{font-size:26px}
+  .shero{height:620px}.shero h1{font-size:48px}.shero p{font-size:16.5px}.perks{grid-template-columns:1fr 1fr;margin-top:-40px}.perk img{height:110px}.perk b{font-size:18px}
+}
+.ph-join::after{display:none}
