@@ -377,7 +377,7 @@ ${REST === 'a' ? `  <section class="restsec"><div class="wrap">
 
   <section style="padding-top:0"><div class="wrap">
     <div class="head reveal"><div><div class="eyebrow or">Agenda</div><h2 class="h2 serif" style="margin-top:10px">Un verano<br><em>lleno de planes</em></h2></div><a class="btn g sm" style="color:var(--navy)" href="#/calendario">Calendario completo</a></div>
-    ${AG === 'b' ? agDest() : AG === 'c' ? agMeses() : `<div class="reveal">${agenda(false)}</div>`}</div></section>
+    ${AG === 'b' ? agDest() : AG === 'c' ? agMeses() : `<div class="reveal agv-${AG}">${agenda(false)}</div>`}</div></section>
 
   <section id="cuotas-home"><div class="wrap"><div class="join ph-join reveal"><img class="jbg" src="img/piscina2.jpg" alt="" loading="lazy">
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;position:relative;z-index:1;margin-bottom:30px"><div><div class="eyebrow" style="color:#FFB59A">Hazte socio</div><h2 class="h2 serif" style="color:#fff;margin-top:10px">Elige tu cuota<br>y <em style="color:#FFB59A">empieza este verano</em></h2></div>
@@ -593,7 +593,7 @@ let DRON = null, DRONT = 0;
 const HERO = (/hero=([abc])/.exec(location.search) || [, 'b'])[1];
 const CEST = (/carta=([1-4])/.exec(location.search) || [, '4'])[1];
 const GLASS = (/vidrio=([0-3])/.exec(location.search) || [, '1'])[1];
-const AG = (/ag=([abc])/.exec(location.search) || [, 'b'])[1];
+const AG = (/ag=([a-f])/.exec(location.search) || [, 'd'])[1];
 const REST = (/rest=([abcd])/.exec(location.search) || [, 'd'])[1];
 const INTRO = (/intro=([a-l])/.exec(location.search) || [, 'j'])[1];
 const CLUBXY = [-2.9450, 43.40955];

@@ -1111,3 +1111,33 @@ html.shot .vcap span:first-child{opacity:.92}
 .agc a i{font-style:normal;font-family:'DM Serif Display',serif;font-size:20px;color:var(--navy);line-height:1}
 .agc a.agmas{display:block;color:var(--orange);font-weight:700;font-size:14px}
 @media (max-width:900px){.agd{grid-template-columns:1fr 1fr}.agi{border-bottom:1px solid var(--line)}.agm{grid-template-columns:1fr}.agc{border-right:0}}
+/* agenda D: toda en un panel azul marino */
+.agv-d .agenda{background:var(--navy);border-radius:28px;padding:40px 44px;color:#fff;box-shadow:0 30px 60px -30px rgba(12,58,109,.6)}
+.agv-d .ah,.agv-d .alist{border-top-color:rgba(255,255,255,.5)}
+.agv-d .ah b,.agv-d .awk b,.agv-d .agr span,.agv-d .agr .ar,.agv-d .ad b,.agv-d .ax p{color:#fff}
+.agv-d .aarr{color:#FFB59A}.agv-d .aarr:hover{background:rgba(255,255,255,.1)}
+.agv-d .ae{border-bottom-color:rgba(255,255,255,.14)}.agv-d .ad{border-right-color:rgba(255,255,255,.2)}
+.agv-d .ad small{color:#FFB59A}.agv-d .ax .ety,.agv-d .ax small{color:rgba(255,255,255,.6)}
+.agv-d .ae.flash{background:rgba(255,255,255,.08)}
+.agv-d .abtn{background:#fff;color:var(--navy)}
+.agv-d .alist{scrollbar-color:rgba(255,255,255,.3) transparent}
+/* agenda E: calendario en tarjeta blanca y lista de una columna */
+.agv-e .acal{background:#fff;border-radius:26px;padding:24px 26px 26px;box-shadow:0 20px 50px -24px rgba(12,58,109,.35)}
+.agv-e .ah{border-top:0;padding-top:4px}
+.agv-e .alist{grid-template-columns:1fr;max-height:520px;border-top:0}
+.agv-e .ae{grid-template-columns:96px 1fr;padding:20px 0}
+.agv-e .ad b{font-size:50px}
+.agv-e .ax p{font-family:'DM Serif Display',serif;font-size:23px;line-height:1.2}
+.agv-e .ax .ety{display:inline-block;font-family:'Roboto Condensed',sans-serif;text-transform:uppercase;letter-spacing:.16em;font-size:11px;color:var(--orange);font-weight:700;margin-left:6px;vertical-align:middle}
+/* agenda F: lista grande a la izquierda y calendario en tarjeta azul a la derecha */
+.agv-f .agenda{grid-template-columns:1fr 380px}
+.agv-f .acal{order:2;background:var(--navy);border-radius:26px;padding:24px 26px 26px;color:#fff}
+.agv-f .alist{order:1;grid-template-columns:1fr;max-height:560px}
+.agv-f .ah{border-top:0;padding-top:4px}
+.agv-f .ah b,.agv-f .awk b,.agv-f .agr span,.agv-f .agr .ar{color:#fff}
+.agv-f .aarr{color:#FFB59A}
+.agv-f .abtn{background:#fff;color:var(--navy)}
+.agv-f .ae{grid-template-columns:96px 1fr}
+.agv-f .ad b{font-size:50px}
+.agv-f .ax p{font-family:'DM Serif Display',serif;font-size:23px;line-height:1.2}
+@media (max-width:900px){.agv-d .agenda{padding:24px 18px}.agv-f .agenda{grid-template-columns:1fr}.agv-f .acal{order:0}}
