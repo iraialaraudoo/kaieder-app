@@ -163,6 +163,33 @@ function resumen(v) {
       <div class="bandl">${RESUMEN.map(([n, d, , h], i) => `<a href="${h}" data-bdi="${i}" class="${i ? '' : 'on'}"><b>${n}</b><span>${d}</span></a>`).join('')}</div></div></section>`;
 }
 
+/* banda azul con una pregunta */
+const PERFIL = [
+  ['Mi familia', 'img/piscina2.jpg', 'Veranos tranquilos con los niños', ['Dos piscinas con socorrista, de adultos e infantil', 'Cursillos de natación, tenis y baile desde los 4 años', 'Fiestas infantiles y chocolatadas cada verano'], ['#/cursillos', 'Ver cursillos']],
+  ['Hacer deporte', 'img/tenis2.jpg', 'Deporte todo el año, junto al mar', ['Dos pistas de tenis, pádel y dos frontones', 'Gimnasio, tatami y sauna', 'Torneos y campeonatos sociales'], ['#/instalaciones', 'Ver instalaciones']],
+  ['Comer bien', 'img/Terraza-ria-1.jpg', 'Una mesa frente al puerto', ['Menú del día, carta y cenas', 'Terraza y comedor mirando a la ría', 'Abierto también a quien no es socio'], ['#/restaurante/reservar', 'Reservar mesa']],
+  ['Vida social', 'img/06_terraza.jpg', 'Un plan cada semana del verano', ['Conciertos, cócteles y sardinadas', 'Concursos gastronómicos y de fotografía', 'Txokos y asador para tus celebraciones'], ['#/calendario', 'Ver la agenda']]
+];
+const DIA_KE = [['10:00', 'Partido de tenis', 'Las pistas, recién regadas, con la ría al fondo.', 'img/tenis2.jpg'], ['12:00', 'Baño en la piscina', 'Hamaca, socorrista y los niños en la infantil.', 'img/piscina3.jpg'], ['14:30', 'Comida en la terraza', 'Menú del día mirando al puerto.', 'img/Terraza-ria-1.jpg'], ['18:00', 'Pádel al caer la tarde', 'Un partido con amigos antes de cenar.', 'img/07-padel-27042023.jpg'], ['21:30', 'Cena frente a la ría', 'Y, algunos sábados, concierto en la terraza.', 'img/06_terraza.jpg']];
+function pregunta(v) {
+  const head = (q, p) => `<div class="bandh"><img src="img/logo.png" alt=""><b>CLUB KAI EDER</b><h3 class="bq">${q}</h3><p>${p}</p></div>`;
+  if (v === 'j') return `<div id="intro"></div><section class="band qb reveal">${PERFIL.map(([, im], i) => `<img class="ph ${i ? '' : 'on'}" src="${im}" alt="">`).join('')}
+    <div class="wrap bandin">${head('¿Qué buscas<br>en un club?', 'Elige lo que más te importa y te contamos cómo lo vivirías en el Kai Eder.')}
+      <div><div class="qchips">${PERFIL.map(([n], i) => `<button data-perfil="${i}" class="${i ? '' : 'on'}">${n}</button>`).join('')}</div>
+        ${PERFIL.map(([, , t, l, [h, c]], i) => `<div class="qans ${i ? '' : 'on'}" data-pans="${i}"><h4 class="serif">${t}</h4><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul><div class="vbtn" style="justify-content:flex-start;margin-top:22px"><a class="btn o" href="${h}">${c}</a><a class="btn g" style="color:#fff" href="#/socio">Hazte socio</a></div></div>`).join('')}</div></div></section>`;
+  if (v === 'k') return `<div id="intro"></div><section class="band qb reveal">${DIA_KE.map((d, i) => `<img class="ph ${i ? '' : 'on'}" src="${d[3]}" alt="">`).join('')}
+    <div class="wrap bandin">${head('¿Cómo sería<br>un día tuyo aquí?', 'Un sábado de verano cualquiera en el Kai Eder. Pasa por cada hora.')}
+      <div class="qday">${DIA_KE.map(([h, t, d], i) => `<a href="#/instalaciones" data-dhora="${i}" class="${i ? '' : 'on'}"><small>${h}</small><div><b>${t}</b><span>${d}</span></div></a>`).join('')}
+        <div class="vbtn" style="justify-content:flex-start;margin-top:24px"><a class="btn o" href="#/socio">Quiero vivirlo</a></div></div></div></section>`;
+  const sab = [...Array(21)].map((_, i) => addD(HOY, i + 1)).filter(d => d.getDay() === 6 || d.getDay() === 3).slice(0, 4);
+  return `<div id="intro"></div><section class="band qb reveal"><img class="ph on" src="img/Terraza-ria.jpg" alt="">
+    <div class="wrap bandin">${head('¿Todavía no<br>conoces el club?', 'Ven a vernos. Te enseñamos las piscinas, las pistas, la terraza y el restaurante, sin compromiso.')}
+      <form class="qvis" data-form="visita"><h4 class="serif">Reserva una visita guiada</h4>
+        <div class="qdays">${sab.map((d, i) => `<button type="button" data-vdia="${i}" class="${i ? '' : 'on'}"><small>${DIAc[d.getDay()]}</small><b>${d.getDate()}</b><span>${MES[d.getMonth()].slice(0, 3)}</span></button>`).join('')}</div>
+        <div class="qrow2"><input id="vn" placeholder="Nombre y apellido" autocomplete="name"><input id="vt" placeholder="Móvil" inputmode="tel"></div>
+        <button class="btn o" style="width:100%;margin-top:12px">Reservar visita · 30 minutos</button><p class="qok" id="vok"></p></form></div></section>`;
+}
+
 /* historia por años, con flechas */
 const HIMG = [['img/historiaclub_01_primer_club.jpg', 'img/recuerdos_Primer_Club.jpg'], ['img/historiaclub_02_txurrua.jpg', 'img/recuerdos_Desde_Txurrua.jpg'], ['img/historiaclub_03_apertura.jpg', 'img/historiaclub_03a_piscina.jpg'], ['img/historiaclub_05_piscina.jpg', 'img/historiaclub_06_solarium.jpg'], ['img/historiaclub_50-ANIVERSARIO-CLUB.jpg', 'img/01_club.jpg'], ['img/Terraza-ria.jpg', 'img/piscina2.jpg']];
 function historia() {
@@ -279,7 +306,7 @@ P.inicio = () => {
     <div class="dcap"><small>A vista de dron</small><b id="dcap">Plentzia, desde el cielo</b></div><div class="dbar" id="dbar"><i></i><i></i><i></i></div>
     <div class="dattr">Vista 3D · Ortofoto PNOA © Instituto Geográfico Nacional</div>
     <a class="vdown" href="#/inicio" data-scroll="intro" aria-label="Bajar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></a></div>
-${['g', 'h', 'i'].includes(INTRO) ? resumen(INTRO) : ['d', 'e', 'f'].includes(INTRO) ? oferta(INTRO) : INTRO === 'b' ? `  <div class="wrap" id="intro"><div class="cifras reveal">${[['2', 'piscinas al aire libre'], [nInst, 'instalaciones y servicios'], [CURSILLOS['Verano 2026'].length + CURSILLOS['Invierno 2026–27'].length, 'cursillos para todas las edades'], [String(2026 - 1963), 'años frente a la ría']].map(([a, b]) => `<div><b class="serif">${a}</b><span>${b}</span></div>`).join('')}
+${['j', 'k', 'l'].includes(INTRO) ? pregunta(INTRO) : ['g', 'h', 'i'].includes(INTRO) ? resumen(INTRO) : ['d', 'e', 'f'].includes(INTRO) ? oferta(INTRO) : INTRO === 'b' ? `  <div class="wrap" id="intro"><div class="cifras reveal">${[['2', 'piscinas al aire libre'], [nInst, 'instalaciones y servicios'], [CURSILLOS['Verano 2026'].length + CURSILLOS['Invierno 2026–27'].length, 'cursillos para todas las edades'], [String(2026 - 1963), 'años frente a la ría']].map(([a, b]) => `<div><b class="serif">${a}</b><span>${b}</span></div>`).join('')}
     <div class="cfc"><small>Cuota desde</small><b class="serif">${desde} €<i>/mes</i></b><a class="btn o sm" href="#/socio">Hazte socio</a></div></div></div>
 ` : INTRO === 'c' ? `  <section class="bienv" id="intro"><div class="wrap bgrid">
     <div class="reveal"><div class="eyebrow or">Bienvenidos</div><h2 class="h2 serif" style="margin-top:12px">Un club de toda la vida,<br><em>a la orilla de la ría</em></h2>
@@ -524,7 +551,7 @@ P.contacto = () => pageHead('Contacto y localización', 'Ven a <em>vernos</em>',
 /* ---------- vuelo 3D sobre Plentzia (ortofoto PNOA del IGN + relieve) ---------- */
 let DRON = null, DRONT = 0;
 const HERO = (/hero=([abc])/.exec(location.search) || [, 'b'])[1];
-const INTRO = (/intro=([a-i])/.exec(location.search) || [, 'g'])[1];
+const INTRO = (/intro=([a-l])/.exec(location.search) || [, 'j'])[1];
 const CLUBXY = [-2.9450, 43.40955];
 const VUELO_A = [
   { t: 'Plentzia, desde el cielo', v: { center: CLUBXY, zoom: 14.8, pitch: 0, bearing: 0, padding: 'PL' } },
@@ -618,6 +645,7 @@ function onScroll() {
 addEventListener('scroll', onScroll, { passive: true });
 addEventListener('hashchange', () => { $('#mm')?.classList.remove('open'); render(); });
 addEventListener('keydown', e => { const lb = $('#lb.open'); if (!lb) return; if (e.key === 'Escape') lb.classList.remove('open'); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { LB.i = (LB.i + (e.key === 'ArrowRight' ? 1 : -1) + LB.list.length) % LB.list.length; lbDraw(); } });
+document.addEventListener('mouseover', e => { const d = e.target.closest('[data-dhora]'); if (!d || d.classList.contains('on')) return; const i = +d.dataset.dhora; document.querySelectorAll('[data-dhora]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('.band > img').forEach((x, j) => x.classList.toggle('on', j === i)); });
 document.addEventListener('mouseover', e => { const b = e.target.closest('[data-bdi]'); if (!b || b.classList.contains('on')) return; const i = +b.dataset.bdi; document.querySelectorAll('[data-bdi]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('.band > img').forEach((x, j) => x.classList.toggle('on', j === i)); });
 document.addEventListener('mouseover', e => { const a = e.target.closest('[data-ofi]'); if (!a || a.classList.contains('on')) return; const i = +a.dataset.ofi; document.querySelectorAll('[data-ofi]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('.ofi img').forEach((x, j) => x.classList.toggle('on', j === i)); });
 document.addEventListener('input', e => { if (e.target.id === 'nq') { st.nq = e.target.value; $('#nres').innerHTML = noticiasLista(); reveals(); } });
@@ -644,6 +672,10 @@ document.addEventListener('click', e => {
   if (ad) { const tg = $('#ae-' + ad.dataset.adia), L = $('#alist'); if (tg) { if (L.scrollHeight > L.clientHeight + 4) L.scrollTo({ top: tg.offsetTop - 6, behavior: 'smooth' }); else tg.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.querySelectorAll('.ae.flash').forEach(x => x.classList.remove('flash')); tg.classList.add('flash'); } return; }
   const hi = e.target.closest('[data-hi]');
   if (hi) { const n = HISTORIA.hitos.length; st.hi = Math.max(0, Math.min(n - 1, +hi.dataset.hi)); return render(); }
+  const pf = e.target.closest('[data-perfil]');
+  if (pf) { const i = +pf.dataset.perfil; document.querySelectorAll('[data-perfil]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('[data-pans]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('.band > img').forEach((x, j) => x.classList.toggle('on', j === i)); return; }
+  const vd = e.target.closest('[data-vdia]');
+  if (vd) { document.querySelectorAll('[data-vdia]').forEach(x => x.classList.toggle('on', x === vd)); return; }
   const qh = e.target.closest('[data-qhora]');
   if (qh) { st.res.hora = qh.dataset.qhora; st.res.done = null; return; }
   const ct = e.target.closest('a[data-ctipo]');
@@ -675,6 +707,7 @@ document.addEventListener('click', e => {
 document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target.dataset.form;
+  if (f === 'visita') { const n = $('#vn').value.trim(), t = $('#vt').value.replace(/\s/g, ''), ok = $('#vok'); if (n.split(/\s+/).length < 2) return ok.textContent = 'Escribe tu nombre y apellido'; if (!/^[67]\d{8}$/.test(t)) return ok.textContent = 'Escribe un móvil de 9 cifras'; const d = $('[data-vdia].on'); ok.textContent = '✓ Visita solicitada para el ' + d.querySelector('small').textContent.toLowerCase() + ' ' + d.querySelector('b').textContent + '. La oficina del club te llamará para confirmar la hora.'; return; }
   if (f === 'reserva') {
     const n = $('#rn').value.trim(), tel = $('#rt').value.replace(/\s/g, ''), err = $('#rerr');
     if (!st.res.hora) return err.textContent = 'Elige una hora';
