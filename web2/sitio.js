@@ -230,6 +230,20 @@ function agMeses() {
     <div style="text-align:center;margin-top:30px"><a class="btn n" href="#/calendario">Ver el calendario completo</a></div>`;
 }
 
+/* cuotas en portada: otras dos maneras */
+function cuotasAlt(v) {
+  const pasos = ['Envía la solicitud', 'Te llamamos y te enseñamos el club', 'Activas tu app y a disfrutar'];
+  if (v === 'b') return `<section id="cuotas-home" class="cub"><div class="wrap">
+    <div class="reveal" style="text-align:center"><div class="eyebrow or">Hazte socio</div><h2 class="h2 serif" style="margin-top:12px">Elige tu cuota y <em>empieza este verano</em></h2>
+      <div class="cpasos">${pasos.map((x, k) => `<span><i>${k + 1}</i>${x}</span>`).join('<b></b>')}</div></div>
+    <div class="cplans reveal">${CUOTAS.map(c => `<div class="cp ${c.hl ? 'hl' : ''}">${c.hl ? '<em>La más elegida</em>' : ''}<h5>${c.n}</h5><div class="ca serif">${c.a}<small>/mes</small></div><p class="cper">${c.per.replace('al mes · ', '')}</p><ul>${c.l.map(x => `<li>${x}</li>`).join('')}</ul><a class="btn ${c.hl ? 'o' : 'n'}" href="#/socio/solicitud" data-cuota="${c.n}">Solicitar ${c.n.toLowerCase()}</a></div>`).join('')}</div>
+    <p class="muted reveal" style="text-align:center;font-size:14px;margin-top:18px">¿Dudas? Llama a la oficina del club: <b style="color:var(--navy)">${CLUB.tel1}</b></p></div></section>`;
+  return `<section id="cuotas-home" class="cuc"><div class="wrap"><div class="cucg reveal">
+    <div class="cucl"><div class="eyebrow" style="color:#FFB59A">Hazte socio</div><h2 class="h2 serif" style="color:#fff;margin-top:12px">Elige tu cuota<br>y <em style="color:#FFB59A">empieza este verano</em></h2>
+      <ol>${pasos.map(x => `<li>${x}</li>`).join('')}</ol><p>¿Dudas? Llama al <b>${CLUB.tel1}</b></p></div>
+    <div class="cucr">${CUOTAS.map(c => `<div class="cr ${c.hl ? 'hl' : ''}"><div><h5>${c.n}${c.hl ? ' <em>La más elegida</em>' : ''}</h5><p>${c.l.slice(0, 3).join(' · ')}</p></div><div class="crp"><b class="serif">${c.a}</b><small>${c.per}</small></div><a class="btn ${c.hl ? 'o' : 'n'} sm" href="#/socio/solicitud" data-cuota="${c.n}">Solicitar</a></div>`).join('')}</div></div></div></section>`;
+}
+
 /* historia por años, con flechas */
 const HIMG = [['img/historiaclub_01_primer_club.jpg', 'img/recuerdos_Primer_Club.jpg'], ['img/historiaclub_02_txurrua.jpg', 'img/recuerdos_Desde_Txurrua.jpg'], ['img/historiaclub_03_apertura.jpg', 'img/historiaclub_03a_piscina.jpg'], ['img/historiaclub_05_piscina.jpg', 'img/historiaclub_06_solarium.jpg'], ['img/historiaclub_50-ANIVERSARIO-CLUB.jpg', 'img/01_club.jpg'], ['img/Terraza-ria.jpg', 'img/piscina2.jpg']];
 function historia() {
@@ -379,10 +393,10 @@ ${REST === 'a' ? `  <section class="restsec"><div class="wrap">
     <div class="head reveal"><div><div class="eyebrow or">Agenda</div><h2 class="h2 serif" style="margin-top:10px">Un verano<br><em>lleno de planes</em></h2></div><a class="btn g sm" style="color:var(--navy)" href="#/calendario">Calendario completo</a></div>
     ${AG === 'b' ? agDest() : AG === 'c' ? agMeses() : `<div class="reveal agv-${AG}">${agenda(false)}</div>`}</div></section>
 
-  <section id="cuotas-home"><div class="wrap"><div class="join ph-join reveal"><img class="jbg" src="img/piscina2.jpg" alt="" loading="lazy">
+${CUO === 'a' ? `  <section id="cuotas-home"><div class="wrap"><div class="join ph-join reveal"><img class="jbg" src="img/piscina2.jpg" alt="" loading="lazy">
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;position:relative;z-index:1;margin-bottom:30px"><div><div class="eyebrow" style="color:#FFB59A">Hazte socio</div><h2 class="h2 serif" style="color:#fff;margin-top:10px">Elige tu cuota<br>y <em style="color:#FFB59A">empieza este verano</em></h2></div>
       <div class="jsteps">${['Envía la solicitud', 'Te llamamos y te enseñamos el club', 'Activas tu app y a disfrutar'].map((x, i) => `<div><i>${i + 1}</i>${x}</div>`).join('')}</div></div>
-    <div class="plans">${CUOTAS.map(c => `<div class="pl ${c.hl ? 'hl' : ''}"><h5>${c.n}${c.hl ? ' · la más elegida' : ''}</h5><div class="a">${c.a}</div><small>${c.per}</small><ul>${c.l.slice(0, 3).map(x => `<li>${x}</li>`).join('')}</ul><a class="btn ${c.hl ? 'o' : 'w'} sm" style="width:100%;margin-top:14px" href="#/socio/solicitud" data-cuota="${c.n}">Solicitar ${c.n.toLowerCase()}</a></div>`).join('')}</div></div></div></section>
+    <div class="plans">${CUOTAS.map(c => `<div class="pl ${c.hl ? 'hl' : ''}"><h5>${c.n}${c.hl ? ' · la más elegida' : ''}</h5><div class="a">${c.a}</div><small>${c.per}</small><ul>${c.l.slice(0, 3).map(x => `<li>${x}</li>`).join('')}</ul><a class="btn ${c.hl ? 'o' : 'w'} sm" style="width:100%;margin-top:14px" href="#/socio/solicitud" data-cuota="${c.n}">Solicitar ${c.n.toLowerCase()}</a></div>`).join('')}</div></div></div></section>` : cuotasAlt(CUO)}
 `;
 };
 
@@ -593,6 +607,7 @@ let DRON = null, DRONT = 0;
 const HERO = (/hero=([abc])/.exec(location.search) || [, 'b'])[1];
 const CEST = (/carta=([1-4])/.exec(location.search) || [, '4'])[1];
 const GLASS = (/vidrio=([0-3])/.exec(location.search) || [, '1'])[1];
+const CUO = (/cuo=([abc])/.exec(location.search) || [, 'b'])[1];
 const AG = (/ag=([a-f])/.exec(location.search) || [, 'e'])[1];
 const REST = (/rest=([abcd])/.exec(location.search) || [, 'd'])[1];
 const INTRO = (/intro=([a-l])/.exec(location.search) || [, 'j'])[1];
