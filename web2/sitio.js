@@ -233,7 +233,7 @@ P.inicio = () => {
       <div class="vbtn"><a class="btn o lg" href="#/socio">Hazte socio</a><a class="btn g lg" style="color:#fff" href="#/restaurante/reservar">Reservar mesa</a></div></div>
     <div class="vcap">${SL.map(([, c], i) => `<span style="animation-delay:${i * 7}s">${c}</span>`).join('')}</div>
     <div class="vbar">${SL.map((_, i) => `<i><b style="animation-delay:${i * 7}s"></b></i>`).join('')}</div>
-    <div class="dcap"><small>Vuelo sobre</small><b id="dcap">La bahía de Plentzia</b></div><div class="dbar" id="dbar"><i></i><i></i><i></i></div>
+    <div class="dcap"><small>A vista de dron</small><b id="dcap">Plentzia, desde el cielo</b></div><div class="dbar" id="dbar"><i></i><i></i><i></i></div>
     <div class="dattr">Vista 3D · Ortofoto PNOA © Instituto Geográfico Nacional</div>
     <a class="vdown" href="#/inicio" data-scroll="intro" aria-label="Bajar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></a></div>
   <div class="picob home" id="intro"><img src="img/logo.png" alt="Club Kai Eder"><b>CLUB KAI EDER</b>
@@ -241,12 +241,10 @@ P.inicio = () => {
     <nav class="qlinks"><a href="#/instalaciones">Instalaciones</a><a href="#/cursillos">Cursillos</a><a href="#/calendario">Calendario</a><a href="#/club">Historia</a><a href="#/noticias">Noticias</a></nav>
     <div class="desde">Cuota desde <b>${desde} €/mes</b> · <a href="#/socio" data-scroll2="cuotas">Ver cuotas</a></div></div>
 
-  <section class="whysec"><div class="wrap">
-    <div class="head reveal"><div><div class="eyebrow or">Por qué hacerte socio</div><h2 class="h2 serif" style="margin-top:10px">Todo esto,<br>para ti <em>y tu familia</em></h2></div><p class="sub">Un club de toda la vida, a la orilla de la ría: deporte todo el año, veranos en la piscina y planes para todas las edades.</p></div>
-    <div class="why">${[['img/piscina3.jpg', 'Veranos en la piscina', 'Dos piscinas descubiertas, de adultos e infantil, con hamacas, taquillas y bar de verano.'], ['img/07-padel-27042023.jpg', 'Deporte todo el año', 'Tenis, pádel, frontón cubierto y descubierto, gimnasio, tatami y sauna. Reserva las pistas desde la app.'], ['img/Guarderia_1.jpg', 'Pensado para los peques', 'Guardería y sala infantil en verano, cursillos desde los 4 años, fiestas y campeonatos sociales.'], ['img/Terraza-ria.jpg', 'Vida de club', 'Terrazas sobre la ría, txokos y asador, conciertos, cócteles y concursos gastronómicos.']].map(([im, a, b], i) => `<div class="wy reveal ${i === 0 ? 'big' : ''}"><img class="ph" src="${im}" alt="" loading="lazy"><div><b class="serif">${a}</b><span>${b}</span></div></div>`).join('')}</div>
-    <div class="whycta reveal"><div><b class="serif">¿Te lo imaginas?</b><span>Envía tu solicitud en dos minutos y la oficina del club te llama para enseñarte las instalaciones.</span></div><a class="btn o" href="#/socio">Quiero hacerme socio</a></div>
-  </div></section>
-
+  <section id="cuotas-home"><div class="wrap"><div class="join ph-join reveal"><img class="jbg" src="img/piscina2.jpg" alt="" loading="lazy">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;position:relative;z-index:1;margin-bottom:30px"><div><div class="eyebrow" style="color:#FFB59A">Hazte socio</div><h2 class="h2 serif" style="color:#fff;margin-top:10px">Elige tu cuota<br>y <em style="color:#FFB59A">empieza este verano</em></h2></div>
+      <div class="jsteps">${['Envía la solicitud', 'Te llamamos y te enseñamos el club', 'Activas tu app y a disfrutar'].map((x, i) => `<div><i>${i + 1}</i>${x}</div>`).join('')}</div></div>
+    <div class="plans">${CUOTAS.map(c => `<div class="pl ${c.hl ? 'hl' : ''}"><h5>${c.n}${c.hl ? ' · la más elegida' : ''}</h5><div class="a">${c.a}</div><small>${c.per}</small><ul>${c.l.slice(0, 3).map(x => `<li>${x}</li>`).join('')}</ul><a class="btn ${c.hl ? 'o' : 'w'} sm" style="width:100%;margin-top:14px" href="#/socio/solicitud" data-cuota="${c.n}">Solicitar ${c.n.toLowerCase()}</a></div>`).join('')}</div></div></div></section>
   <section class="restsec"><div class="wrap">
     <div class="head reveal"><div><div class="eyebrow or">Restaurante · abierto a todo el público</div><h2 class="h2 serif" style="margin-top:10px">Ven a conocernos:<br><em>comer frente a la ría</em></h2></div><p class="sub">No hace falta ser socio. Menú del día, carta y cenas con reserva previa, con el comedor y la salita privada mirando al puerto.</p></div>
     <div class="rest2">
@@ -267,11 +265,7 @@ P.inicio = () => {
     <div class="head reveal"><div><div class="eyebrow or">Agenda</div><h2 class="h2 serif" style="margin-top:10px">Un verano<br><em>lleno de planes</em></h2></div><a class="btn g sm" style="color:var(--navy)" href="#/calendario">Calendario completo</a></div>
     <div class="reveal">${agenda(false)}</div></div></section>
 
-  <section style="padding-top:0" id="cuotas-home"><div class="wrap"><div class="join ph-join reveal"><img class="jbg" src="img/piscina2.jpg" alt="" loading="lazy">
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;position:relative;z-index:1;margin-bottom:30px"><div><div class="eyebrow" style="color:#FFB59A">Hazte socio</div><h2 class="h2 serif" style="color:#fff;margin-top:10px">Elige tu cuota<br>y <em style="color:#FFB59A">empieza este verano</em></h2></div>
-      <div class="jsteps">${['Envía la solicitud', 'Te llamamos y te enseñamos el club', 'Activas tu app y a disfrutar'].map((x, i) => `<div><i>${i + 1}</i>${x}</div>`).join('')}</div></div>
-    <div class="plans">${CUOTAS.map(c => `<div class="pl ${c.hl ? 'hl' : ''}"><h5>${c.n}${c.hl ? ' · la más elegida' : ''}</h5><div class="a">${c.a}</div><small>${c.per}</small><ul>${c.l.slice(0, 3).map(x => `<li>${x}</li>`).join('')}</ul><a class="btn ${c.hl ? 'o' : 'w'} sm" style="width:100%;margin-top:14px" href="#/socio/solicitud" data-cuota="${c.n}">Solicitar ${c.n.toLowerCase()}</a></div>`).join('')}</div></div></div></section>
-  ${contactoBloque()}`;
+`;
 };
 
 P.noticias = (id) => {
@@ -480,10 +474,10 @@ P.contacto = () => pageHead('Contacto y localización', 'Ven a <em>vernos</em>',
 let DRON = null, DRONT = 0;
 const CLUBXY = [-2.9450, 43.40955];
 const VUELO = [
-  { t: 'La bahía de Plentzia', v: { center: [-2.9575, 43.4175], zoom: 15, pitch: 72, bearing: 160 } },
-  { t: 'La ría de Plentzia', v: { center: [-2.9505, 43.4135], zoom: 15.9, pitch: 70, bearing: 172 }, d: 9000 },
-  { t: 'Club Kai Eder', v: { center: CLUBXY, zoom: 17.4, pitch: 62, bearing: 25, padding: 'PL' }, d: 10000 },
-  { t: 'Club Kai Eder', v: { center: CLUBXY, zoom: 17.7, pitch: 60, bearing: 115, padding: 'PL' }, d: 16000 }
+  { t: 'Plentzia, desde el cielo', v: { center: CLUBXY, zoom: 14.8, pitch: 0, bearing: 0, padding: 'PL' } },
+  { t: 'Bajando hacia el club', v: { center: CLUBXY, zoom: 16.7, pitch: 45, bearing: 25, padding: 'PL' }, d: 8000 },
+  { t: 'Club Kai Eder', v: { center: CLUBXY, zoom: 17.6, pitch: 62, bearing: 70, padding: 'PL' }, d: 8000 },
+  { t: 'Piscinas, tenis y pádel', v: { center: CLUBXY, zoom: 17.8, pitch: 60, bearing: 175, padding: 'PL' }, d: 16000 }
 ];
 const vv = v => { const pl = innerWidth > 900 ? Math.round(innerWidth * .4) : 0; return { ...v, padding: v.padding ? { left: pl, right: 0, top: 0, bottom: 0 } : { left: 0, right: 0, top: 0, bottom: 0 } }; };
 function dron() {
@@ -507,12 +501,12 @@ function dron() {
       if (i >= VUELO.length) { $('#vhero')?.classList.add('fade'); DRONT = setTimeout(() => { map.jumpTo(vv(VUELO[0].v)); $('#vhero')?.classList.remove('fade'); paso(1); }, 900); return; }
       const c = $('#dcap'); if (c && c.textContent !== VUELO[i].t) { c.classList.remove('in'); void c.offsetWidth; c.textContent = VUELO[i].t; c.classList.add('in'); }
       document.querySelectorAll('#dbar i').forEach((b, j) => b.className = j < Math.min(i, 3) - 1 ? 'done' : j === Math.min(i, 3) - 1 ? 'on' : '');
-      $('#vhero')?.classList.toggle('near', i >= 2);
+      $('#vhero')?.classList.toggle('near', i >= 1);
       map.easeTo({ ...vv(VUELO[i].v), duration: VUELO[i].d, easing: ease });
       map.once('moveend', () => paso(i + 1));
     };
     const cam = /cam=([0-9])/.exec(location.search);
-    map.on('load', () => { $('#vhero')?.classList.add('live'); if (cam) { map.jumpTo(vv(VUELO[+cam[1]].v)); $('#dcap').textContent = VUELO[+cam[1]].t; $('#vhero').classList.toggle('near', +cam[1] >= 2); return; } DRONT = setTimeout(() => paso(1), 600); });
+    map.on('load', () => { $('#vhero')?.classList.add('live'); if (cam) { map.jumpTo(vv(VUELO[+cam[1]].v)); $('#dcap').textContent = VUELO[+cam[1]].t; $('#vhero').classList.toggle('near', +cam[1] >= 1); return; } DRONT = setTimeout(() => paso(1), 600); });
   } catch (e) { DRON = null; }
 }
 
