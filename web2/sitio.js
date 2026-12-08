@@ -101,7 +101,7 @@ const PICO = { 'Noticias': 'img/Terraza-toldo.jpg', 'Horarios': 'img/frontenis1.
 const plain = s => s.replace(/<[^>]+>/g, '');
 const pico = (img, title, eyebrow, crumb, sub, extra = '', bw = false) => `<div class="pico"><img class="ph ${bw ? 'bw' : ''}" src="${img}" alt=""><div class="pt"><div class="pe">${eyebrow}</div><h1>${plain(title)}</h1>${extra}</div></div>
   <div class="picob"><img src="img/logo.png" alt="Club Kai Eder"><b>CLUB KAI EDER</b><div class="crumbs"><a href="#/inicio">Inicio</a> / ${crumb}</div>${sub ? `<p class="sub">${sub}</p>` : ''}</div>`;
-const pageHead = (eyebrow, title, sub, crumb) => pico(PICO[crumb] || 'img/Terraza-ria.jpg', title, eyebrow, crumb, sub);
+const pageHead = (eyebrow, title, sub, crumb) => `<div class="wrap phead"><div class="crumbs"><a href="#/inicio">Inicio</a> / ${crumb}</div><div class="eyebrow or">${eyebrow}</div><h1 class="h1 serif" style="margin-top:10px">${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div>`;
 
 /* agenda: calendario del mes + lista de citas */
 function agenda(full) {
@@ -228,11 +228,13 @@ P.inicio = () => {
   const evs = Object.entries(CALENDARIO).flatMap(([m, es]) => es.filter(e => e[0]).map(e => [m, ...e]));
   const desde = CUOTAS.map(c => parseInt(c.a)).sort((a, b) => a - b)[0], nInst = Object.values(INSTALACIONES).reduce((n, x) => n + x.grupos.reduce((a, g) => a + g[1].length, 0), 0);
   const SL = [['img/Terraza-ria.jpg', 'La terraza sobre la ría', '50% 60%'], ['img/piscina2.jpg', 'Las piscinas en verano', '50% 50%'], ['img/plentzia_ria.jpg', 'La ría de Plentzia', '50% 50%'], ['img/tenis2.jpg', 'Las pistas de tenis', '50% 50%'], ['img/06_terraza.jpg', 'La terraza principal', '50% 50%']];
-  return `<div class="vhero"><div class="vsl">${SL.map(([im, , pos], i) => `<div class="vs" style="background-image:url(${im});background-position:${pos};animation-delay:${i * 7}s"></div>`).join('')}</div>
+  return `<div class="vhero" id="vhero"><div class="vsl">${SL.map(([im, , pos], i) => `<div class="vs" style="background-image:url(${im});background-position:${pos};animation-delay:${i * 7}s"></div>`).join('')}</div><div id="dron" class="vmap"></div>
     <div class="vt"><div class="pe">Club Kai Eder · Plentzia</div><h1>Frente a la ría,<br>desde 1963</h1>
       <div class="vbtn"><a class="btn o lg" href="#/socio">Hazte socio</a><a class="btn g lg" style="color:#fff" href="#/restaurante/reservar">Reservar mesa</a></div></div>
     <div class="vcap">${SL.map(([, c], i) => `<span style="animation-delay:${i * 7}s">${c}</span>`).join('')}</div>
     <div class="vbar">${SL.map((_, i) => `<i><b style="animation-delay:${i * 7}s"></b></i>`).join('')}</div>
+    <div class="dcap"><small>Vuelo sobre</small><b id="dcap">La bahía de Plentzia</b></div><div class="dbar" id="dbar"><i></i><i></i><i></i></div>
+    <div class="dattr">Vista 3D · Ortofoto PNOA © Instituto Geográfico Nacional</div>
     <a class="vdown" href="#/inicio" data-scroll="intro" aria-label="Bajar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></a></div>
   <div class="picob home" id="intro"><img src="img/logo.png" alt="Club Kai Eder"><b>CLUB KAI EDER</b>
     <p class="lead2">Club deportivo y social creado por y para sus socios, a la orilla de la ría de Plentzia.</p>
@@ -328,8 +330,8 @@ const ISEC = [
 ];
 P.instalaciones = sub => {
   const total = Object.values(INSTALACIONES).reduce((n, x) => n + x.grupos.reduce((a, g) => a + g[1].length, 0), 0);
-  return `${pageHead('Deporte, espacio social y servicios', 'Instalaciones', `${total} espacios y servicios frente a la ría de Plentzia.`, 'Instalaciones')}
-    <div class="wrap"><figure class="aerial aer2 reveal"><img src="img/historiaclub_11_club_aire.jpg" alt="El club desde el aire"><figcaption><b>El club desde el aire</b><span>Tenis, pádel y las dos piscinas, junto a la playa de Plentzia</span></figcaption></figure></div>
+  return `<div class="wrap ihead"><div><div class="crumbs"><a href="#/inicio">Inicio</a> / Instalaciones</div><div class="eyebrow or">Club Kai Eder</div><h1 class="h1 serif" style="margin-top:10px">Instalaciones</h1><p class="sub">${total} espacios y servicios frente a la ría de Plentzia: dos piscinas, dos pistas de tenis, pádel, dos frontones, gimnasio, txokos, restaurante y mucho más.</p></div>
+    <figure class="aerial reveal"><img src="img/historiaclub_11_club_aire.jpg" alt="El club desde el aire"><figcaption><b>El club desde el aire</b><span>Tenis, pádel y las dos piscinas, junto a la playa de Plentzia</span></figcaption></figure></div>
     <div class="stick"><div class="wrap ianc">${ISEC.map((x, i) => `<a href="#/instalaciones/${x.k}" data-isec="${x.k}"><small>0${i + 1}</small>${x.t}</a>`).join('')}<a href="#/instalaciones/galeria" data-isec="galeria"><small>04</small>Galería</a><a href="#/horarios" class="hlink">Horarios →</a></div></div>
     <div class="wrap" style="padding-bottom:40px">${ISEC.map((x, i) => { const S = INSTALACIONES[x.key]; const n = S.grupos.reduce((a, g) => a + g[1].length, 0);
       return `<section class="isec ${i % 2 ? 'r' : ''}" id="sec-${x.k}">
@@ -405,8 +407,8 @@ P.restaurante = sub => {
       ${CARTA.map(([s, items]) => `<div class="ps">${s}</div>${items.map(([n, p, kid, x]) => `<div class="pd" style="margin-top:4px">${n}${kid ? ' <span class="kid">(infantil)</span>' : ''} <span class="pr">${p}</span>${x ? `<div style="font-style:italic;font-size:14px;color:#6b7a8f;line-height:1.1">${x}</div>` : ''}</div>`).join('')}`).join('')}
       <div style="font-family:'Cormorant Garamond',serif;font-size:14px;color:#6b7a8f;margin-top:14px">Consulta los alérgenos a nuestro personal · carta de ejemplo</div></div></div></div>`;
   else body = reservaForm();
-  return `${pageHead('Abierto a todo el público', 'Restaurante', 'Menú del día, carta y cenas con reserva previa, frente al puerto de Plentzia.', 'Restaurante')}
-    <div class="stick" style="margin-top:10px"><div class="wrap"><div class="seg">${[['menu', 'Menú del día'], ['carta', 'Carta'], ['reservar', 'Reservar mesa']].map(([k, n]) => `<a href="#/restaurante/${k}"><button class="${cur === k ? 'on' : ''}">${n}</button></a>`).join('')}</div></div></div>
+  return `<div class="hero" style="height:380px"><img class="ph" src="img/Terraza-ria-1.jpg" alt=""><div class="wrap t" style="bottom:60px"><div class="eyebrow">Abierto a todo el público</div><h1 style="font-size:64px">Restaurante</h1></div></div>
+    <div class="stick" style="margin-top:20px"><div class="wrap"><div class="seg">${[['menu', 'Menú del día'], ['carta', 'Carta'], ['reservar', 'Reservar mesa']].map(([k, n]) => `<a href="#/restaurante/${k}"><button class="${cur === k ? 'on' : ''}">${n}</button></a>`).join('')}</div></div></div>
     <div class="wrap" style="padding-top:20px;padding-bottom:60px">${body}</div>`;
 };
 function reservaForm() {
@@ -429,7 +431,10 @@ function reservaForm() {
     </div><div class="reveal" style="display:grid;gap:14px"><div style="border-radius:var(--r);overflow:hidden;height:320px"><img class="ph" src="img/Terraza-toldo.jpg" alt=""></div><div class="card" style="padding:24px"><b class="serif" style="font-size:24px;color:var(--navy)">Grupos y celebraciones</b><p class="muted" style="margin-top:6px">Para comuniones, cumpleaños o comidas de empresa, llámanos al ${CLUB.telRest} y te preparamos un menú.</p></div></div></div>`;
 }
 
-P.socio = () => `${pico('img/piscina2.jpg', 'Hazte socio', 'Forma parte del Kai Eder', 'Hazte socio', 'Veranos en las piscinas, pistas todo el año, cursillos para los peques y un restaurante frente a la ría. Desde 1963.', `<div class="vbtn"><a class="btn o" href="#/socio" data-cuota="Familiar">Solicitar ser socio</a><a class="btn g" style="color:#fff" href="#cuotas" data-scroll="cuotas">Ver cuotas</a></div>`)}
+P.socio = () => `<div class="shero"><img class="ph" id="heroimg" src="img/piscina2.jpg" alt="Piscinas del club en verano"><div class="wrap t">
+    <div class="crumbs" style="color:#cfdcec"><a href="#/inicio">Inicio</a> / Hazte socio</div><div class="eyebrow" style="color:#FFB59A;margin-top:14px">Hazte socio</div>
+    <h1>Forma parte<br>del <em>Kai Eder</em></h1><p>Veranos en las piscinas, pistas todo el año, cursillos para los peques y un restaurante frente a la ría. Desde 1963.</p>
+    <div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn o" href="#/socio" data-cuota="Familiar">Solicitar ser socio</a><a class="btn g" style="color:#fff" href="#cuotas" data-scroll="cuotas">Ver cuotas</a></div></div></div>
   <div class="wrap"><div class="perks">${[['img/piscina3.jpg', 'Dos piscinas', 'De adultos e infantil, con bar de verano, hamacas y socorrista'], ['img/tenis2.jpg', 'Pistas todo el año', 'Tenis, pádel, frontones y polideportiva, reservando desde la app'], ['img/Guarderia_1.jpg', 'Para los peques', 'Guardería, sala infantil, cursillos y fiestas cada verano'], ['img/Terraza-toldo.jpg', 'Vida de club', 'Txokos, asador, campeonatos sociales, conciertos y cócteles']].map(([im, a, b]) => `<div class="perk reveal"><img class="ph" src="${im}" alt="" loading="lazy"><div><b class="serif">${a}</b><span>${b}</span></div></div>`).join('')}</div></div>
   <div class="wrap" id="cuotas" style="padding-top:60px"><div class="head reveal"><div><div class="eyebrow or">Cuotas</div><h2 class="h2 serif" style="margin-top:10px">Elige <em>tu cuota</em></h2></div></div></div>` + `
   <div class="wrap" style="padding-bottom:60px">
@@ -471,6 +476,46 @@ P.contacto = () => pageHead('Contacto y localización', 'Ven a <em>vernos</em>',
   <iframe class="map reveal" style="margin-top:14px" src="${CLUB.mapa}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa del Club Kai Eder"></iframe>
 </div>`;
 
+/* ---------- vuelo 3D sobre Plentzia (ortofoto PNOA del IGN + relieve) ---------- */
+let DRON = null, DRONT = 0;
+const CLUBXY = [-2.9450, 43.40955];
+const VUELO = [
+  { t: 'La bahía de Plentzia', v: { center: [-2.9575, 43.4175], zoom: 15, pitch: 72, bearing: 160 } },
+  { t: 'La ría de Plentzia', v: { center: [-2.9505, 43.4135], zoom: 15.9, pitch: 70, bearing: 172 }, d: 9000 },
+  { t: 'Club Kai Eder', v: { center: CLUBXY, zoom: 17.4, pitch: 62, bearing: 25, padding: 'PL' }, d: 10000 },
+  { t: 'Club Kai Eder', v: { center: CLUBXY, zoom: 17.7, pitch: 60, bearing: 115, padding: 'PL' }, d: 16000 }
+];
+const vv = v => { const pl = innerWidth > 900 ? Math.round(innerWidth * .4) : 0; return { ...v, padding: v.padding ? { left: pl, right: 0, top: 0, bottom: 0 } : { left: 0, right: 0, top: 0, bottom: 0 } }; };
+function dron() {
+  const el = $('#dron');
+  const forzar = /dron/.test(location.search);
+  if (!el || !window.maplibregl || (!forzar && (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('shot')))) return;
+  try {
+    const map = DRON = new maplibregl.Map({ container: el, interactive: false, attributionControl: false, fadeDuration: 0, maxPitch: 85, ...VUELO[0].v,
+      style: { version: 8,
+        sources: {
+          pnoa: { type: 'raster', tileSize: 256, maxzoom: 19, tiles: ['https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&Format=image/jpeg&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}'] },
+          dem: { type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 14, tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'] } },
+        layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#1f5574' } }, { id: 'pnoa', type: 'raster', source: 'pnoa', paint: { 'raster-saturation': .15, 'raster-contrast': .1 } }],
+        terrain: { source: 'dem', exaggeration: 1.1 },
+        sky: { 'sky-color': '#86acd6', 'horizon-color': '#e4ecf4', 'fog-color': '#d3dfec', 'sky-horizon-blend': .6, 'horizon-fog-blend': .7, 'fog-ground-blend': .3, 'atmosphere-blend': .8 } } });
+    const pin = document.createElement('div'); pin.className = 'dpin'; pin.innerHTML = '<div class="dpi"><img src="img/logo.png" alt=""><span>Club Kai Eder</span></div>';
+    new maplibregl.Marker({ element: pin, anchor: 'bottom' }).setLngLat([-2.9451, 43.4097]).addTo(map);
+    const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    const paso = i => {
+      if (DRON !== map) return;
+      if (i >= VUELO.length) { $('#vhero')?.classList.add('fade'); DRONT = setTimeout(() => { map.jumpTo(vv(VUELO[0].v)); $('#vhero')?.classList.remove('fade'); paso(1); }, 900); return; }
+      const c = $('#dcap'); if (c && c.textContent !== VUELO[i].t) { c.classList.remove('in'); void c.offsetWidth; c.textContent = VUELO[i].t; c.classList.add('in'); }
+      document.querySelectorAll('#dbar i').forEach((b, j) => b.className = j < Math.min(i, 3) - 1 ? 'done' : j === Math.min(i, 3) - 1 ? 'on' : '');
+      $('#vhero')?.classList.toggle('near', i >= 2);
+      map.easeTo({ ...vv(VUELO[i].v), duration: VUELO[i].d, easing: ease });
+      map.once('moveend', () => paso(i + 1));
+    };
+    const cam = /cam=([0-9])/.exec(location.search);
+    map.on('load', () => { $('#vhero')?.classList.add('live'); if (cam) { map.jumpTo(vv(VUELO[+cam[1]].v)); $('#dcap').textContent = VUELO[+cam[1]].t; $('#vhero').classList.toggle('near', +cam[1] >= 2); return; } DRONT = setTimeout(() => paso(1), 600); });
+  } catch (e) { DRON = null; }
+}
+
 /* =========================================================
    ESTADO, ROUTER Y EVENTOS
    ========================================================= */
@@ -485,10 +530,12 @@ function render() {
   const keepY = page === lastPage ? scrollY : 0; var lastPageAntes = lastPage;
   document.title = (page === 'inicio' ? '' : t(page) + ' · ') + 'Club Kai Eder · Plentzia';
   document.documentElement.lang = LANG;
+  if (DRON) { clearTimeout(DRONT); try { DRON.remove(); } catch (e) { } DRON = null; }
   root.innerHTML = (page === 'socio' ? '' : `<a class="fab" href="#/socio">Hazte socio <small>desde ${CUOTAS.map(c => parseInt(c.a)).sort((a, b) => a - b)[0]} €/mes</small></a>`) + nav(page) + `<main ${page === lastPage ? 'style="animation:none"' : ''}>${P[page](sub)}</main>` + footer();
   if (page !== lastPage) scrollTo(0, 0); else scrollTo(0, keepY);
   lastPage = page;
   reveals(); onScroll(); cars();
+  if (page === 'inicio') dron();
   if (page === 'instalaciones' && sub) setTimeout(() => { const t = $('#sec-' + sub); if (t) scrollTo({ top: t.getBoundingClientRect().top + scrollY - 150, behavior: page === lastPageAntes ? 'smooth' : 'auto' }); }, 60);
 }
 function reveals() {
