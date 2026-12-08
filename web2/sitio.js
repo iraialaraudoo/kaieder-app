@@ -191,6 +191,24 @@ function pregunta(v) {
         <button class="btn o" style="width:100%;margin-top:12px">Reservar visita · 30 minutos</button><p class="qok" id="vok"></p></form></div></section>`;
 }
 
+/* restaurante en portada: otras dos maneras */
+function restAlt(v) {
+  const M = MENUS[HOY.getDay()], nom = x => Array.isArray(x) ? x[0] : x, f = cap(DIA[HOY.getDay()]) + ' ' + HOY.getDate() + ' de ' + MES[HOY.getMonth()];
+  const menu = `<div class="rm"><div class="rmh"><span>Menú del día</span><small>${f}</small></div>
+    <div class="rmg"><b>Primeros</b><p>${M.p.filter(x => !Array.isArray(x)).map(nom).join(' · ')}</p></div>
+    <div class="rmg"><b>Segundos</b><p>${M.s.filter(x => !Array.isArray(x)).map(nom).join(' · ')}</p></div>
+    <div class="rmg"><b>Postre</b><p>${M.d}</p></div>
+    <div class="rmp"><span class="serif">24 €</span><small>Pan, agua y vino de la casa · menú infantil 14 €</small></div></div>`;
+  const btns = `<div class="vbtn" style="justify-content:flex-start;margin-top:22px"><a class="btn o" href="#/restaurante/reservar">Reservar mesa</a><a class="btn g" style="color:var(--navy)" href="#/restaurante/carta">Ver la carta</a></div>`;
+  if (v === 'b') return `<section class="rb"><div class="wrap rbg">
+    <div class="rbph reveal"><img class="ph" src="img/Terraza-ria-1.jpg" alt="Terraza del restaurante sobre la ría" loading="lazy"><span>Comidas ${HOY.getDay() === 0 || HOY.getDay() === 6 ? '14:00' : '13:30'} – 16:00 · Cenas 21:00 – 23:00</span></div>
+    <div class="reveal"><div class="eyebrow or">Restaurante · abierto a todo el público</div><h2 class="h2 serif" style="margin-top:12px">Ven a conocernos:<br><em>comer frente a la ría</em></h2>
+      <p class="sub" style="margin-top:14px">No hace falta ser socio. Comedor y terraza mirando al puerto de Plentzia.</p>${menu}${btns}</div></div></section>`;
+  return `<section class="rc reveal"><img class="ph" src="img/Terraza-ria-1.jpg" alt="Terraza del restaurante sobre la ría" loading="lazy">
+    <div class="wrap rcin"><div class="rct"><div class="eyebrow" style="color:#FFB59A">Restaurante · abierto a todo el público</div><h2 class="h2 serif" style="color:#fff;margin-top:12px">Comer frente<br><em style="color:#FFB59A">a la ría</em></h2><p>No hace falta ser socio.</p></div>
+      <div class="rcc">${menu}${btns}</div></div></section>`;
+}
+
 /* historia por años, con flechas */
 const HIMG = [['img/historiaclub_01_primer_club.jpg', 'img/recuerdos_Primer_Club.jpg'], ['img/historiaclub_02_txurrua.jpg', 'img/recuerdos_Desde_Txurrua.jpg'], ['img/historiaclub_03_apertura.jpg', 'img/historiaclub_03a_piscina.jpg'], ['img/historiaclub_05_piscina.jpg', 'img/historiaclub_06_solarium.jpg'], ['img/historiaclub_50-ANIVERSARIO-CLUB.jpg', 'img/01_club.jpg'], ['img/Terraza-ria.jpg', 'img/piscina2.jpg']];
 function historia() {
@@ -320,7 +338,7 @@ ${['j', 'k', 'l'].includes(INTRO) ? pregunta(INTRO) : ['g', 'h', 'i'].includes(I
     <div class="desde">Cuota desde <b>${desde} €/mes</b> · <a href="#/socio" data-scroll2="cuotas">Ver cuotas</a></div></div>
 `}
 
-  <section class="restsec"><div class="wrap">
+${REST === 'a' ? `  <section class="restsec"><div class="wrap">
     <div class="head reveal"><div><div class="eyebrow or">Restaurante · abierto a todo el público</div><h2 class="h2 serif" style="margin-top:10px">Ven a conocernos:<br><em>comer frente a la ría</em></h2></div><p class="sub">No hace falta ser socio. Menú del día, carta y cenas con reserva previa, con el comedor y la salita privada mirando al puerto.</p></div>
     <div class="rest2">
       <div class="reveal">${poster(MENUS[HOY.getDay()])}</div>
@@ -333,7 +351,7 @@ ${['j', 'k', 'l'].includes(INTRO) ? pregunta(INTRO) : ['g', 'h', 'i'].includes(I
         <div class="qrow"><span>Comidas</span><b>${HOY.getDay() === 0 || HOY.getDay() === 6 ? '14:00 – 16:00' : '13:30 – 16:00'}</b></div><div class="qrow"><span>Cenas</span><b>21:00 – 23:00</b></div><div class="qrow"><span>Teléfono</span><b><a href="tel:+34944399475">${CLUB.telRest}</a></b></div>
         <div style="display:flex;gap:8px;margin-top:16px"><a class="btn o" style="flex:1" href="#/restaurante/reservar">Reservar mesa</a><a class="btn g" style="color:var(--navy)" href="#/restaurante/carta">Carta</a></div>
       </div>
-    </div></div></section>
+    </div></div></section>` : restAlt(REST)}
 
 
   <section style="padding-top:0"><div class="wrap">
@@ -552,6 +570,7 @@ P.contacto = () => pageHead('Contacto y localización', 'Ven a <em>vernos</em>',
 /* ---------- vuelo 3D sobre Plentzia (ortofoto PNOA del IGN + relieve) ---------- */
 let DRON = null, DRONT = 0;
 const HERO = (/hero=([abc])/.exec(location.search) || [, 'b'])[1];
+const REST = (/rest=([abc])/.exec(location.search) || [, 'b'])[1];
 const INTRO = (/intro=([a-l])/.exec(location.search) || [, 'j'])[1];
 const CLUBXY = [-2.9450, 43.40955];
 const VUELO_A = [

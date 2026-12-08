@@ -1022,3 +1022,25 @@ html.shot .vcap span:first-child{opacity:.92}
 .qok{margin-top:10px;font-size:14.5px;color:var(--navy);min-height:20px}
 @media (max-width:900px){.bq{font-size:36px}.qvis{justify-self:stretch}.qrow2{grid-template-columns:1fr}.qday b{font-size:18px}.qday small{font-size:18px}.qday a{grid-template-columns:64px 1fr}}
 .qb .bq{font-size:44px}
+/* restaurante B y C */
+.rb{padding:100px 0 60px}
+.rbg{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.rbph{position:relative;height:640px;border-radius:28px;overflow:hidden}
+.rbph span{position:absolute;left:20px;bottom:20px;background:#fff;color:var(--navy);border-radius:99px;padding:10px 18px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.rm{margin-top:26px;border-top:2px solid var(--navy)}
+.rmh{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0}
+.rmh span{font-family:'Roboto Condensed',sans-serif;text-transform:uppercase;letter-spacing:.22em;font-weight:700;color:var(--navy);font-size:15px}
+.rmh small{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;color:var(--orange)}
+.rmg{display:grid;grid-template-columns:110px 1fr;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.rmg b{font-family:'Roboto Condensed',sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:13px;color:var(--muted);padding-top:3px}
+.rmg p{font-family:'Cormorant Garamond',serif;font-size:20px;line-height:1.35;color:#2a3d57}
+.rmp{display:flex;align-items:baseline;gap:14px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.rmp span{font-size:34px;color:var(--navy)}.rmp small{color:var(--muted);font-size:14px}
+.rc{position:relative;min-height:720px;padding:0;overflow:hidden;margin:40px 0 60px}
+.rc>img{position:absolute;inset:0}
+.rc::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,30,60,.75),rgba(8,30,60,.15) 60%)}
+.rcin{position:relative;z-index:1;display:grid;grid-template-columns:1fr 520px;gap:40px;align-items:center;min-height:720px}
+.rct p{color:#fff;opacity:.9;font-size:18px;margin-top:12px}
+.rcc{background:#fff;border-radius:26px;padding:30px 34px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+.rcc .rm{margin-top:0}
+@media (max-width:900px){.rbg{grid-template-columns:1fr;gap:28px}.rbph{height:320px}.rcin{grid-template-columns:1fr;padding:60px 18px}.rmg{grid-template-columns:90px 1fr}}
