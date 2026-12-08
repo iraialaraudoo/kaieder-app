@@ -1021,3 +1021,4 @@ html.shot .vcap span:first-child{opacity:.92}
 .qrow2 input{border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;font-size:15px;background:#fff}
 .qok{margin-top:10px;font-size:14.5px;color:var(--navy);min-height:20px}
 @media (max-width:900px){.bq{font-size:36px}.qvis{justify-self:stretch}.qrow2{grid-template-columns:1fr}.qday b{font-size:18px}.qday small{font-size:18px}.qday a{grid-template-columns:64px 1fr}}
+.qb .bq{font-size:44px}
