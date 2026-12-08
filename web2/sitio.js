@@ -200,6 +200,15 @@ function restAlt(v) {
     <div class="rmg"><b>Postre</b><p>${M.d}</p></div>
     <div class="rmp"><span class="serif">24 €</span><small>Pan, agua y vino de la casa · menú infantil 14 €</small></div></div>`;
   const btns = `<div class="vbtn" style="justify-content:flex-start;margin-top:22px"><a class="btn o" href="#/restaurante/reservar">Reservar mesa</a><a class="btn g" style="color:var(--navy)" href="#/restaurante/carta">Ver la carta</a></div>`;
+  const RT = /rtab=1/.test(location.search);
+  if (v === 'd') { const carta = `<div class="poster"><div class="pcard"><div style="font-family:'Playfair Display',serif;font-style:italic;font-size:48px;line-height:.9">Carta</div><div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;color:#D85A30;margin-top:6px">Cocina de siempre, vistas a la ría</div>
+      ${CARTA.map(([t, items]) => `<div class="ps">${t}</div>${items.filter(x => !x[2]).map(([n, p]) => `<div class="pd">${n} <span class="pr">${p}</span></div>`).join('')}`).join('')}</div></div>`;
+    return `<section class="rc rd reveal"><img class="ph" src="img/Terraza-ria-1.jpg" alt="Terraza del restaurante sobre la ría" loading="lazy">
+    <div class="wrap rcin"><div class="rct"><div class="eyebrow" style="color:#FFB59A">Restaurante · abierto a todo el público</div><h2 class="h2 serif" style="color:#fff;margin-top:12px">Comer frente<br><em style="color:#FFB59A">a la ría</em></h2><p>No hace falta ser socio. Comedor y terraza mirando al puerto de Plentzia.</p>
+        <div class="rdh"><div><small>Comidas</small><b>${HOY.getDay() === 0 || HOY.getDay() === 6 ? '14:00' : '13:30'} – 16:00</b></div><div><small>Cenas</small><b>21:00 – 23:00</b></div><div><small>Teléfono</small><b>${CLUB.telRest}</b></div></div>
+        <div class="vbtn" style="justify-content:flex-start;margin-top:26px"><a class="btn o" href="#/restaurante/reservar">Reservar mesa</a></div></div>
+      <div class="rdc"><div class="rdt"><button class="${RT ? '' : 'on'}" data-rtab="0">Menú del día</button><button class="${RT ? 'on' : ''}" data-rtab="1">Carta</button></div>
+        <div class="rdp ${RT ? '' : 'on'}" data-rpan="0">${poster(M)}</div><div class="rdp ${RT ? 'on' : ''}" data-rpan="1">${carta}</div></div></div></section>`; }
   if (v === 'b') return `<section class="rb"><div class="wrap rbg">
     <div class="rbph reveal"><img class="ph" src="img/Terraza-ria-1.jpg" alt="Terraza del restaurante sobre la ría" loading="lazy"><span>Comidas ${HOY.getDay() === 0 || HOY.getDay() === 6 ? '14:00' : '13:30'} – 16:00 · Cenas 21:00 – 23:00</span></div>
     <div class="reveal"><div class="eyebrow or">Restaurante · abierto a todo el público</div><h2 class="h2 serif" style="margin-top:12px">Ven a conocernos:<br><em>comer frente a la ría</em></h2>
@@ -570,7 +579,7 @@ P.contacto = () => pageHead('Contacto y localización', 'Ven a <em>vernos</em>',
 /* ---------- vuelo 3D sobre Plentzia (ortofoto PNOA del IGN + relieve) ---------- */
 let DRON = null, DRONT = 0;
 const HERO = (/hero=([abc])/.exec(location.search) || [, 'b'])[1];
-const REST = (/rest=([abc])/.exec(location.search) || [, 'b'])[1];
+const REST = (/rest=([abcd])/.exec(location.search) || [, 'd'])[1];
 const INTRO = (/intro=([a-l])/.exec(location.search) || [, 'j'])[1];
 const CLUBXY = [-2.9450, 43.40955];
 const VUELO_A = [
@@ -692,6 +701,8 @@ document.addEventListener('click', e => {
   if (ad) { const tg = $('#ae-' + ad.dataset.adia), L = $('#alist'); if (tg) { if (L.scrollHeight > L.clientHeight + 4) L.scrollTo({ top: tg.offsetTop - 6, behavior: 'smooth' }); else tg.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.querySelectorAll('.ae.flash').forEach(x => x.classList.remove('flash')); tg.classList.add('flash'); } return; }
   const hi = e.target.closest('[data-hi]');
   if (hi) { const n = HISTORIA.hitos.length; st.hi = Math.max(0, Math.min(n - 1, +hi.dataset.hi)); return render(); }
+  const rt = e.target.closest('[data-rtab]');
+  if (rt) { const i = +rt.dataset.rtab; document.querySelectorAll('[data-rtab]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('[data-rpan]').forEach((x, j) => x.classList.toggle('on', j === i)); return; }
   const pf = e.target.closest('[data-perfil]');
   if (pf) { const i = +pf.dataset.perfil; document.querySelectorAll('[data-perfil]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('[data-pans]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('.band > img').forEach((x, j) => x.classList.toggle('on', j === i)); return; }
   const vd = e.target.closest('[data-vdia]');
