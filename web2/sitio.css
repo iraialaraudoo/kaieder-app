@@ -1083,3 +1083,10 @@ html.shot .vcap span:first-child{opacity:.92}
 .pst-4.gl-1 .pcard,.pst-4.gl-2 .pcard,.pst-4.gl-3 .pcard{background:transparent}
 .gl-1{--op:.86;--bl:4px}.gl-2{--op:.72;--bl:10px}.gl-3{--op:.55;--bl:16px}
 .gl-3 .pcard .pd{color:#14294a}
+/* clásica: puntas redondeadas y letra bien legible */
+.pst-4 .poster{border-radius:28px;padding:12px;border-color:rgba(12,58,109,.5)}
+.pst-4 .pcard{border-radius:20px}
+.gl-1{--op:.84;--bl:10px}
+.pst-4 .pcard .pd{color:#1b2d4b;font-size:19px}
+.pst-4 .pcard [style*="D85A30"],.pst-4 .pcard .kid,.pst-4 .pcard .pr{color:#B8431B!important}
+.pst-4 .pcard [style*="6b7a8f"]{color:#3f4f66!important}

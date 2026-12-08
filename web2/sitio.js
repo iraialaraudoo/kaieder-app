@@ -580,7 +580,7 @@ P.contacto = () => pageHead('Contacto y localización', 'Ven a <em>vernos</em>',
 let DRON = null, DRONT = 0;
 const HERO = (/hero=([abc])/.exec(location.search) || [, 'b'])[1];
 const CEST = (/carta=([1-4])/.exec(location.search) || [, '4'])[1];
-const GLASS = (/vidrio=([0-3])/.exec(location.search) || [, '2'])[1];
+const GLASS = (/vidrio=([0-3])/.exec(location.search) || [, '1'])[1];
 const REST = (/rest=([abcd])/.exec(location.search) || [, 'd'])[1];
 const INTRO = (/intro=([a-l])/.exec(location.search) || [, 'j'])[1];
 const CLUBXY = [-2.9450, 43.40955];
