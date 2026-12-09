@@ -2105,3 +2105,30 @@ img.nit{filter:url(#nitido) contrast(1.06) saturate(1.1)}
 .if .igal,.if .igal .head h2{color:#fff}.if .igal{padding-top:60px}
 @media (max-width:900px){.ie-o{grid-template-columns:1fr}.ie-g{grid-template-columns:1fr 1fr}.ie-s.s0,.ie-s.s1{grid-column:span 2}.id-k,.if-k{flex-basis:260px;height:360px}.if-b h2{font-size:44px}.ie-b h2{font-size:36px}.ie-h h1{font-size:50px}}
 .if-h .wrap{width:100%}
+
+/* Instalaciones G: plano del club con el dron */
+.ig{position:relative;height:calc(100vh - 80px);min-height:640px;overflow:hidden;background:#1f5574;color:#fff}
+.ig-map,.ig-ph{position:absolute;inset:0}.ig-ph img{width:100%;height:100%;object-fit:cover}
+.ig.live .ig-ph{opacity:0;pointer-events:none;transition:opacity 1s}
+.ig::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,36,70,.55),rgba(10,36,70,0) 35%,rgba(10,36,70,0) 70%,rgba(10,36,70,.45))}
+.ig-t{position:absolute;z-index:3;left:0;right:0;top:34px;text-align:center;pointer-events:none;text-shadow:0 3px 24px rgba(0,0,0,.4)}
+.ig-t small{font:500 14px 'Roboto Condensed',sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#FFD2BF}
+.ig-t h1{font:400 clamp(60px,9vw,120px)/1 'DM Serif Display',serif;margin:6px 0 0}
+.ig-l{position:absolute;z-index:4;left:max(24px,calc((100vw - 1200px)/2));bottom:60px;width:290px;background:rgba(10,36,70,.62);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:20px 18px}
+.ig-l>b{display:block;font:400 22px 'DM Serif Display',serif;margin:0 4px 12px}
+.ig-l ol{list-style:none;margin:0;padding:0}
+.ig-l li button,.ig-all{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:none;border:0;color:#fff;font:500 15px Inter,sans-serif;padding:9px 6px;border-radius:12px;cursor:pointer}
+.ig-l li button i,.igm i{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--orange);font:600 13px Inter,sans-serif;font-style:normal;color:#fff}
+.ig-l li button:hover,.ig-l li button.on{background:rgba(255,255,255,.16)}
+.ig-all{margin-top:8px;border:1px solid rgba(255,255,255,.4);justify-content:center;font-size:14px}
+.igm{background:none;border:0;padding:0;cursor:pointer;display:flex;align-items:center;gap:8px}
+.igm i{box-shadow:0 0 0 4px rgba(255,255,255,.55),0 4px 14px rgba(0,0,0,.4);transition:transform .25s}
+.igm span{background:rgba(255,255,255,.95);color:var(--navy);font:600 12px Inter,sans-serif;padding:5px 10px;border-radius:99px;opacity:0;transform:translateX(-4px);transition:.2s;white-space:nowrap}
+.igm:hover span,.igm.on span{opacity:1;transform:none}.igm.on i,.igm:hover i{transform:scale(1.25);background:var(--navy)}
+.ig-c{position:absolute;z-index:4;right:max(24px,calc((100vw - 1200px)/2));bottom:60px;width:340px;background:#fff;color:var(--navy);border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35);opacity:0;transform:translateY(16px);pointer-events:none;transition:.4s}
+.ig-c.on{opacity:1;transform:none}
+.ig-c img{width:100%;height:190px;object-fit:cover;display:block}.ig-c>div{padding:16px 20px 20px}
+.ig-c small{font:500 12px 'Roboto Condensed',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--orange)}
+.ig-c h3{font-weight:400;font-size:28px;margin:4px 0 4px}.ig-c p{margin:0;color:var(--muted);font-size:15px}
+.ig .dattr{z-index:4}
+@media (max-width:900px){.ig-l{left:12px;right:12px;width:auto;bottom:12px}.ig-l ol{display:flex;flex-wrap:wrap}.ig-l li{flex:1 1 45%}.ig-c{display:none}}

@@ -553,7 +553,7 @@ const ISEC = [
   { k: 'espacio-social', key: 'Espacio social', t: 'Espacio social', h: 'Terrazas, salones <em>y txokos</em>', fotos: [['Terraza-ria', 'Terraza principal'], ['06_terraza', 'Terraza principal'], ['Comedor', 'Restaurante'], ['Cafeteria_1', 'Cafetería'], ['espaciosocial_TOLDO', 'Terraza de juegos de mesa'], ['serviciosclub_cafeteria_Sofa', 'Salón de TV'], ['espaciosocial_20140604_144840', 'Sala de juegos'], ['deportes_pista_12_vgen', 'Bar de verano'], ['serviciosclub_txokos_Txoko_bielo', 'Dos txokos'], ['Txoko_asador', 'Un asador'], ['Guarderia_1', 'Zona de recreo infantil'], ['horizontal-image-1', 'Zona de taquillas y hamacas'], ['espaciosocial_03_club', 'Oficinas de Administración']] },
   { k: 'servicios', key: 'Servicios', t: 'Servicios', h: 'Todo lo que <em>el club te ofrece</em>', fotos: [['Comedor', 'Restaurante'], ['Terraza-ria-1', 'Restaurante'], ['Cafeteria_1', 'Cafetería'], ['Barra', 'Cafetería'], ['serviciosclub_guarderia_Guarderia_3', 'Sala infantil'], ['Guarderia_1', 'Sala infantil'], ['Txoko_asador', 'Txokos']] }
 ];
-const INS = (/ins=([a-fo])/.exec(location.search) || [, 'a'])[1];
+const INS = (/ins=([a-go])/.exec(location.search) || [, 'g'])[1];
 const insAll = x => INSTALACIONES[x.key].grupos.flatMap(g => g[1]);
 const insFoto = it => it.img ? it.img : null;
 const insGal = () => '<section class="igal" id="sec-galeria"><div class="head reveal"><div><div class="eyebrow or">04 · Galería</div><h2 class="h2 serif" style="margin-top:10px">El club <em>en imágenes</em></h2></div>' + arrows('gal') + '</div><div class="car strip" id="car-gal">' + GALERIA.map((src, i) => '<button class="gph" data-lb="gal" data-i="' + i + '"><img class="ph" src="' + src + '" alt="" loading="lazy"></button>').join('') + '</div></section>';
@@ -561,6 +561,54 @@ const insHead = () => pageHead('Club Kai Eder', 'Instalaciones', 'Dos piscinas, 
 const INSMAL = ['Dos txokos', 'Zona de recreo infantil', 'Sala infantil'];
 const insFotos = () => ISEC.flatMap(x => insAll(x).filter(it => it.img && !INSMAL.includes(it.n)).map(it => Object.assign({ sec: x.t }, it)));
 const insSin = () => ISEC.map(x => '<p class="ic-o"><b>' + x.t + '</b> ' + insAll(x).filter(it => !it.img).map(it => it.n).join(' · ') + '</p>').filter((p, i) => insAll(ISEC[i]).some(it => !it.img)).join('');
+/* plano del club sobre la ortofoto: posiciones estimadas */
+const INSPX = [
+  { n: 'Dos piscinas descubiertas', p: [[550, 395], [600, 605]] },
+  { n: 'Dos pistas de tenis', p: [[390, 505]] },
+  { n: 'Pista de pádel', p: [[318, 415]] },
+  { n: 'Pista polideportiva', p: [[425, 632]] },
+  { n: 'Frontón cubierto', p: [[690, 355]] },
+  { n: 'Frontón descubierto', p: [[650, 455]] }
+];
+const insPunto = ([px, py]) => { const W = 512 * Math.pow(2, 18), c = CLUBXY, rad = Math.PI / 180;
+  const x = (c[0] + 180) / 360 * W + (px - 600), y0 = (1 - Math.log(Math.tan(c[1] * rad) + 1 / Math.cos(c[1] * rad)) / Math.PI) / 2 * W + (py - 400);
+  return [x / W * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * y0 / W))) / rad]; };
+let INSMAP = null;
+const insDato = n => INSTALACIONES.Deportes.grupos[0][1].find(it => it.n === n);
+function insG() {
+  const its = insFotos();
+  return '<section class="ig"><div class="ig-map" id="ig-map"></div><div class="ig-ph"><img class="ph nit" src="img/historiaclub_11_club_aire.jpg" alt=""></div>'
+    + '<div class="ig-t"><small>Club Kai Eder · Plentzia</small><h1>Instalaciones</h1></div>'
+    + '<aside class="ig-l"><b>El club, desde el aire</b><ol>' + INSPX.map((x, i) => '<li><button data-igp="' + i + '"><i>' + (i + 1) + '</i><span>' + x.n + '</span></button></li>').join('') + '</ol><button class="ig-all" data-igp="-1">Ver todo el club</button></aside>'
+    + '<div class="ig-c" id="ig-c"></div><div class="dattr">Ortofoto PNOA © Instituto Geográfico Nacional · posiciones aproximadas</div></section>'
+    + '<div class="wrap id-t reveal"><div><small>Recorre el club</small><h2 class="serif">Cada espacio, <em>de cerca</em></h2></div>' + arrows('idt') + '</div>'
+    + '<div class="id-cw"><div class="car strip id-c" id="car-idt">' + its.map(it => '<article class="id-k"><img class="ph" src="' + it.img + '" alt="" loading="lazy"><div><small>' + it.sec + '</small><h4 class="serif">' + it.n + '</h4><p>' + it.s + '</p></div></article>').join('') + '</div></div>'
+    + '<section class="ie-b reveal"><img class="ph nit" src="img/tenis2.jpg" alt=""><div class="wrap"><small>Para socios</small><h2 class="serif">Reserva tu pista<br>desde la app del club</h2><p>Pistas, txokos y mucho más, a un toque.</p><a class="btn o" href="#/socio">Hazte socio</a></div></section>'
+    + '<div class="wrap" style="padding-bottom:40px">' + insSin() + insGal() + '</div>';
+}
+function insMapa() {
+  const el = $('#ig-map'); if (!el || !window.maplibregl) return;
+  const forzar = /dron/.test(location.search);
+  if (!forzar && (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('shot'))) return;
+  try {
+    const pad = () => ({ left: innerWidth > 900 ? 330 : 0, right: 0, top: 0, bottom: 0 });
+    const VIS = { center: CLUBXY, zoom: 17.4, pitch: 52, bearing: -28 };
+    const map = INSMAP = new maplibregl.Map({ container: el, interactive: false, attributionControl: false, fadeDuration: 0, maxPitch: 80, ...VIS, padding: pad(),
+      style: { version: 8, sources: { pnoa: { type: 'raster', tileSize: 256, maxzoom: 19, tiles: ['https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&Format=image/jpeg&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}'] }, dem: { type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 14, tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'] } },
+        layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#1f5574' } }, { id: 'pnoa', type: 'raster', source: 'pnoa', paint: { 'raster-saturation': .15, 'raster-contrast': .1 } }], terrain: { source: 'dem', exaggeration: 1.1 },
+        sky: { 'sky-color': '#86acd6', 'horizon-color': '#e4ecf4', 'fog-color': '#d3dfec', 'sky-horizon-blend': .6, 'horizon-fog-blend': .7, 'fog-ground-blend': .3, 'atmosphere-blend': .8 } } });
+    INSPX.forEach((x, i) => x.p.forEach(pt => { const m = document.createElement('button'); m.className = 'igm'; m.dataset.igp = i; m.innerHTML = '<i>' + (i + 1) + '</i><span>' + x.n + '</span>'; new maplibregl.Marker({ element: m }).setLngLat(insPunto(pt)).addTo(map); }));
+    map.on('load', () => { el.classList.add('live'); document.querySelector('.ig')?.classList.add('live'); });
+  } catch (e) { INSMAP = null; }
+}
+function insIr(i) {
+  document.querySelectorAll('[data-igp]').forEach(b => b.classList.toggle('on', +b.dataset.igp === i));
+  const c = $('#ig-c'); if (!c) return;
+  if (i < 0) { c.classList.remove('on'); if (INSMAP) INSMAP.easeTo({ center: CLUBXY, zoom: 17.4, pitch: 52, bearing: -28, padding: { left: innerWidth > 900 ? 330 : 0, right: 0, top: 0, bottom: 0 }, duration: 2200 }); return; }
+  const d = insDato(INSPX[i].n);
+  c.innerHTML = '<img class="ph nit" src="' + d.img + '" alt=""><div><small>0' + (i + 1) + ' · Deporte</small><h3 class="serif">' + d.n + '</h3><p>' + d.s + '</p></div>'; c.classList.add('on');
+  if (INSMAP) INSMAP.easeTo({ center: insPunto(INSPX[i].p[0]), zoom: 19, pitch: 55, bearing: (i * 70 - 30) % 360, padding: { left: innerWidth > 900 ? 330 : 0, right: 0, top: 0, bottom: 0 }, duration: 2600 });
+}
 function insD() {
   const its = insFotos();
   return '<section class="id-h"><img class="ph nit" src="img/piscina3.jpg" alt=""><div class="wrap id-hi"><small>Club Kai Eder · Plentzia</small><h1>Instalaciones</h1><p>Piscinas, pistas, frontones, txokos y restaurante, frente a la ría.</p></div>'
@@ -605,7 +653,7 @@ function insC() {
       + con.map(it => '<article class="ic-k"><img class="ph" src="' + it.img + '" alt="" loading="lazy"><div><h4 class="serif">' + it.n + '</h4><p>' + it.s + '</p></div></article>').join('') + '</div>'
       + (sin.length ? '<p class="ic-o reveal"><b>Y además</b> ' + sin.map(it => it.n).join(' · ') + '</p>' : '') + '</section>'; }).join('') + insGal() + '</div>';
 }
-P.instalaciones = sub => INS === 'd' ? insD() : INS === 'e' ? insE() : INS === 'f' ? insF() : INS === 'a' ? insA() : INS === 'b' ? insB() : INS === 'c' ? insC() : P.instalaciones0(sub);
+P.instalaciones = sub => INS === 'g' ? insG() : INS === 'd' ? insD() : INS === 'e' ? insE() : INS === 'f' ? insF() : INS === 'a' ? insA() : INS === 'b' ? insB() : INS === 'c' ? insC() : P.instalaciones0(sub);
 P.instalaciones0 = sub => {
   const total = Object.values(INSTALACIONES).reduce((n, x) => n + x.grupos.reduce((a, g) => a + g[1].length, 0), 0);
   return `<div class="wrap ihead"><div><div class="crumbs"><a href="#/inicio">Inicio</a> / Instalaciones</div><div class="eyebrow or">Club Kai Eder</div><h1 class="h1 serif" style="margin-top:10px">Instalaciones</h1><p class="sub">${total} espacios y servicios frente a la ría de Plentzia: dos piscinas, dos pistas de tenis, pádel, dos frontones, gimnasio, txokos, restaurante y mucho más.</p></div>
@@ -1057,6 +1105,8 @@ function render() {
   lastPage = page;
   reveals(); onScroll(); cars();
   if (page === 'inicio') dron();
+  if (INSMAP) { try { INSMAP.remove(); } catch (e) { } INSMAP = null; }
+  if (page === 'instalaciones' && INS === 'g') insMapa();
   if (page === 'instalaciones' && sub) setTimeout(() => { const t = $('#sec-' + sub); if (t) scrollTo({ top: t.getBoundingClientRect().top + scrollY - 150, behavior: page === lastPageAntes ? 'smooth' : 'auto' }); }, 60);
 }
 function reveals() {
@@ -1125,6 +1175,8 @@ document.addEventListener('click', e => {
   if (nm) { st.nmes = +nm.dataset.nmes; $('#nres').innerHTML = noticiasLista(); reveals(); return; }
   const cs = e.target.closest('[data-cvsel]');
   if (cs) { st.cvsel = +cs.dataset.cvsel; document.querySelectorAll('[data-cvsel]').forEach(x => x.classList.toggle('on', +x.dataset.cvsel === st.cvsel)); $('#cvdet').innerHTML = cvDet(CVL[st.cvsel]); return; }
+  const ig = e.target.closest('[data-igp]');
+  if (ig) { insIr(+ig.dataset.igp); return; }
   const hg = e.target.closest('[data-hgr]');
   if (hg) { const i = +hg.dataset.hgr; document.querySelectorAll('[data-hgr]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('[data-hpan]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('.htf img').forEach((x, j) => x.classList.toggle('on', j === i)); return; }
   const ap = e.target.closest('[data-apu]');
