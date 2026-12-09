@@ -1522,3 +1522,5 @@ html.shot .vcap span:first-child{opacity:.92}
 .hon i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(31,122,72,.18)}
 .hdia{font-size:14.5px;color:var(--muted);margin:18px 0 -6px}
 .hcdl .hrl{justify-content:flex-start}
+.hrh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hrh .hon{margin-top:0}

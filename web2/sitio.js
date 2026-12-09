@@ -497,7 +497,7 @@ function horResumen(r, s2) {
   const abierto = s2 === 'inv' ? 6 : 7;
   return [...mapa.entries()].map(([sig, idx]) => '<div class="hrl">' + (mapa.size === 1 && total === abierto ? '' : '<i>' + etiqueta(idx) + '</i>') + '<b>' + sig + '</b></div>').join('');
 }
-const horFila = (r, s2) => '<div class="hrr"><div class="hrn"><b>' + r.n + '</b>' + (r.s ? '<small>' + r.s + '</small>' : '') + (s2 === temporada(HOY) && estado(r).on ? '<span class="hon"><i></i>Abierto ahora</span>' : '') + '</div><div class="hrt">' + horResumen(r, s2) + '</div></div>';
+const horFila = (r, s2) => '<div class="hrr"><div class="hrn"><div class="hrh"><b>' + r.n + '</b>' + (s2 === temporada(HOY) && estado(r).on ? '<span class="hon"><i></i>Abierto ahora</span>' : '') + '</div>' + (r.s ? '<small>' + r.s + '</small>' : '') + '</div><div class="hrt">' + horResumen(r, s2) + '</div></div>';
 function horarios3() {
   const s2 = st.temp === 'Verano' ? 'ver' : 'inv';
   const cab = '<div class="stick"><div class="wrap hbar"><div class="seg">' + ['Invierno', 'Verano'].map(x => '<button class="' + (st.temp === x ? 'on' : '') + '" data-temp="' + x + '">' + x + '</button>').join('') + '</div><a class="btn g sm" style="color:var(--navy)" href="' + PDF.horarios + '" target="_blank" rel="noopener">PDF oficial de horarios ↗</a></div></div>';
