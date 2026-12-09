@@ -430,7 +430,7 @@ P.noticias = (id) => {
     <div class="wrap" style="padding-top:14px;padding-bottom:60px" id="nres">${noticiasLista()}</div>`;
 };
 const NOT = (/not=([a-h])/.exec(location.search) || [, 'h'])[1];
-const NL = (/nl=([a-c])/.exec(location.search) || [, 'a'])[1];
+const NL = (/nl=([a-f])/.exec(location.search) || [, 'a'])[1];
 const nex = n => n.d.split('\n')[0];
 const nmesKey = n => cap(MES[+n.fecha.slice(5, 7) - 1]) + ' ' + n.fecha.slice(0, 4);
 const nimg = n => n.img ? '<img class="ph ' + (/\.png$/.test(n.img) ? 'ct' : '') + '" src="' + n.img + '" alt="" loading="lazy">' : '';
@@ -465,7 +465,17 @@ function buscadorNoticias(cats) {
     + (st.ncat !== 'Todas' ? '<button class="nact" data-ncat="Todas">' + st.ncat + ' <i>×</i></button>' : '');
 }
 const NHI = +((/nhi=([0-9])/.exec(location.search) || [, 0])[1]);
+function notT(list) {
+  const it = list.slice(0, 9), rest = list.slice(9);
+  const grp = arr => { const g = {}; arr.forEach(n => (g[nmesKey(n)] = g[nmesKey(n)] || []).push(n)); return g; };
+  const item = n => { const [y, m, d] = n.fecha.split('-').map(Number); const ph = nbuena(n) ? '<div class="tnf"><img class="ph" src="' + n.img + '" alt="" loading="lazy"></div>' : '';
+    return '<a class="tli-i' + (ph ? ' foto' : '') + '" href="#/noticias/' + n.id + '"><span class="tl-d"><b>' + d + '</b><small>' + MES[m - 1].slice(0, 3) + '</small></span><span class="tl-dot"></span><div class="tl-c">' + ph + '<div class="tl-x"><small>' + n.cat + '</small><h4 class="serif">' + n.t + '</h4><p>' + nex(n) + '</p></div></div></a>'; };
+  const block = g => NL === 'f' ? '<div class="tl-m"><div class="tl-l">' + Object.entries(g).map(([k, ns]) => '<div class="tl-mk"><span>' + k + '</span></div>' + ns.map(item).join('')).join('') + '</div></div>' : Object.entries(g).map(([k, ns]) => '<div class="tl-m"><h3 class="serif tl-mh">' + k + '</h3><div class="tl-l">' + ns.map(item).join('') + '</div></div>').join('');
+  return '<div class="tlx tl-' + NL + ' reveal">' + block(grp(it)) + '</div>'
+    + (rest.length ? '<details class="nar reveal"><summary>Ver el resto de noticias <i>' + rest.length + '</i></summary><div class="tlx tl-' + NL + '">' + block(grp(rest)) + '</div></details>' : '');
+}
 function notH(list) {
+  if (NL >= 'd') return notT(list);
   const it = list.slice(0, 9), rest = list.slice(9);
   const g = {}; rest.forEach(n => (g[nmesKey(n)] = g[nmesKey(n)] || []).push(n));
   const dt = n => { const [y, m, d] = n.fecha.split('-').map(Number); return '<span class="ndt">' + d + ' <b>' + MES[m - 1].slice(0, 3) + '</b></span>'; };
