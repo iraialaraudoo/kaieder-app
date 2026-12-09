@@ -1384,3 +1384,49 @@ html.shot .vcap span:first-child{opacity:.92}
 .apuk{position:absolute;right:14px;top:10px;z-index:2;width:40px;height:40px;font-size:28px;color:var(--navy)}
 @media (max-width:900px){.cmcw,.cmc.r .cmcw{grid-template-columns:1fr;gap:20px}.cmc.r .cmcf{order:0}.cmcf,.cmcf.arco{height:210px}.chsl{grid-template-columns:1fr}.apuc{border-radius:20px}}
 .chs{padding:0}
+/* ===== Cursillos · J/K/L ===== */
+.cjb{padding:46px 0;background:#fff}
+.cjb.cz{background:var(--bg)}
+.cjb.nv{background:var(--navy);color:#fff}
+.cjw{display:grid;grid-template-columns:300px 1fr;gap:64px;align-items:start;max-width:1040px}
+.cjh small{font-family:'Roboto Condensed',sans-serif;letter-spacing:.3em;font-size:12px;color:var(--orange);font-weight:700}
+.cjh h2{font-size:44px;line-height:1;color:var(--navy);margin-top:6px}
+.cjh p{color:var(--muted);font-size:15.5px;margin-top:8px;line-height:1.5}
+.cjf{width:150px;height:150px;border-radius:50%;overflow:hidden;margin-bottom:20px;box-shadow:0 14px 30px -16px rgba(12,58,109,.6)}
+.cjb.nv .cjh h2{color:#fff}.cjb.nv .cjh p{color:rgba(255,255,255,.75)}.cjb.nv .cjh small{color:#FFB59A}
+.cjb.nv .cmgd,.cjb.nv .cjl{border-color:rgba(255,255,255,.18)}
+.cjb.nv .cmgd b{color:#fff}.cjb.nv .cmgd summary>span{color:rgba(255,255,255,.7)}
+.cjb.nv .cmgb{color:rgba(255,255,255,.8)}.cjb.nv .cmgp{border-color:rgba(255,255,255,.2)}
+.cjb.nv .cmgp b{color:#fff}.cjb.nv .cmgp span{color:#FFB59A}
+.cjb.nv .wk span{background:rgba(255,255,255,.15);color:rgba(255,255,255,.6)}.cjb.nv .wk span.on{background:#fff;color:var(--navy)}
+.cjl{border-top:1px solid var(--line)}
+.cjl .cmgd summary{padding:15px 0}
+/* K · tarjetas alternas */
+.ckc{background:#fff;border-radius:28px;padding:34px 38px;margin-bottom:26px;box-shadow:0 16px 40px -30px rgba(12,58,109,.5)}
+.ckc.nv{background:var(--navy);color:#fff}
+.ckh{display:flex;align-items:center;gap:24px;margin-bottom:18px}
+.ckh img{width:104px;height:104px;border-radius:50%;flex:none}
+.ckh small{font-family:'Roboto Condensed',sans-serif;letter-spacing:.3em;font-size:12px;color:var(--orange);font-weight:700}
+.ckh h2{font-size:38px;color:var(--navy);line-height:1;margin-top:4px}
+.ckh p{color:var(--muted);font-size:15px;margin-top:6px}
+.ckl{display:grid;grid-template-columns:1fr 1fr;column-gap:46px;border-top:1px solid var(--line)}
+.ckc.nv .ckh h2,.ckc.nv .cmgd b{color:#fff}.ckc.nv .ckh p,.ckc.nv .cmgd summary>span{color:rgba(255,255,255,.72)}.ckc.nv .ckh small{color:#FFB59A}
+.ckc.nv .ckl,.ckc.nv .cmgd{border-color:rgba(255,255,255,.18)}
+.ckc.nv .cmgb{color:rgba(255,255,255,.8)}.ckc.nv .cmgp{border-color:rgba(255,255,255,.2)}.ckc.nv .cmgp b{color:#fff}.ckc.nv .cmgp span{color:#FFB59A}
+.ckc.nv .wk span{background:rgba(255,255,255,.15);color:rgba(255,255,255,.6)}.ckc.nv .wk span.on{background:#fff;color:var(--navy)}
+/* L · menú lateral */
+.cld{display:grid;grid-template-columns:230px 1fr;gap:56px;align-items:start;padding-bottom:30px}
+.clnav{position:sticky;top:calc(var(--nav) + 110px);display:flex;flex-direction:column;gap:2px}
+.clnav b{font-family:'DM Serif Display',serif;font-weight:400;font-size:24px;color:var(--navy);margin-bottom:10px}
+.clnav a{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);font-size:15.5px;color:var(--navy);font-weight:600;transition:padding-left .2s,color .2s}
+.clnav a:hover{padding-left:8px;color:var(--orange)}
+.clnav a i{font-style:normal;color:var(--muted);font-weight:400}
+.clnav .btn{margin-top:20px;width:100%}
+.cls{padding:0 0 40px;margin-bottom:36px;border-bottom:1px solid var(--line)}
+.cls:last-child{border-bottom:0}
+.clsh{display:flex;align-items:center;gap:24px;margin-bottom:16px}
+.clsh img{width:120px;height:120px;border-radius:24px;flex:none}
+.clsh h2{font-size:42px;color:var(--navy);line-height:1}
+.clsh p{color:var(--muted);font-size:15.5px;margin-top:6px}
+.cll{border-top:1px solid var(--line)}
+@media (max-width:900px){.cjw{grid-template-columns:1fr;gap:20px}.cjf{width:100px;height:100px}.ckl{grid-template-columns:1fr}.ckc{padding:24px 20px}.cld{grid-template-columns:1fr}.clnav{position:static;flex-direction:row;flex-wrap:wrap;gap:8px}.clnav a{border:1px solid var(--line);border-radius:99px;padding:8px 14px}.clnav a i{display:none}.clnav b,.clnav .btn{display:none}}

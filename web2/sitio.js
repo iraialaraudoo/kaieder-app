@@ -101,7 +101,7 @@ const PICO = { 'Noticias': 'img/Terraza-toldo.jpg', 'Horarios': 'img/frontenis1.
 const plain = s => s.replace(/<[^>]+>/g, '');
 const pico = (img, title, eyebrow, crumb, sub, extra = '', bw = false) => `<div class="pico"><img class="ph ${bw ? 'bw' : ''}" src="${img}" alt=""><div class="pt"><div class="pe">${eyebrow}</div><h1>${plain(title)}</h1>${extra}</div></div>
   <div class="picob"><img src="img/logo.png" alt="Club Kai Eder"><b>CLUB KAI EDER</b><div class="crumbs"><a href="#/inicio">Inicio</a> / ${crumb}</div>${sub ? `<p class="sub">${sub}</p>` : ''}</div>`;
-const CUR = (/cur=([a-i])/.exec(location.search) || [, 'g'])[1];
+const CUR = (/cur=([a-l])/.exec(location.search) || [, 'j'])[1];
 const CAB = (/cab=([abc])/.exec(location.search) || [, 'c'])[1];
 const FOTOCAB = { 'Noticias': 'img/plentzia_ria.jpg', 'Horarios': 'img/piscina3.jpg', 'Cursillos': 'img/piscina2.jpg', 'Calendario': 'img/06_terraza.jpg', 'Contacto': 'img/plentzia_panorama.jpg' };
 const pageHeadA = (eyebrow, title, sub, crumb) => `<div class="wrap phead"><div class="crumbs"><a href="#/inicio">Inicio</a> / ${crumb}</div><div class="eyebrow or">${eyebrow}</div><h1 class="h1 serif" style="margin-top:10px">${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div>`;
@@ -505,9 +505,9 @@ P.cursillos = () => {
   const inv = st.ctemp.startsWith('Invierno');
   return pageHead('Escuela del club', 'Cursillos', 'Para niños y adultos, socios y no socios. Precios de socio; consulta en Administración el precio para no socios.', 'Cursillos') +
     `<div class="stick"><div class="wrap" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between">
-      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="seg">${temps.map(x => `<button class="${st.ctemp === x ? 'on' : ''}" data-ctemp="${x}">${x}</button>`).join('')}</div>${['g', 'h', 'i'].includes(CUR) ? '<button class="btn g sm" style="color:var(--navy)" data-apu="x">Cómo apuntarse</button>' : ''}</div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="seg">${temps.map(x => `<button class="${st.ctemp === x ? 'on' : ''}" data-ctemp="${x}">${x}</button>`).join('')}</div>${['g', 'h', 'i', 'j', 'k'].includes(CUR) ? '<button class="btn g sm" style="color:var(--navy)" data-apu="x">Cómo apuntarse</button>' : ''}</div>
       <div class="chips">${['Todos', 'Niños', 'Adultos'].map(x => `<button class="chip ${st.cedad === x ? 'on' : ''}" data-cedad="${x}">${x === 'Todos' ? 'Todas las edades' : x}</button>`).join('')}</div></div>
-      <div class="wrap chips" style="margin-top:8px">${tipos.map(x => `<button class="chip sm ${st.ctipo === x ? 'on' : ''}" data-ctipo="${x}">${x}</button>`).join('')}</div></div>` + curBody(grupos, inv);
+      ${CUR >= 'g' ? '' : `<div class="wrap chips" style="margin-top:8px">${tipos.map(x => `<button class="chip sm ${st.ctipo === x ? 'on' : ''}" data-ctipo="${x}">${x}</button>`).join('')}</div>`}</div>` + curBody(grupos, inv);
 };
 
 /* ---------- cursillos: tres maneras de verlos ---------- */
@@ -575,9 +575,32 @@ function curH(grupos, inv) {
     <div class="chsl">${cs.map(curLista).join('')}</div></section>`).join('')}
     <p class="cpie">¿Quieres apuntarte? <button data-apu="x">Cómo apuntarse</button></p></div>${curModal(inv)}`;
 }
+/* J / K / L · variantes de la H: bloques más distintos, títulos en serif, sin filtro de tipo */
+function curJ(grupos, inv) {
+  return Object.entries(grupos).map(([tp, cs], i) => `<section class="cjb ${i % 3 === 1 ? 'cz' : i % 3 === 2 ? 'nv' : ''} reveal"><div class="wrap cjw">
+    <div class="cjh"><div class="cjf"><img class="ph" src="${TIPOFOTO[tp][0]}" alt="" loading="lazy"></div><small>0${i + 1}</small><h2 class="serif">${tp}</h2><p>${TIPOFOTO[tp][1]}</p></div>
+    <div class="cjl">${cs.map(curLista).join('')}</div></div></section>`).join('')
+    + `<div class="wrap"><p class="cpie">¿Quieres apuntarte? <button data-apu="x">Cómo apuntarse</button></p></div>${curModal(inv)}`;
+}
+function curK(grupos, inv) {
+  return `<div class="wrap" style="padding-top:20px">${Object.entries(grupos).map(([tp, cs], i) => `<section class="ckc ${i % 2 ? 'nv' : ''} reveal">
+    <div class="ckh"><img class="ph" src="${TIPOFOTO[tp][0]}" alt="" loading="lazy"><div><small>0${i + 1}</small><h2 class="serif">${tp}</h2><p>${TIPOFOTO[tp][1]}</p></div></div>
+    <div class="ckl">${cs.map(curLista).join('')}</div></section>`).join('')}
+    <p class="cpie">¿Quieres apuntarte? <button data-apu="x">Cómo apuntarse</button></p></div>${curModal(inv)}`;
+}
+function curL(grupos, inv) {
+  const T = Object.entries(grupos);
+  return `<div class="wrap cld" style="padding-top:20px"><aside class="clnav"><b>Cursillos</b>${T.map(([tp, cs], i) => `<a href="#/cursillos" data-ctan="${i}">${tp}<i>${cs.length}</i></a>`).join('')}<button class="btn o sm" data-apu="x">Cómo apuntarse</button></aside>
+    <div class="clmain">${T.map(([tp, cs], i) => `<section class="cls reveal" id="ct-${i}">
+      <div class="clsh"><img class="ph" src="${TIPOFOTO[tp][0]}" alt="" loading="lazy"><div><h2 class="serif">${tp}</h2><p>${TIPOFOTO[tp][1]}</p></div></div>
+      <div class="cll">${cs.map(curLista).join('')}</div></section>`).join('')}</div></div>${curModal(inv)}`;
+}
 function curBody(grupos, inv) {
   const nada = '<p class="muted" style="padding:40px 0">No hay cursillos con este filtro.</p>';
   if (!Object.keys(grupos).length) return '<div class="wrap">' + nada + '</div>';
+  if (CUR === 'j') return curJ(grupos, inv);
+  if (CUR === 'k') return curK(grupos, inv);
+  if (CUR === 'l') return curL(grupos, inv);
   if (CUR === 'g') return curG(grupos, inv, false);
   if (CUR === 'i') return curG(grupos, inv, true);
   if (CUR === 'h') return curH(grupos, inv);
@@ -825,6 +848,8 @@ document.addEventListener('click', e => {
   if (ad) { const tg = $('#ae-' + ad.dataset.adia), L = $('#alist'); if (tg) { if (L.scrollHeight > L.clientHeight + 4) L.scrollTo({ top: tg.offsetTop - 6, behavior: 'smooth' }); else tg.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.querySelectorAll('.ae.flash').forEach(x => x.classList.remove('flash')); tg.classList.add('flash'); } return; }
   const hi = e.target.closest('[data-hi]');
   if (hi) { const n = HISTORIA.hitos.length; st.hi = Math.max(0, Math.min(n - 1, +hi.dataset.hi)); return render(); }
+  const an = e.target.closest('[data-ctan]');
+  if (an) { e.preventDefault(); const t = $('#ct-' + an.dataset.ctan); if (t) scrollTo({ top: t.getBoundingClientRect().top + scrollY - 150, behavior: 'smooth' }); return; }
   const ap = e.target.closest('[data-apu]');
   if (ap) { $('#apum')?.classList.toggle('open'); return; }
   const cm = e.target.closest('[data-cmo]');
