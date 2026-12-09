@@ -479,7 +479,36 @@ P.instalaciones = sub => {
     </div>`;
 };
 
-P.horarios = () => {
+const HOR = (/hor=([a-d])/.exec(location.search) || [, 'a'])[1];
+const GRP_HOR = [['Deporte y bienestar', [7, 8, 5, 9, 6, 10]], ['Comer y beber', [2, 3, 4, 13, 11, 12]], ['Club y servicios', [0, 1]]];
+function horNotas() { return `<div class="hnot reveal">${NOTAS_HORARIO.map(x => `<p>${x}</p>`).join('')}<p>Festivos especiales: el lunes 7 de diciembre el club abre; cierra el lunes 14 y martes 15 de diciembre.</p></div>`; }
+function horDias(esTemp, hoyD, orden) {
+  return `<div class="hdias">${orden.map(d => `<button class="${st.hdia === d ? 'on' : ''}" data-hdia="${d}"><small>${DIAc[d].toUpperCase()}</small>${esTemp && d === hoyD ? '<i>hoy</i>' : ''}</button>`).join('')}</div>`;
+}
+function horarios2() {
+  const s2 = st.temp === 'Verano' ? 'ver' : 'inv', esTemp = s2 === temporada(HOY), hoyD = HOY.getDay(), orden = [1, 2, 3, 4, 5, 6, 0];
+  const d = st.hdia, dw = s2 === 'inv' && d === 1 ? -1 : d, esHoy = esTemp && d === hoyD;
+  const txt = r => { const t = tramosR(r, s2, dw); return t.length ? t.map(([a, b]) => hhmm(a) + ' – ' + hhmm(b)).join('  ·  ') : (dw < 0 ? 'Cerrado' : !r[s2].length ? 'Solo en verano' : 'No abre este día'); };
+  const dot = r => { if (!esHoy) return ''; const e = estado(r); return `<span class="hdot ${e.on ? 'on' : ''}"></span>`; };
+  const cabecera = `<div class="stick"><div class="wrap hbar"><div class="seg">${['Invierno', 'Verano'].map(x => `<button class="${st.temp === x ? 'on' : ''}" data-temp="${x}">${x}</button>`).join('')}</div>${horDias(esTemp, hoyD, orden)}<a class="btn g sm" style="color:var(--navy)" href="${PDF.horarios}" target="_blank" rel="noopener">PDF oficial ↗</a></div></div>`;
+  let cuerpo = '';
+  if (HOR === 'a') cuerpo = `<div class="wrap" style="padding-top:20px"><p class="hfecha">${cap(DIA[d])}${esHoy ? ' · hoy' : ''} · temporada de ${st.temp.toLowerCase()}</p>${gantt(s2, dw, esHoy)}${horNotas()}</div>`;
+  else if (HOR === 'b') cuerpo = `<div class="wrap" style="padding-top:20px"><p class="hfecha">${cap(DIA[d])}${esHoy ? ' · hoy' : ''} · temporada de ${st.temp.toLowerCase()}</p>
+    <div class="hgr">${GRP_HOR.map(([g, ids], i) => `<section class="hgc ${i === 1 ? 'az' : ''} reveal"><h3 class="serif">${g}</h3>${ids.map(k => { const r = HORARIO_VIS[k]; return `<div class="hgf"><div><b>${r.n}</b>${r.s ? `<small>${r.s}</small>` : ''}</div><span>${dot(r)}${txt(r)}</span></div>`; }).join('')}</section>`).join('')}</div>${horNotas()}</div>`;
+  else if (HOR === 'c') {
+    const c4 = [[0, 'El club'], [2, 'Restaurante'], [7, 'Pistas'], [5, 'Piscinas']];
+    cuerpo = `<div class="wrap" style="padding-top:20px"><div class="hhoy reveal"><div class="hhh"><small>${esHoy ? 'HOY' : 'EL'} · ${DIA[d].toUpperCase()}</small><h3 class="serif">${dw < 0 ? 'El club cierra este día' : 'El club abre de ' + txt(HORARIO_VIS[0])}</h3></div>
+      <div class="hh4">${c4.map(([k, n]) => `<div><small>${n}</small><b>${dot(HORARIO_VIS[k])}${txt(HORARIO_VIS[k])}</b></div>`).join('')}</div></div>
+      <details class="hsem reveal" open><summary>Horario completo de todos los espacios</summary>${horTabla(s2, esTemp, hoyD, orden)}</details>${horNotas()}</div>`;
+  } else cuerpo = `<div class="wrap" style="padding-top:16px">${horTabla(s2, esTemp, hoyD, orden)}${horNotas()}</div>`;
+  return pageHead('Horarios del club', 'Horarios', 'Temporada de ' + st.temp.toLowerCase() + '. ' + (s2 === 'inv' ? 'Los lunes el club permanece cerrado, salvo festivos anunciados.' : 'Del fin de semana siguiente al 20 de junio al 15 de septiembre, y de Jueves Santo a la semana de Pascua.'), 'Horarios') + cabecera + cuerpo;
+}
+function horTabla(s2, esTemp, hoyD, orden) {
+  const celda = (r, d) => { const dw = s2 === 'inv' && d === 1 ? -1 : d; const t = tramosR(r, s2, dw); return t.length ? t.map(([a, b]) => `<span>${hhmm(a)}<i>–</i>${hhmm(b)}</span>`).join('') : `<em>${dw < 0 ? 'Cerrado' : !r[s2].length ? 'Solo verano' : '—'}</em>`; };
+  return `<div class="card wtab"><div class="wscroll"><table><thead><tr><th class="sp">Espacio</th>${orden.map(d => `<th class="${esTemp && d === hoyD ? 'hoyc' : ''}">${DIAc[d]}${esTemp && d === hoyD ? '<small>hoy</small>' : ''}</th>`).join('')}</tr></thead>
+    <tbody>${HORARIO_VIS.map(r => `<tr><th class="sp"><b>${r.n}</b>${r.s ? `<small>${r.s}</small>` : ''}</th>${orden.map(d => `<td class="${esTemp && d === hoyD ? 'hoyc' : ''} ${s2 === 'inv' && d === 1 ? 'off' : ''}">${celda(r, d)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+}
+const horariosViejo = () => {
   const s = st.temp === 'Verano' ? 'ver' : 'inv', esTemp = s === temporada(HOY);
   const orden = [1, 2, 3, 4, 5, 6, 0], hoyD = HOY.getDay();
   const celda = (r, d) => { const dw = s === 'inv' && d === 1 ? -1 : d; const t = tramosR(r, s, dw); return t.length ? t.map(([a, b]) => `<span>${hhmm(a)}<i>–</i>${hhmm(b)}</span>`).join('') : `<em>${dw < 0 ? 'Cerrado' : !r[s].length ? 'Solo verano' : '—'}</em>`; };
@@ -495,6 +524,8 @@ P.horarios = () => {
       <div class="hnotes">${NOTAS_HORARIO.map(x => `<div class="card">${x}</div>`).join('')}<div class="card">Festivos especiales: el lunes 7 de diciembre el club abre; cierra el lunes 14 y martes 15 de diciembre.</div></div>
     </div>`;
 };
+
+P.horarios = () => horarios2();
 
 P.cursillos = () => {
   const temps = Object.keys(CURSILLOS);
