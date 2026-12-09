@@ -1969,3 +1969,25 @@ html.nsopen .nsd{display:block}
 .cvk2-h svg{width:20px;height:20px;stroke:currentColor}
 .cvk2-p{display:inline-block;margin-top:20px;color:#fff;font-size:14px;border-bottom:1.5px solid var(--orange)}
 @media (max-width:900px){.cvk2-in{grid-template-columns:1fr;gap:30px}.cvk2-h h3{font-size:38px}}
+
+/* K v2: foto como cabecera, sin recuadro, texto mayor */
+.cvk2{margin-top:0;min-height:calc(100vh - 80px);align-items:flex-start}
+.cvk2-bg{position:absolute;inset:0;clip-path:inset(0)}
+.cvk2-bg img{position:fixed;left:0;top:0;width:100%;height:100vh;object-fit:cover}
+.cvk2::after{background:linear-gradient(90deg,rgba(10,36,70,.7) 0%,rgba(10,36,70,.3) 50%,rgba(10,36,70,.62) 100%)}
+.cvk2-in{padding-top:56px;padding-bottom:70px;row-gap:34px;align-items:start}
+.cvk2-t{grid-column:1/-1}
+.cvk2-t .crumbs{color:#D6E2F1}.cvk2-t .crumbs a{color:#D6E2F1}
+.cvk2-t .eyebrow{color:#FFB59A;margin-top:12px}
+.cvk2-t h1{font-weight:400;font-size:76px;line-height:1;margin:10px 0 0;color:#fff;text-shadow:0 3px 22px rgba(0,0,0,.35)}
+.cvk2-c{background:none;border:0;backdrop-filter:none;padding:0;position:sticky;top:110px;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.cvk2-h h3{font-size:64px}
+.cvk2-h button{background:rgba(10,36,70,.35)}
+.cvk-g span{font-size:22px}
+.cvk2-e{padding:18px 0 18px 24px;margin-bottom:8px}
+.cvk2-e i{font-size:16px}
+.cvk2-e h4{font-size:31px;margin:5px 0 4px}
+.cvk2-e p{font-size:17px;opacity:.92}
+.cvk2-l small{font-size:15px}
+@media (max-width:900px){.cvk2-t h1{font-size:46px}.cvk2-e h4{font-size:25px}.cvk2-c{position:static}}
+.cvk2-n{margin:16px 0 0;font-size:13.5px;opacity:.85;max-width:380px;line-height:1.5}
