@@ -779,7 +779,7 @@ function curBody(grupos, inv) {
   </div>`;
 }
 
-const CALV = (/calv=([a-l])/.exec(location.search) || [, 'a'])[1];
+const CALV = (/calv=([a-l])/.exec(location.search) || [, 'k'])[1];
 const CALFOTO = { Fiesta: 'img/Terraza-toldo.jpg', Concurso: 'img/Txoko_asador.jpg', Campeonato: 'img/deportes_tenis_tenis3.jpg', Música: 'img/Terraza-toldo.jpg', Club: 'img/historiaclub_50-ANIVERSARIO-CLUB.jpg' };
 const calRow = (m, [d, n, ty, x]) => { const r = rango(d); return '<div class="cvr"><div class="cvd">' + (r ? '<b>' + r[0] + '</b><small>' + (r[0] !== r[1] ? 'al ' + r[1] : m.slice(0, 3)) + '</small>' : '<b>—</b><small>por fijar</small>') + '</div><div class="cvt"><small>' + ty + '</small><h4 class="serif">' + n + '</h4>' + (x ? '<p>' + x + '</p>' : '') + '</div></div>'; };
 const CVL = Object.entries(CALENDARIO).flatMap(([m, es]) => es.map(e => ({ m, d: e[0], n: e[1], ty: e[2], x: e[3], r: rango(e[0]) })));
@@ -801,7 +801,8 @@ function cvInspo() {
   const first = new Date(2026, mn - 1, 1), dias = new Date(2026, mn, 0).getDate(), off = (first.getDay() + 6) % 7;
   const dd = d => evs.filter(e => e.r && e.r[0] <= d && d <= e.r[1]);
   if (CALV === 'k') { let c = ''; for (let i = 0; i < off; i++) c += '<span></span>'; for (let d = 1; d <= dias; d++) c += '<span class="' + (evs.some(e => e.r && e.r[0] === d) ? 'evd' : '') + '">' + d + '</span>';
-    return '<div class="wrap">' + cvTabs() + '<div class="cvk reveal"><img class="ph" src="img/tenis1.jpg" alt=""><div class="cvk-in"><h3 class="serif">' + m + '</h3><div class="cvk-w">' + ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'].map(x => '<b>' + x + '</b>').join('') + '</div><div class="cvk-g">' + c + '</div></div><div class="cvk-l">' + evs.map(e => '<p><b>' + cvF(e) + '</b> ' + e.n + '</p>').join('') + '</div></div></div>'; }
+    return '<section class="cvk2"><img class="ph" src="img/tenis1.jpg" alt=""><div class="cvk2-in"><div class="cvk2-l"><small>' + m + ' 2026 · ' + evs.length + ' citas</small>' + evs.map(e => '<div class="cvk2-e"><i>' + cvF(e) + ' ' + (e.r ? m.slice(0, 3) : '') + '</i><h4 class="serif">' + e.n + '</h4><p>' + e.ty + (e.x ? ' · ' + e.x : '') + '</p></div>').join('') + '</div>'
+      + '<div class="cvk2-c"><div class="cvk2-h"><button data-ames="-1" ' + (st.ames === 0 ? 'disabled' : '') + ' aria-label="Mes anterior">' + svg('arrowL') + '</button><h3 class="serif">' + m + '</h3><button data-ames="1" ' + (st.ames === meses.length - 1 ? 'disabled' : '') + ' aria-label="Mes siguiente">' + svg('arrowR') + '</button></div><div class="cvk-w">' + ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'].map(x => '<b>' + x + '</b>').join('') + '</div><div class="cvk-g">' + c + '</div><a class="cvk2-p" href="' + PDF.calendario + '" target="_blank" rel="noopener">Descargar calendario anual</a></div></div></section>'; }
   let t = ''; for (let i = 0; i < off; i++) t += '<div class="cvq-e"></div>';
   for (let d = 1; d <= dias; d++) { const a = dd(d), sg = a.find(e => e.r[0] === e.r[1]), rg = a.find(e => e.r[0] !== e.r[1]);
     t += sg ? '<div class="cvq-t w"><b>' + d + '</b><span>' + sg.n + '</span></div>' : rg ? '<div class="cvq-t o ' + (rg.r[0] === d ? 'st' : '') + '"><b>' + d + '</b>' + (rg.r[0] === d ? '<span>' + rg.n + '</span>' : '') + '</div>' : '<div class="cvq-t"><b>' + d + '</b></div>'; }
