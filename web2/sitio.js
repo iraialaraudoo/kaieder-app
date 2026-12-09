@@ -494,9 +494,10 @@ function horResumen(r, s2) {
   if (!mapa.size) return '<em class="hrv">' + (r[s2].length ? 'No abre en esta temporada' : 'Solo en verano') + '</em>';
   const total = [...mapa.values()].flat().length;
   const etiqueta = idx => { const runs = []; idx.forEach(i => { const l = runs[runs.length - 1]; if (l && l[l.length - 1] === i - 1) l.push(i); else runs.push([i]); }); return runs.map(l => l.length === 1 ? NDIA[orden[l[0]]] : l.length === 2 ? NDIA[orden[l[0]]] + ' y ' + NDIA[orden[l[1]]] : NDIA[orden[l[0]]] + '–' + NDIA[orden[l[l.length - 1]]]).join(' y '); };
-  return [...mapa.entries()].map(([sig, idx]) => '<div class="hrl"><i>' + (mapa.size === 1 && total === 7 ? 'Todos los días' : etiqueta(idx)) + '</i><b>' + sig + '</b></div>').join('');
+  const abierto = s2 === 'inv' ? 6 : 7;
+  return [...mapa.entries()].map(([sig, idx]) => '<div class="hrl">' + (mapa.size === 1 && total === abierto ? '' : '<i>' + etiqueta(idx) + '</i>') + '<b>' + sig + '</b></div>').join('');
 }
-const horFila = (r, s2) => '<div class="hrr"><div class="hrn"><b>' + r.n + '</b>' + (r.s ? '<small>' + r.s + '</small>' : '') + '</div><div class="hrt">' + horResumen(r, s2) + '</div></div>';
+const horFila = (r, s2) => '<div class="hrr"><div class="hrn"><b>' + r.n + '</b>' + (r.s ? '<small>' + r.s + '</small>' : '') + (s2 === temporada(HOY) && estado(r).on ? '<span class="hon"><i></i>Abierto ahora</span>' : '') + '</div><div class="hrt">' + horResumen(r, s2) + '</div></div>';
 function horarios3() {
   const s2 = st.temp === 'Verano' ? 'ver' : 'inv';
   const cab = '<div class="stick"><div class="wrap hbar"><div class="seg">' + ['Invierno', 'Verano'].map(x => '<button class="' + (st.temp === x ? 'on' : '') + '" data-temp="' + x + '">' + x + '</button>').join('') + '</div><a class="btn g sm" style="color:var(--navy)" href="' + PDF.horarios + '" target="_blank" rel="noopener">PDF oficial de horarios ↗</a></div></div>';
@@ -504,7 +505,7 @@ function horarios3() {
   if (HOR === 'g') cuerpo = '<div class="wrap hgx" style="padding-top:24px">' + HGRP.map(([g, im, ids]) => '<section class="hcd reveal"><div class="hcdh"><img class="ph" src="' + im + '" alt=""><h3 class="serif">' + g + '</h3></div><div class="hcdl">' + ids.map(k => horFila(HORARIO_VIS[k], s2)).join('') + '</div></section>').join('') + '</div>';
   else if (HOR === 'h') cuerpo = '<div class="wrap" style="padding-top:24px">' + HGRP.map(([g, im, ids]) => '<section class="hbn reveal"><div class="hbnh"><img class="ph" src="' + im + '" alt=""><div><small>' + ids.length + ' espacios</small><h3 class="serif">' + g + '</h3></div></div><div class="hbnl">' + ids.map(k => horFila(HORARIO_VIS[k], s2)).join('') + '</div></section>').join('') + '</div>';
   else cuerpo = '<div class="wrap hts reveal" style="padding-top:24px"><div class="htn">' + HGRP.map(([g], i) => '<button class="' + (i ? '' : 'on') + '" data-hgr="' + i + '">' + g + '</button>').join('') + '</div><div class="htb"><div class="htf">' + HGRP.map(([g, im], i) => '<img class="ph ' + (i ? '' : 'on') + '" src="' + im + '" alt="">').join('') + '</div><div class="htl">' + HGRP.map(([g, im, ids], i) => '<div class="htp ' + (i ? '' : 'on') + '" data-hpan="' + i + '">' + ids.map(k => horFila(HORARIO_VIS[k], s2)).join('') + '</div>').join('') + '</div></div></div>';
-  return pageHead('Horarios del club', 'Horarios', 'Temporada de ' + st.temp.toLowerCase() + '. ' + (s2 === 'inv' ? 'Los lunes el club permanece cerrado, salvo festivos anunciados.' : 'Del fin de semana siguiente al 20 de junio al 15 de septiembre, y de Jueves Santo a la semana de Pascua.'), 'Horarios') + cab + cuerpo + '<div class="wrap">' + horNotas() + '</div>';
+  return pageHead('Horarios del club', 'Horarios', 'Temporada de ' + st.temp.toLowerCase() + '. ' + (s2 === 'inv' ? 'Los lunes el club permanece cerrado, salvo festivos anunciados.' : 'Del fin de semana siguiente al 20 de junio al 15 de septiembre, y de Jueves Santo a la semana de Pascua.'), 'Horarios') + cab + '<div class="wrap"><p class="hdia">' + (s2 === 'inv' ? 'Abierto de martes a domingo, salvo indicación en cada espacio.' : 'Abierto todos los días, salvo indicación en cada espacio.') + '</p></div>' + cuerpo + '<div class="wrap">' + horNotas() + '</div>';
 }
 function horarios2() {
   if (['g', 'h', 'i'].includes(HOR)) return horarios3();
@@ -830,6 +831,7 @@ const st = { ncat: 'Todas', nq: '', temp: esVerano(HOY) ? 'Verano' : 'Invierno',
   res: { day: 0, hora: null, pax: 2, zona: 'Comedor', done: null } };
 if (cerrado(HOY)) st.res.day = 1;
 if (/ctemp=v/.test(location.search)) st.ctemp = 'Verano 2026';
+if (/temp=v/.test(location.search)) st.temp = 'Verano';
 { const mi = Object.keys(CALENDARIO).indexOf(cap(MES[HOY.getMonth()])); st.ames = mi >= 0 ? mi : 1; st.hi = 0; }
 let lastPage = '';
 function render() {

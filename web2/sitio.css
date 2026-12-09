@@ -1518,3 +1518,7 @@ html.shot .vcap span:first-child{opacity:.92}
 .hbnh img,.hcdh img{position:absolute;inset:0}
 .hbn{margin-bottom:30px}
 .hgx{align-items:stretch}
+.hon{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;font-weight:700;color:var(--green);letter-spacing:.04em}
+.hon i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(31,122,72,.18)}
+.hdia{font-size:14.5px;color:var(--muted);margin:18px 0 -6px}
+.hcdl .hrl{justify-content:flex-start}
