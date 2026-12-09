@@ -101,7 +101,7 @@ const PICO = { 'Noticias': 'img/Terraza-toldo.jpg', 'Horarios': 'img/frontenis1.
 const plain = s => s.replace(/<[^>]+>/g, '');
 const pico = (img, title, eyebrow, crumb, sub, extra = '', bw = false) => `<div class="pico"><img class="ph ${bw ? 'bw' : ''}" src="${img}" alt=""><div class="pt"><div class="pe">${eyebrow}</div><h1>${plain(title)}</h1>${extra}</div></div>
   <div class="picob"><img src="img/logo.png" alt="Club Kai Eder"><b>CLUB KAI EDER</b><div class="crumbs"><a href="#/inicio">Inicio</a> / ${crumb}</div>${sub ? `<p class="sub">${sub}</p>` : ''}</div>`;
-const CUR = (/cur=([a-f])/.exec(location.search) || [, 'a'])[1];
+const CUR = (/cur=([a-i])/.exec(location.search) || [, 'g'])[1];
 const CAB = (/cab=([abc])/.exec(location.search) || [, 'c'])[1];
 const FOTOCAB = { 'Noticias': 'img/plentzia_ria.jpg', 'Horarios': 'img/piscina3.jpg', 'Cursillos': 'img/piscina2.jpg', 'Calendario': 'img/06_terraza.jpg', 'Contacto': 'img/plentzia_panorama.jpg' };
 const pageHeadA = (eyebrow, title, sub, crumb) => `<div class="wrap phead"><div class="crumbs"><a href="#/inicio">Inicio</a> / ${crumb}</div><div class="eyebrow or">${eyebrow}</div><h1 class="h1 serif" style="margin-top:10px">${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div>`;
@@ -505,7 +505,7 @@ P.cursillos = () => {
   const inv = st.ctemp.startsWith('Invierno');
   return pageHead('Escuela del club', 'Cursillos', 'Para niños y adultos, socios y no socios. Precios de socio; consulta en Administración el precio para no socios.', 'Cursillos') +
     `<div class="stick"><div class="wrap" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between">
-      <div class="seg">${temps.map(x => `<button class="${st.ctemp === x ? 'on' : ''}" data-ctemp="${x}">${x}</button>`).join('')}</div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="seg">${temps.map(x => `<button class="${st.ctemp === x ? 'on' : ''}" data-ctemp="${x}">${x}</button>`).join('')}</div>${['g', 'h', 'i'].includes(CUR) ? '<button class="btn g sm" style="color:var(--navy)" data-apu="x">Cómo apuntarse</button>' : ''}</div>
       <div class="chips">${['Todos', 'Niños', 'Adultos'].map(x => `<button class="chip ${st.cedad === x ? 'on' : ''}" data-cedad="${x}">${x === 'Todos' ? 'Todas las edades' : x}</button>`).join('')}</div></div>
       <div class="wrap chips" style="margin-top:8px">${tipos.map(x => `<button class="chip sm ${st.ctipo === x ? 'on' : ''}" data-ctipo="${x}">${x}</button>`).join('')}</div></div>` + curBody(grupos, inv);
 };
@@ -557,9 +557,30 @@ function curF(grupos, inv) {
           <div class="cixp"><span>Precio de socio</span><b>${c.p}</b><small>${c.pu}</small></div>${c.p2 ? `<p class="muted">También: ${c.p2}</p>` : ''}</div></details>`).join('')}
     </section>`).join('')}</div>`;
 }
+/* G / H / I · compactos, con "Cómo apuntarse" aparte en un panel */
+const curModal = inv => `<div class="apum" id="apum"><div class="apub" data-apu="x"></div><div class="apuc"><button class="apuk" data-apu="x" aria-label="Cerrar">×</button>${apuntarse(inv, 0)}</div></div>`;
+const curLista = c => `<details class="cmgd"><summary><b>${c.n}</b><span>${c.ed} · ${c.fr}</span><i>${svg('arrowR')}</i></summary>
+  <div class="cmgb"><div class="wk">${DSEM.map(d => `<span class="${c.dias.includes(d) ? 'on' : ''}">${d}</span>`).join('')}</div>
+    <p><b>${c.h}</b></p>${c.det ? `<ul>${c.det.map(d => `<li>${d}</li>`).join('')}</ul>` : ''}
+    <div class="cmgp"><span>Precio de socio</span><b>${c.p}</b><small>${c.pu}</small></div>${c.p2 ? `<p class="muted">También: ${c.p2}</p>` : ''}</div></details>`;
+function curG(grupos, inv, arco) {
+  return `<div class="cgx">${Object.entries(grupos).map(([tp, cs], i) => `<section class="cmc ${i % 2 ? 'r' : ''} reveal"><div class="wrap cmcw">
+    <figure class="cmcf ${arco ? 'arco' : ''}"><img class="ph" src="${TIPOFOTO[tp][0]}" alt="${tp}" loading="lazy"></figure>
+    <div class="cmcx"><div class="cmgn">0${i + 1}</div><h2 class="serif">${tp}</h2><p class="lead">${TIPOFOTO[tp][1]}</p><div class="cmgl">${cs.map(curLista).join('')}</div></div></div></section>`).join('')}</div>
+    <div class="wrap"><p class="cpie">¿Quieres apuntarte? <button data-apu="x">Cómo apuntarse</button></p></div>${curModal(inv)}`;
+}
+function curH(grupos, inv) {
+  return `<div class="wrap" style="padding-top:12px;padding-bottom:30px">${Object.entries(grupos).map(([tp, cs], i) => `<section class="chs reveal">
+    <div class="chsh"><img class="ph" src="${TIPOFOTO[tp][0]}" alt="" loading="lazy"><div><small>0${i + 1}</small><b>${tp}</b><span>${TIPOFOTO[tp][1]}</span></div></div>
+    <div class="chsl">${cs.map(curLista).join('')}</div></section>`).join('')}
+    <p class="cpie">¿Quieres apuntarte? <button data-apu="x">Cómo apuntarse</button></p></div>${curModal(inv)}`;
+}
 function curBody(grupos, inv) {
   const nada = '<p class="muted" style="padding:40px 0">No hay cursillos con este filtro.</p>';
   if (!Object.keys(grupos).length) return '<div class="wrap">' + nada + '</div>';
+  if (CUR === 'g') return curG(grupos, inv, false);
+  if (CUR === 'i') return curG(grupos, inv, true);
+  if (CUR === 'h') return curH(grupos, inv);
   if (CUR === 'd') return curD(grupos, inv);
   if (CUR === 'e') return curE(grupos, inv);
   if (CUR === 'f') return curF(grupos, inv);
@@ -804,6 +825,8 @@ document.addEventListener('click', e => {
   if (ad) { const tg = $('#ae-' + ad.dataset.adia), L = $('#alist'); if (tg) { if (L.scrollHeight > L.clientHeight + 4) L.scrollTo({ top: tg.offsetTop - 6, behavior: 'smooth' }); else tg.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.querySelectorAll('.ae.flash').forEach(x => x.classList.remove('flash')); tg.classList.add('flash'); } return; }
   const hi = e.target.closest('[data-hi]');
   if (hi) { const n = HISTORIA.hitos.length; st.hi = Math.max(0, Math.min(n - 1, +hi.dataset.hi)); return render(); }
+  const ap = e.target.closest('[data-apu]');
+  if (ap) { $('#apum')?.classList.toggle('open'); return; }
   const cm = e.target.closest('[data-cmo]');
   if (cm) { const el = cm.closest('.cmoi') || cm; el.classList.toggle('open'); return; }
   const rt = e.target.closest('[data-rtab]');

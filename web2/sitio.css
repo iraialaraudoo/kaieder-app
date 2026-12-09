@@ -1351,3 +1351,36 @@ html.shot .vcap span:first-child{opacity:.92}
 @media (max-width:1100px){.cmo{grid-template-columns:1fr 1fr}}
 @media (max-width:900px){.cmgw{grid-template-columns:1fr;gap:26px}.cmg.r .cmgf{order:0}.cmgf{height:280px}.cmgx h2{font-size:34px}.cmo{grid-template-columns:1fr}.cixd summary{grid-template-columns:36px 1fr auto;gap:10px}.cixd summary>span,.cixd em{display:none}.cixx{padding-left:6px}}
 .cix{padding:0;margin-top:50px}
+/* ===== Cursillos · G/H/I compactos ===== */
+.cgx{padding-top:10px}
+.cmc{padding:34px 0}
+.cmc:nth-child(odd){background:#fff}
+.cmcw{display:grid;grid-template-columns:300px 1fr;gap:56px;align-items:center;max-width:1000px}
+.cmc.r .cmcw{grid-template-columns:1fr 300px}
+.cmc.r .cmcf{order:2}
+.cmcf{height:300px;border-radius:22px;overflow:hidden;margin:0}
+.cmcf.arco{border-radius:999px 999px 22px 22px;height:340px}
+.cmcx h2{font-size:38px;color:var(--navy);margin-top:6px;line-height:1}
+.cmcx .lead{color:var(--muted);font-size:16px;margin-top:8px}
+.cmcx .cmgl{margin-top:18px;border-top:1px solid var(--line)}
+.cmcx .cmgd summary{padding:12px 0}
+.cmcx .cmgd b{font-size:21px}
+.cpie{text-align:center;margin:30px 0 70px;color:var(--muted);font-size:15px}
+.cpie button{color:var(--orange);font-weight:700;border-bottom:1px solid currentColor;margin-left:6px}
+.chs{margin-top:34px}
+.chsh{display:flex;align-items:center;gap:22px;padding-bottom:14px;border-bottom:2px solid var(--navy)}
+.chsh img{width:84px;height:84px;border-radius:50%;flex:none}
+.chsh small{font-family:'Roboto Condensed',sans-serif;letter-spacing:.3em;font-size:12px;color:var(--orange);font-weight:700}
+.chsh b{display:block;font-family:'Roboto Condensed',sans-serif;text-transform:uppercase;letter-spacing:.24em;font-size:24px;font-weight:300;color:var(--navy);margin-top:2px}
+.chsh span{display:block;color:var(--muted);font-size:14.5px;margin-top:2px}
+.chsl{display:grid;grid-template-columns:1fr 1fr;column-gap:50px}
+.chsl .cmgd summary{padding:13px 0}
+/* panel "Cómo apuntarse" */
+.apum{position:fixed;inset:0;z-index:70;display:none;place-items:center;padding:20px}
+.apum.open{display:grid}
+.apub{position:absolute;inset:0;background:rgba(8,30,60,.6)}
+.apuc{position:relative;max-width:820px;width:100%;max-height:90vh;overflow:auto;border-radius:26px;animation:yf .35s ease both}
+.apuc .apu{margin:0;border-radius:26px}
+.apuk{position:absolute;right:14px;top:10px;z-index:2;width:40px;height:40px;font-size:28px;color:var(--navy)}
+@media (max-width:900px){.cmcw,.cmc.r .cmcw{grid-template-columns:1fr;gap:20px}.cmc.r .cmcf{order:0}.cmcf,.cmcf.arco{height:210px}.chsl{grid-template-columns:1fr}.apuc{border-radius:20px}}
+.chs{padding:0}
