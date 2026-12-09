@@ -779,11 +779,44 @@ function curBody(grupos, inv) {
   </div>`;
 }
 
-const CALV = (/calv=([a-c])/.exec(location.search) || [, 'a'])[1];
+const CALV = (/calv=([a-f])/.exec(location.search) || [, 'a'])[1];
 const CALFOTO = { Fiesta: 'img/Terraza-toldo.jpg', Concurso: 'img/Txoko_asador.jpg', Campeonato: 'img/deportes_tenis_tenis3.jpg', Música: 'img/Terraza-toldo.jpg', Club: 'img/historiaclub_50-ANIVERSARIO-CLUB.jpg' };
 const calRow = (m, [d, n, ty, x]) => { const r = rango(d); return '<div class="cvr"><div class="cvd">' + (r ? '<b>' + r[0] + '</b><small>' + (r[0] !== r[1] ? 'al ' + r[1] : m.slice(0, 3)) + '</small>' : '<b>—</b><small>por fijar</small>') + '</div><div class="cvt"><small>' + ty + '</small><h4 class="serif">' + n + '</h4>' + (x ? '<p>' + x + '</p>' : '') + '</div></div>'; };
+const CVL = Object.entries(CALENDARIO).flatMap(([m, es]) => es.map(e => ({ m, d: e[0], n: e[1], ty: e[2], x: e[3], r: rango(e[0]) })));
+CVL.forEach((e, i) => e.i = i);
+const CVOFF = { Junio: 0, Julio: 30, Agosto: 61, Septiembre: 92 }, CVLEN = { Junio: 30, Julio: 31, Agosto: 31, Septiembre: 30 };
+const cvDet = e => '<div class="cvdi"><div class="cvdd"><b>' + (e.r ? e.r[0] : '—') + '</b><small>' + (e.r && e.r[0] !== e.r[1] ? 'al ' + e.r[1] + ' ' : '') + e.m.slice(0, 3) + '</small></div><div><small>' + e.ty + '</small><h3 class="serif">' + e.n + '</h3>' + (e.x ? '<p>' + e.x + '</p>' : '') + '</div></div>';
+function cvDia() {
+  const meses = Object.keys(CALENDARIO), m = meses[st.ames], mn = MESNUM[m], first = new Date(2026, mn - 1, 1), dias = new Date(2026, mn, 0).getDate(), off = (first.getDay() + 6) % 7;
+  const evs = CVL.filter(e => e.m === m);
+  let cells = ''; for (let i = 0; i < off; i++) cells += '<div class="cgx"></div>';
+  for (let d = 1; d <= dias; d++) {
+    const dd = evs.filter(e => e.r && e.r[0] <= d && d <= e.r[1]);
+    cells += '<div class="cg ' + (dd.some(e => e.r[0] === e.r[1]) ? 'has' : '') + (dd.some(e => e.r[0] !== e.r[1]) ? ' cin' : '') + '"><b>' + d + '</b>' + dd.map(e => e.r[0] === e.r[1] ? '<i class="cge">' + e.n + '</i>' : e.r[0] === d ? '<i class="cge rg">' + e.n + ' <u>hasta el ' + e.r[1] + '</u></i>' : '').join('') + '</div>';
+  }
+  const sin = evs.filter(e => !e.r);
+  return '<div class="stick"><div class="wrap cbar2"><div class="seg">' + meses.map((x, k) => '<button class="' + (st.ames === k ? 'on' : '') + '" data-amesi="' + k + '">' + x + '</button>').join('') + '</div></div></div>'
+    + '<div class="wrap cgw reveal"><div class="cgh"><b class="serif">' + m + ' 2026</b><a href="' + PDF.calendario + '" target="_blank" rel="noopener">Descargar calendario anual</a></div><div class="cgs">' + ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(x => '<span>' + x + '</span>').join('') + '</div><div class="cgg">' + cells + '</div>'
+    + (sin.length ? '<p class="cgn"><b>Fecha por fijar:</b> ' + sin.map(e => e.n).join(' · ') + '</p>' : '') + '</div>';
+}
+function cvLinea(filas) {
+  const lanes = (evs) => { const L = []; evs.filter(e => e.r && e.r[0] !== e.r[1]).sort((a, b) => a.a - b.a).forEach(e => { let k = L.findIndex(end => end <= e.a); if (k < 0) { k = L.length; L.push(0); } L[k] = e.a + e.len; e.lane = k; }); return L.length; };
+  const cur = CVL.find(e => e.i === st.cvsel) || CVL.find(e => e.r);
+  const body = filas.map(f => {
+    const evs = CVL.filter(e => e.r && e.a >= f.from && e.a < f.from + f.len), nl = lanes(evs);
+    const x = e => ((e.a - f.from) / f.len * 100).toFixed(3) + '%';
+    return '<div class="cvl-row ' + (f.label ? 'lab' : '') + '">' + (f.label ? '<h4 class="serif">' + f.label + '</h4>' : '') + '<div class="cvl-ax" style="height:' + (46 + nl * 32) + 'px">'
+      + (f.ticks || []).map(t => '<span class="cvl-t" style="left:' + (t[0] / f.len * 100) + '%">' + t[1] + '</span>').join('')
+      + evs.map(e => e.r[0] === e.r[1] ? '<button class="cvl-p ' + (e.i === cur.i ? 'on' : '') + '" data-cvsel="' + e.i + '" title="' + e.n + '" style="left:' + x(e) + '">' + (f.dayNum ? e.r[0] : '') + '</button>' : '<button class="cvl-b ' + (e.i === cur.i ? 'on' : '') + '" data-cvsel="' + e.i + '" title="' + e.n + '" style="left:' + x(e) + ';width:' + (e.len / f.len * 100) + '%;top:' + (44 + e.lane * 32) + 'px">' + (f.names ? e.n : '') + '</button>').join('') + '</div></div>';
+  }).join('');
+  return '<div class="wrap cvlw reveal"><div class="cvl">' + body + '</div><div class="cvdet" id="cvdet">' + cvDet(cur) + '</div>' + (CVL.some(e => !e.r) ? '<p class="cgn"><b>Fecha por fijar:</b> ' + CVL.filter(e => !e.r).map(e => e.n).join(' · ') + '</p>' : '') + '</div>';
+}
 function calendarioCuerpo() {
   const meses = Object.keys(CALENDARIO);
+  CVL.forEach(e => { if (e.r) { e.a = CVOFF[e.m] + e.r[0] - 1; e.len = e.r[1] - e.r[0] + 1; } });
+  if (CALV === 'd') return cvDia();
+  if (CALV === 'e') return cvLinea([{ from: 0, len: 122, ticks: [[0, 'Junio'], [30, 'Julio'], [61, 'Agosto'], [92, 'Septiembre']] }]);
+  if (CALV === 'f') return cvLinea(meses.map(m => ({ from: CVOFF[m], len: CVLEN[m], label: m, dayNum: true, names: true, ticks: [] })));
   if (CALV === 'b') return '<div class="wrap cvb reveal">' + meses.map(m => '<section class="cvc"><header><b class="serif">' + m + '</b><small>' + CALENDARIO[m].length + (CALENDARIO[m].length === 1 ? ' cita' : ' citas') + '</small></header>' + CALENDARIO[m].map(e => calRow(m, e)).join('') + '</section>').join('') + '</div>';
   if (CALV === 'c') {
     const DEST = ['Cóctel de bienvenida al verano 2026', 'Sardinada y txistorrada', 'Comida homenaje a los socios fundadores · 50 años', 'Cóctel de despedida del verano'];
@@ -1013,6 +1046,8 @@ document.addEventListener('click', e => {
   if (an) { e.preventDefault(); const t = $('#ct-' + an.dataset.ctan); if (t) scrollTo({ top: t.getBoundingClientRect().top + scrollY - 150, behavior: 'smooth' }); return; }
   const nm = e.target.closest('[data-nmes]');
   if (nm) { st.nmes = +nm.dataset.nmes; $('#nres').innerHTML = noticiasLista(); reveals(); return; }
+  const cs = e.target.closest('[data-cvsel]');
+  if (cs) { st.cvsel = +cs.dataset.cvsel; document.querySelectorAll('[data-cvsel]').forEach(x => x.classList.toggle('on', +x.dataset.cvsel === st.cvsel)); $('#cvdet').innerHTML = cvDet(CVL[st.cvsel]); return; }
   const hg = e.target.closest('[data-hgr]');
   if (hg) { const i = +hg.dataset.hgr; document.querySelectorAll('[data-hgr]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('[data-hpan]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('.htf img').forEach((x, j) => x.classList.toggle('on', j === i)); return; }
   const ap = e.target.closest('[data-apu]');
