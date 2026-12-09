@@ -558,7 +558,7 @@ const insAll = x => INSTALACIONES[x.key].grupos.flatMap(g => g[1]);
 const insFoto = it => it.img ? it.img : null;
 const insGal = () => '<section class="igal" id="sec-galeria"><div class="head reveal"><div><div class="eyebrow or">04 · Galería</div><h2 class="h2 serif" style="margin-top:10px">El club <em>en imágenes</em></h2></div>' + arrows('gal') + '</div><div class="car strip" id="car-gal">' + GALERIA.map((src, i) => '<button class="gph" data-lb="gal" data-i="' + i + '"><img class="ph" src="' + src + '" alt="" loading="lazy"></button>').join('') + '</div></section>';
 const insHead = () => pageHead('Club Kai Eder', 'Instalaciones', 'Dos piscinas, tenis, pádel, frontones, gimnasio, txokos, restaurante y mucho más, frente a la ría de Plentzia.', 'Instalaciones');
-const INSMAL = ['Dos txokos', 'Zona de recreo infantil', 'Sala infantil'];
+const INSMAL = ['Dos txokos', 'Zona de recreo infantil', 'Sala infantil', 'Pista polideportiva', 'Frontón descubierto'];
 const insFotos = () => ISEC.flatMap(x => insAll(x).filter(it => it.img && !INSMAL.includes(it.n)).map(it => Object.assign({ sec: x.t }, it)));
 const insSin = () => ISEC.map(x => '<p class="ic-o"><b>' + x.t + '</b> ' + insAll(x).filter(it => !it.img).map(it => it.n).join(' · ') + '</p>').filter((p, i) => insAll(ISEC[i]).some(it => !it.img)).join('');
 /* plano del club sobre la ortofoto: posiciones estimadas */
@@ -575,23 +575,33 @@ const insPunto = ([px, py]) => { const W = 512 * Math.pow(2, 18), c = CLUBXY, ra
   return [x / W * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * y0 / W))) / rad]; };
 let INSMAP = null;
 const insDato = n => INSTALACIONES.Deportes.grupos[0][1].find(it => it.n === n);
+const INSCORTO = ['Piscinas', 'Tenis', 'Pádel', 'Polideportiva', 'Frontón cubierto', 'Frontón descubierto'];
+const INSVISTA = {
+  Deportes: [['img/piscina3.jpg', 'Dos piscinas descubiertas'], ['img/dron_1.png', 'Pistas y piscinas, desde la ría'], ['img/tenis2.jpg', 'Dos pistas de tenis'], ['img/07-padel-27042023.jpg', 'Pista de pádel'], ['img/dron_4.png', 'Piscinas, frontones y playa'], ['img/frontenis1.jpg', 'Frontón cubierto']],
+  'Espacio social': [['img/Terraza-ria.jpg', 'Terraza principal'], ['img/Comedor.jpg', 'Restaurante'], ['img/Cafeteria_1.jpg', 'Cafetería'], ['img/06_terraza.jpg', 'Terraza sobre la ría']],
+  Servicios: [['img/Barra.jpg', 'Cafetería'], ['img/Comedor.jpg', 'Restaurante'], ['img/Txoko_asador.jpg', 'Txokos y asador']]
+};
+const INSTXT = { Deportes: ['Espacios deportivos', 'Deporte <em>todo el año</em>'], 'Espacio social': ['Espacio social', 'Terrazas, salones <em>y txokos</em>'], Servicios: ['Servicios', 'Todo lo que <em>el club te ofrece</em>'] };
 function insG() {
-  const its = insFotos();
   return '<section class="ig"><div class="ig-map" id="ig-map"></div><div class="ig-ph"><img class="ph nit" src="img/historiaclub_11_club_aire.jpg" alt=""></div>'
     + '<div class="ig-t"><small>Club Kai Eder · Plentzia</small><h1>Instalaciones</h1></div>'
-    + '<aside class="ig-l"><b>El club, desde el aire</b><ol>' + INSPX.map((x, i) => '<li><button data-igp="' + i + '"><i>' + (i + 1) + '</i><span>' + x.n + '</span></button></li>').join('') + '</ol><button class="ig-all" data-igp="-1">Ver todo el club</button></aside>'
-    + '<div class="ig-c" id="ig-c"></div><div class="dattr">Ortofoto PNOA © Instituto Geográfico Nacional · posiciones aproximadas</div></section>'
-    + '<div class="wrap id-t reveal"><div><small>Recorre el club</small><h2 class="serif">Cada espacio, <em>de cerca</em></h2></div>' + arrows('idt') + '</div>'
-    + '<div class="id-cw"><div class="car strip id-c" id="car-idt">' + its.map(it => '<article class="id-k"><img class="ph" src="' + it.img + '" alt="" loading="lazy"><div><small>' + it.sec + '</small><h4 class="serif">' + it.n + '</h4><p>' + it.s + '</p></div></article>').join('') + '</div></div>'
+    + '<div class="ig-c" id="ig-c"></div>'
+    + '<div class="ig-b"><span>El club, desde el aire</span><div>' + INSCORTO.map((n, i) => '<button data-igp="' + i + '"><i>' + (i + 1) + '</i>' + n + '</button>').join('') + '</div><a href="#/instalaciones" data-scroll="ig-mas">Y mucho más <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9l6 6 6-6"/></svg></a></div>'
+    + '<div class="dattr">Ortofoto PNOA © Instituto Geográfico Nacional · posiciones aproximadas</div></section><span id="ig-mas"></span>'
+    + ISEC.map((x, i) => { const its = insAll(x), con = its.filter(it => it.img && !INSMAL.includes(it.n)), sin = its.filter(it => !it.img || INSMAL.includes(it.n)), vista = INSVISTA[x.key], id = 'co' + i;
+      return '<section class="co" id="sec-' + x.k + '"><div class="wrap co-o reveal"><div class="co-t"><small>' + INSTXT[x.key][0] + '</small><h2 class="serif">' + INSTXT[x.key][1] + '</h2><p>' + INSTALACIONES[x.key].intro + '</p><div class="co-a">' + arrows(id) + '<span class="iscnt" id="cnt-' + id + '">1 / ' + vista.length + '</span></div></div>'
+        + '<div class="car co-c" id="car-' + id + '">' + vista.map(([im, n]) => '<figure class="panel cin"><img class="ph" src="' + im + '" alt="' + n + '" loading="lazy"><figcaption>' + n + '</figcaption></figure>').join('') + '</div></div>'
+        + '<div class="wrap co-g reveal">' + con.map(it => '<a class="co-s" href="#/instalaciones"><div class="cin"><img class="ph" src="' + it.img + '" alt="" loading="lazy"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></i></div><b>' + it.n + '</b><span>' + it.s + '</span></a>').join('') + '</div>'
+        + (sin.length ? '<div class="wrap co-y reveal"><b>Y además</b>' + sin.map(it => '<span>' + it.n + '<em>' + it.s + '</em></span>').join('') + '</div>' : '') + '</section>'; }).join('')
     + '<section class="ie-b reveal"><img class="ph nit" src="img/tenis2.jpg" alt=""><div class="wrap"><small>Para socios</small><h2 class="serif">Reserva tu pista<br>desde la app del club</h2><p>Pistas, txokos y mucho más, a un toque.</p><a class="btn o" href="#/socio">Hazte socio</a></div></section>'
-    + '<div class="wrap" style="padding-bottom:40px">' + insSin() + insGal() + '</div>';
+    + '<div class="wrap" style="padding-bottom:40px">' + insGal() + '</div>';
 }
 function insMapa() {
   const el = $('#ig-map'); if (!el || !window.maplibregl) return;
   const forzar = /dron/.test(location.search);
   if (!forzar && (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('shot'))) return;
   try {
-    const pad = () => ({ left: innerWidth > 900 ? 330 : 0, right: 0, top: 0, bottom: 0 });
+    const pad = () => ({ left: 0, right: 0, top: 0, bottom: 0 });
     const VIS = { center: CLUBXY, zoom: 17.4, pitch: 52, bearing: -28 };
     const map = INSMAP = new maplibregl.Map({ container: el, interactive: false, attributionControl: false, fadeDuration: 0, maxPitch: 80, ...VIS, padding: pad(),
       style: { version: 8, sources: { pnoa: { type: 'raster', tileSize: 256, maxzoom: 19, tiles: ['https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&Format=image/jpeg&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}'] }, dem: { type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 14, tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'] } },
@@ -604,10 +614,10 @@ function insMapa() {
 function insIr(i) {
   document.querySelectorAll('[data-igp]').forEach(b => b.classList.toggle('on', +b.dataset.igp === i));
   const c = $('#ig-c'); if (!c) return;
-  if (i < 0) { c.classList.remove('on'); if (INSMAP) INSMAP.easeTo({ center: CLUBXY, zoom: 17.4, pitch: 52, bearing: -28, padding: { left: innerWidth > 900 ? 330 : 0, right: 0, top: 0, bottom: 0 }, duration: 2200 }); return; }
+  if (i < 0) { c.classList.remove('on'); if (INSMAP) INSMAP.easeTo({ center: CLUBXY, zoom: 17.4, pitch: 52, bearing: -28, padding: { left: 0, right: 0, top: 0, bottom: 0 }, duration: 2200 }); return; }
   const d = insDato(INSPX[i].n);
-  c.innerHTML = '<img class="ph nit" src="' + d.img + '" alt=""><div><small>0' + (i + 1) + ' · Deporte</small><h3 class="serif">' + d.n + '</h3><p>' + d.s + '</p></div>'; c.classList.add('on');
-  if (INSMAP) INSMAP.easeTo({ center: insPunto(INSPX[i].p[0]), zoom: 19, pitch: 55, bearing: (i * 70 - 30) % 360, padding: { left: innerWidth > 900 ? 330 : 0, right: 0, top: 0, bottom: 0 }, duration: 2600 });
+  c.innerHTML = '<img class="ph nit" src="' + (INSMAL.includes(d.n) ? 'img/dron_1.png' : d.img) + '" alt=""><div><small>0' + (i + 1) + ' · Deporte</small><h3 class="serif">' + d.n + '</h3><p>' + d.s + '</p></div>'; c.classList.add('on');
+  if (INSMAP) INSMAP.easeTo({ center: insPunto(INSPX[i].p[0]), zoom: 19, pitch: 55, bearing: (i * 70 - 30) % 360, padding: { left: 0, right: 0, top: 0, bottom: 0 }, duration: 2600 });
 }
 function insD() {
   const its = insFotos();

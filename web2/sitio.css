@@ -2107,7 +2107,7 @@ img.nit{filter:url(#nitido) contrast(1.06) saturate(1.1)}
 .if-h .wrap{width:100%}
 
 /* Instalaciones G: plano del club con el dron */
-.ig{position:relative;height:calc(100vh - 80px);min-height:640px;overflow:hidden;background:#1f5574;color:#fff}
+.ig{position:relative;height:min(calc(100vh - 80px),820px);min-height:640px;overflow:hidden;background:#1f5574;color:#fff}
 .ig-map,.ig-ph{position:absolute;inset:0}.ig-ph img{width:100%;height:100%;object-fit:cover}
 .ig.live .ig-ph{opacity:0;pointer-events:none;transition:opacity 1s}
 .ig::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,36,70,.55),rgba(10,36,70,0) 35%,rgba(10,36,70,0) 70%,rgba(10,36,70,.45))}
@@ -2132,3 +2132,39 @@ img.nit{filter:url(#nitido) contrast(1.06) saturate(1.1)}
 .ig-c h3{font-weight:400;font-size:28px;margin:4px 0 4px}.ig-c p{margin:0;color:var(--muted);font-size:15px}
 .ig .dattr{z-index:4}
 @media (max-width:900px){.ig-l{left:12px;right:12px;width:auto;bottom:12px}.ig-l ol{display:flex;flex-wrap:wrap}.ig-l li{flex:1 1 45%}.ig-c{display:none}}
+
+/* Instalaciones G v2: barra discreta + overview estilo LORA + tratamiento cinematográfico */
+.ig-b{position:absolute;z-index:4;left:0;right:0;bottom:0;display:flex;align-items:center;gap:20px;padding:14px max(24px,calc((100vw - 1200px)/2));background:linear-gradient(0deg,rgba(10,36,70,.78),rgba(10,36,70,0))}
+.ig-b>span{font:500 12px 'Roboto Condensed',sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#FFD2BF;white-space:nowrap}
+.ig-b div{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.ig-b div button{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;font:500 12.5px Inter,sans-serif;padding:5px 12px 5px 6px;border-radius:99px;cursor:pointer;backdrop-filter:blur(6px)}
+.ig-b div button i{width:20px;height:20px;border-radius:50%;background:var(--orange);display:grid;place-items:center;font:600 11px Inter,sans-serif;font-style:normal}
+.ig-b div button:hover,.ig-b div button.on{background:#fff;color:var(--navy)}
+.ig-b>a{display:flex;align-items:center;gap:6px;color:#fff;font:600 14px Inter,sans-serif;white-space:nowrap;border-bottom:1.5px solid var(--orange);padding-bottom:2px}
+.ig-b>a svg{width:18px;height:18px}
+.ig-c{bottom:80px}
+.co{padding:0;margin-top:90px}
+.co-o{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:center}
+.co-t small{font:500 13px 'Roboto Condensed',sans-serif;letter-spacing:.26em;text-transform:uppercase;color:var(--orange)}
+.co-t h2{font-weight:400;font-size:56px;line-height:1.02;color:var(--navy);margin:10px 0 16px}.co-t h2 em{font-style:italic}
+.co-t p{color:var(--muted);line-height:1.6;margin:0 0 24px}
+.co-a{display:flex;align-items:center;gap:18px}.co-a .iscnt{color:var(--muted);font-size:14px}
+.co-c{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px}
+.co-c figure{position:relative;flex:0 0 100%;height:460px;margin:0;border-radius:20px;overflow:hidden;scroll-snap-align:start}
+.co-c img{width:100%;height:100%;object-fit:cover}
+.co-c figcaption{position:absolute;left:20px;bottom:18px;z-index:3;background:rgba(255,255,255,.93);color:var(--navy);font:600 14px Inter,sans-serif;padding:8px 16px;border-radius:99px}
+.co-g{display:grid;grid-template-columns:repeat(4,1fr);gap:26px 18px;padding-top:50px}
+.co-s{display:block}.co-s .cin{height:190px;border-radius:16px;margin-bottom:10px}
+.co-s .cin img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.co-s:hover img{transform:scale(1.06)}
+.co-s i{position:absolute;right:10px;bottom:10px;z-index:3;width:30px;height:30px;border-radius:50%;background:rgba(10,36,70,.7);color:#fff;display:grid;place-items:center}.co-s i svg{width:14px;height:14px}
+.co-s b{display:block;font:400 21px 'DM Serif Display',serif;color:var(--navy)}.co-s span{font-size:13.5px;color:var(--muted)}
+.co-y{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding-top:26px}
+.co-y b{color:var(--navy);margin-right:6px;font-size:14px}
+.co-y span{background:#EAE2D3;color:var(--navy);font-size:13px;padding:6px 12px;border-radius:99px}.co-y em{font-style:normal;opacity:.6;margin-left:6px}
+/* tratamiento cinematográfico: luz cálida, viñeta y grano */
+.cin{position:relative;overflow:hidden}
+.cin img{filter:url(#nitido) contrast(1.12) saturate(1.12) sepia(.1) brightness(.97)}
+.cin::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(120% 90% at 78% 8%,rgba(255,196,120,.28),rgba(255,196,120,0) 55%),radial-gradient(110% 100% at 50% 50%,rgba(0,0,0,0) 55%,rgba(8,30,60,.5));mix-blend-mode:soft-light}
+.cin::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.22;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.4 -.2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.co-c figure.cin::after,.co-c figure.cin::before{z-index:2}
+@media (max-width:900px){.ig-b{flex-wrap:wrap;gap:8px}.ig-b>span{display:none}.co-o{grid-template-columns:1fr}.co-t h2{font-size:38px}.co-g{grid-template-columns:1fr 1fr}.co-c figure{height:300px}}
