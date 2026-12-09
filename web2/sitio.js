@@ -596,7 +596,7 @@ function insHero() {
 const INSDEF = { Deportes: 'img/dron_1.png', 'Espacio social': 'img/Terraza-ria.jpg', Servicios: 'img/Terraza-ria-1.jpg' };
 const insLista = x => insAll(x).map(it => '<li><b>' + it.n + '</b><span>' + it.s + '</span></li>').join('');
 function insH() {
-  return ISEC.map((x, i) => '<section class="ih" id="sec-' + x.k + '"><img class="ph" src="' + INSDEF[x.key] + '" alt="" loading="lazy"><div class="ih-s"></div><div class="wrap ih-w reveal"><small>0' + (i + 1) + ' · ' + INSTXT[x.key][0] + '</small><h2 class="serif">' + INSTXT[x.key][1] + '</h2><p>' + INSTALACIONES[x.key].intro + '</p><ul>' + insLista(x) + '</ul></div></section>').join('')
+  return ISEC.map((x, i) => '<section class="ih" id="sec-' + x.k + '"><img class="ph" src="' + INSDEF[x.key] + '" alt="" loading="lazy"><div class="ih-s"></div><div class="wrap ih-w reveal"><small>0' + (i + 1) + ' · ' + INSTXT[x.key][0] + '</small><h2 class="serif">' + INSTXT[x.key][1] + '</h2><p>' + INSTALACIONES[x.key].intro + '</p><div class="ih-p">' + INSVISTA[x.key].filter(v => !/.png$/.test(v[0])).slice(0, 4).map(([im, n]) => '<figure class="cin"><img class="ph" src="' + im + '" alt="' + n + '" loading="lazy"><figcaption>' + n + '</figcaption></figure>').join('') + '</div><ul>' + insLista(x) + '</ul></div></section>').join('')
     + insCierre();
 }
 const insCierre = () => '<section class="ie-b reveal"><img class="ph nit" src="img/tenis2.jpg" alt=""><div class="wrap"><small>Para socios</small><h2 class="serif">Reserva tu pista<br>desde la app del club</h2><p>Pistas, txokos y mucho más, a un toque.</p><a class="btn o" href="#/socio">Hazte socio</a></div></section><div class="wrap" style="padding-bottom:40px">' + insGal() + '</div>';
