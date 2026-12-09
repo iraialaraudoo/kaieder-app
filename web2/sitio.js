@@ -779,13 +779,34 @@ function curBody(grupos, inv) {
   </div>`;
 }
 
-const CALV = (/calv=([a-f])/.exec(location.search) || [, 'a'])[1];
+const CALV = (/calv=([a-l])/.exec(location.search) || [, 'a'])[1];
 const CALFOTO = { Fiesta: 'img/Terraza-toldo.jpg', Concurso: 'img/Txoko_asador.jpg', Campeonato: 'img/deportes_tenis_tenis3.jpg', Música: 'img/Terraza-toldo.jpg', Club: 'img/historiaclub_50-ANIVERSARIO-CLUB.jpg' };
 const calRow = (m, [d, n, ty, x]) => { const r = rango(d); return '<div class="cvr"><div class="cvd">' + (r ? '<b>' + r[0] + '</b><small>' + (r[0] !== r[1] ? 'al ' + r[1] : m.slice(0, 3)) + '</small>' : '<b>—</b><small>por fijar</small>') + '</div><div class="cvt"><small>' + ty + '</small><h4 class="serif">' + n + '</h4>' + (x ? '<p>' + x + '</p>' : '') + '</div></div>'; };
 const CVL = Object.entries(CALENDARIO).flatMap(([m, es]) => es.map(e => ({ m, d: e[0], n: e[1], ty: e[2], x: e[3], r: rango(e[0]) })));
 CVL.forEach((e, i) => e.i = i);
 const CVOFF = { Junio: 0, Julio: 30, Agosto: 61, Septiembre: 92 }, CVLEN = { Junio: 30, Julio: 31, Agosto: 31, Septiembre: 30 };
 const cvDet = e => '<div class="cvdi"><div class="cvdd"><b>' + (e.r ? e.r[0] : '—') + '</b><small>' + (e.r && e.r[0] !== e.r[1] ? 'al ' + e.r[1] + ' ' : '') + e.m.slice(0, 3) + '</small></div><div><small>' + e.ty + '</small><h3 class="serif">' + e.n + '</h3>' + (e.x ? '<p>' + e.x + '</p>' : '') + '</div></div>';
+const cvTabs = () => '<div class="cvtabs">' + Object.keys(CALENDARIO).map((x, k) => '<button class="' + (st.ames === k ? 'on' : '') + '" data-amesi="' + k + '">' + x + '</button>').join('') + '</div>';
+const cvF = e => e.r ? (e.r[0] === e.r[1] ? e.r[0] : e.r[0] + '–' + e.r[1]) : '—';
+function cvInspo() {
+  const meses = Object.keys(CALENDARIO), m = meses[st.ames], evs = CVL.filter(e => e.m === m), mn = MESNUM[m];
+  const PDFL = '<a class="cvpdf" href="' + PDF.calendario + '" target="_blank" rel="noopener">Descargar calendario anual</a>';
+  if (CALV === 'g') return '<div class="wrap">' + cvTabs() + '<div class="cg1 reveal"><div class="cg1-v serif">' + m + '</div><div class="cg1-m"><div class="cg1-img"><img class="ph" src="img/piscina3.jpg" alt=""></div>'
+    + evs.map(e => '<div class="cg1-r"><span>' + cvF(e) + ' <b>' + m.slice(0, 3) + '</b></span><div><h4>' + e.n + '</h4><p>' + e.ty + (e.x ? ' · ' + e.x : '') + '</p></div></div>').join('') + '<div class="cg1-f">' + PDFL + '<span>kaieder.net</span></div></div></div></div>';
+  if (CALV === 'h') return '<div class="cvhh reveal"><div class="cvhh-bg" style="background-image:url(img/plentzia_ria.jpg)"></div><div class="wrap cvhh-in"><small>Verano 2026</small><h2>Próximas citas</h2>' + cvTabs() + '<div class="cvhh-l">'
+    + evs.map(e => '<div class="cvhh-r"><b>' + cvF(e) + '</b><i>' + (e.r ? '<u>' + m.slice(0, 3) + '</u>' : '<u>por fijar</u>') + '</i><span></span><div><h4>' + e.n + '</h4><p>' + e.ty + (e.x ? ' · ' + e.x : '') + '</p></div></div>').join('') + '</div><footer>' + m + ' 2026</footer></div></div>';
+  if (CALV === 'i') return '<div class="wrap">' + cvTabs() + '<div class="cvi reveal">' + evs.map((e, k) => '<div class="cvi-b ' + (k % 2 ? 'o' : '') + (k % 4 > 1 ? ' rv' : '') + '"><div class="cvi-t"><h4>' + e.n + '</h4><p>' + e.ty + (e.x ? ' · ' + e.x : '') + '</p></div><div class="cvi-d"><b>' + cvF(e) + '</b><u>' + m.slice(0, 3) + '</u></div></div>').join('') + '</div></div>';
+  if (CALV === 'j') return '<div class="cvj reveal"><img class="ph" src="img/plentzia_panorama.jpg" alt=""><div class="cvj-t"><em class="serif">Verano</em><b>2026</b><div><span>Desde el 27 de junio</span><i></i><span>Hasta el 12 de septiembre</span></div></div></div>'
+    + '<div class="wrap cvj-g reveal">' + meses.map(x => '<section><h3 class="serif">' + x + '</h3>' + CVL.filter(e => e.m === x).map(e => '<div><b>' + cvF(e) + '</b><span>' + e.n + '</span></div>').join('') + '</section>').join('') + '</div>';
+  const first = new Date(2026, mn - 1, 1), dias = new Date(2026, mn, 0).getDate(), off = (first.getDay() + 6) % 7;
+  const dd = d => evs.filter(e => e.r && e.r[0] <= d && d <= e.r[1]);
+  if (CALV === 'k') { let c = ''; for (let i = 0; i < off; i++) c += '<span></span>'; for (let d = 1; d <= dias; d++) c += '<span class="' + (evs.some(e => e.r && e.r[0] === d) ? 'evd' : '') + '">' + d + '</span>';
+    return '<div class="wrap">' + cvTabs() + '<div class="cvk reveal"><img class="ph" src="img/tenis1.jpg" alt=""><div class="cvk-in"><h3 class="serif">' + m + '</h3><div class="cvk-w">' + ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'].map(x => '<b>' + x + '</b>').join('') + '</div><div class="cvk-g">' + c + '</div></div><div class="cvk-l">' + evs.map(e => '<p><b>' + cvF(e) + '</b> ' + e.n + '</p>').join('') + '</div></div></div>'; }
+  let t = ''; for (let i = 0; i < off; i++) t += '<div class="cvq-e"></div>';
+  for (let d = 1; d <= dias; d++) { const a = dd(d), sg = a.find(e => e.r[0] === e.r[1]), rg = a.find(e => e.r[0] !== e.r[1]);
+    t += sg ? '<div class="cvq-t w"><b>' + d + '</b><span>' + sg.n + '</span></div>' : rg ? '<div class="cvq-t o ' + (rg.r[0] === d ? 'st' : '') + '"><b>' + d + '</b>' + (rg.r[0] === d ? '<span>' + rg.n + '</span>' : '') + '</div>' : '<div class="cvq-t"><b>' + d + '</b></div>'; }
+  return '<div class="cvlt reveal"><div class="cvlt-bg" style="background-image:url(img/piscina3.jpg)"></div><div class="wrap cvlt-in"><small>' + m + '</small><h2>Citas del mes</h2>' + cvTabs() + '<div class="cvlt-g">' + t + '</div></div></div>';
+}
 function cvDia() {
   const meses = Object.keys(CALENDARIO), m = meses[st.ames], mn = MESNUM[m], first = new Date(2026, mn - 1, 1), dias = new Date(2026, mn, 0).getDate(), off = (first.getDay() + 6) % 7;
   const evs = CVL.filter(e => e.m === m);
@@ -814,6 +835,7 @@ function cvLinea(filas) {
 function calendarioCuerpo() {
   const meses = Object.keys(CALENDARIO);
   CVL.forEach(e => { if (e.r) { e.a = CVOFF[e.m] + e.r[0] - 1; e.len = e.r[1] - e.r[0] + 1; } });
+  if (CALV >= 'g') return cvInspo();
   if (CALV === 'd') return cvDia();
   if (CALV === 'e') return cvLinea([{ from: 0, len: 122, ticks: [[0, 'Junio'], [30, 'Julio'], [61, 'Agosto'], [92, 'Septiembre']] }]);
   if (CALV === 'f') return cvLinea(meses.map(m => ({ from: CVOFF[m], len: CVLEN[m], label: m, dayNum: true, names: true, ticks: [] })));
