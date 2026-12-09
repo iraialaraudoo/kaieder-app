@@ -424,14 +424,35 @@ P.noticias = (id) => {
   const cats = ['Todas', ...new Set(NOTICIAS.map(n => n.cat))];
   return pageHead('Tablón del club', 'Noticias', `Las ${NOTICIAS.length} noticias y avisos publicados por el Club Kai Eder.`, 'Noticias') +
     `<div class="stick"><div class="wrap" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between">
-      <div class="chips">${cats.map(c => `<button class="chip ${st.ncat === c ? 'on' : ''}" data-ncat="${c}">${c}</button>`).join('')}</div>
+      ${NOT >= 'd' ? '<span></span>' : `<div class="chips">${cats.map(c => `<button class="chip ${st.ncat === c ? 'on' : ''}" data-ncat="${c}">${c}</button>`).join('')}</div>`}
       <label class="srch">${svg('search')}<input id="nq" placeholder="Buscar: piscinas, txoko, pádel…" value="${esc(st.nq)}"></label></div></div>
     <div class="wrap" style="padding-top:14px;padding-bottom:60px" id="nres">${noticiasLista()}</div>`;
 };
-const NOT = (/not=([a-c])/.exec(location.search) || [, 'a'])[1];
+const NOT = (/not=([a-f])/.exec(location.search) || [, 'd'])[1];
 const nex = n => n.d.split('\n')[0];
 const nmesKey = n => cap(MES[+n.fecha.slice(5, 7) - 1]) + ' ' + n.fecha.slice(0, 4);
 const nimg = n => n.img ? '<img class="ph ' + (/\.png$/.test(n.img) ? 'ct' : '') + '" src="' + n.img + '" alt="" loading="lazy">' : '';
+const NFB = ['img/Terraza-ria.jpg', 'img/plentzia_ria.jpg', 'img/06_terraza.jpg', 'img/piscina2.jpg'];
+const nfoto = (n, i) => n.img && !/\.png$/.test(n.img) ? n.img : NFB[i % NFB.length];
+const nfec = n => { const [y, m, d] = n.fecha.split('-').map(Number); return d + ' ' + MES[m - 1].slice(0, 3) + ' ' + y; };
+function nArchivo(rest) {
+  return rest.length ? '<details class="nar reveal"><summary>Archivo de noticias <i>' + rest.length + '</i></summary><div class="nal">' + rest.map(n => '<a href="#/noticias/' + n.id + '"><i>' + nfec(n) + '</i><b class="serif">' + n.t + '</b><small>' + n.cat + '</small></a>').join('') + '</div></details>' : '';
+}
+function notD(list) {
+  const it = list.slice(0, 10), rest = list.slice(10);
+  return '<div class="esc reveal"><div class="car" id="car-esc">' + it.map((n, i) => '<figure class="panel esl"><img class="ph" src="' + nfoto(n, i) + '" alt="" loading="lazy"><figcaption><small>' + n.cat + ' · ' + nfec(n) + '</small><h3 class="serif">' + n.t + '</h3><p>' + nex(n) + '</p><a class="btn o sm" href="#/noticias/' + n.id + '">Leer la noticia</a></figcaption></figure>').join('') + '</div>'
+    + '<div class="escb"><span class="iscnt" id="cnt-esc">1 / ' + it.length + '</span><div class="isprog"><i id="prog-esc" style="width:' + (100 / it.length) + '%"></i></div>' + arrows('esc') + '</div></div>'
+    + '<div class="est reveal">' + it.map((n, i) => '<button data-goto="esc" data-i="' + i + '"><b>' + nfec(n) + '</b><span>' + n.t + '</span></button>').join('') + '</div>' + nArchivo(rest);
+}
+function notE(list) {
+  const it = list.slice(0, 12), rest = list.slice(12);
+  return '<div class="nsh reveal"><h2 class="serif">Últimas noticias</h2>' + arrows('nst') + '</div><div class="car strip nss reveal" id="car-nst">' + it.map((n, i) => '<a class="nsc" href="#/noticias/' + n.id + '"><div class="nsi"><img class="ph" src="' + nfoto(n, i) + '" alt="" loading="lazy"></div><small>' + n.cat + ' · ' + nfec(n) + '</small><h4 class="serif">' + n.t + '</h4><p>' + nex(n) + '</p></a>').join('') + '</div>' + nArchivo(rest);
+}
+function notF(list) {
+  const it = list.slice(0, 8), rest = list.slice(8);
+  return '<div class="nhx reveal"><div class="nhf">' + it.map((n, i) => '<div class="nhs ' + (i ? '' : 'on') + '"><img class="ph" src="' + nfoto(n, i) + '" alt=""><div><small>' + n.cat + ' · ' + nfec(n) + '</small><h3 class="serif">' + n.t + '</h3><p>' + nex(n) + '</p></div></div>').join('') + '</div>'
+    + '<div class="nhl">' + it.map((n, i) => '<a href="#/noticias/' + n.id + '" data-nhi="' + i + '" class="' + (i ? '' : 'on') + '"><i>' + nfec(n) + '</i><b class="serif">' + n.t + '</b><em>→</em></a>').join('') + '</div></div>' + nArchivo(rest);
+}
 function notA(list) {
   const dest = list.find(n => n.img && !/\.png$/.test(n.img)) || list[0], rest = list.filter(x => x !== dest), g = {};
   rest.forEach(n => (g[nmesKey(n)] = g[nmesKey(n)] || []).push(n));
@@ -454,6 +475,9 @@ function noticiasLista() {
   const q = slug(st.nq.trim());
   const list = NOTICIAS.filter(n => (st.ncat === 'Todas' || n.cat === st.ncat) && (!q || slug(n.t + ' ' + n.d).includes(q)));
   if (!list.length) return '<p class="muted" style="padding:30px 0">No hay noticias con ese filtro.</p>';
+  if (NOT === 'd') return notD(list);
+  if (NOT === 'e') return notE(list);
+  if (NOT === 'f') return notF(list);
   if (NOT === 'a') return notA(list);
   if (NOT === 'b') return notB(list);
   if (NOT === 'c') return notC(list);
@@ -902,10 +926,11 @@ function onScroll() {
 addEventListener('scroll', onScroll, { passive: true });
 addEventListener('hashchange', () => { $('#mm')?.classList.remove('open'); render(); });
 addEventListener('keydown', e => { const lb = $('#lb.open'); if (!lb) return; if (e.key === 'Escape') lb.classList.remove('open'); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { LB.i = (LB.i + (e.key === 'ArrowRight' ? 1 : -1) + LB.list.length) % LB.list.length; lbDraw(); } });
+document.addEventListener('mouseover', e => { const n = e.target.closest('[data-nhi]'); if (!n || n.classList.contains('on')) return; const i = +n.dataset.nhi; document.querySelectorAll('[data-nhi]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('.nhs').forEach((x, j) => x.classList.toggle('on', j === i)); });
 document.addEventListener('mouseover', e => { const d = e.target.closest('[data-dhora]'); if (!d || d.classList.contains('on')) return; const i = +d.dataset.dhora; document.querySelectorAll('[data-dhora]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('.band > img').forEach((x, j) => x.classList.toggle('on', j === i)); });
 document.addEventListener('mouseover', e => { const b = e.target.closest('[data-bdi]'); if (!b || b.classList.contains('on')) return; const i = +b.dataset.bdi; document.querySelectorAll('[data-bdi]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('.band > img').forEach((x, j) => x.classList.toggle('on', j === i)); });
 document.addEventListener('mouseover', e => { const a = e.target.closest('[data-ofi]'); if (!a || a.classList.contains('on')) return; const i = +a.dataset.ofi; document.querySelectorAll('[data-ofi]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('.ofi img').forEach((x, j) => x.classList.toggle('on', j === i)); });
-document.addEventListener('input', e => { if (e.target.id === 'nq') { st.nq = e.target.value; $('#nres').innerHTML = noticiasLista(); reveals(); } });
+document.addEventListener('input', e => { if (e.target.id === 'nq') { st.nq = e.target.value; $('#nres').innerHTML = noticiasLista(); reveals(); cars(); } });
 
 document.addEventListener('click', e => {
   /* carrusel y lightbox: sin re-render */
