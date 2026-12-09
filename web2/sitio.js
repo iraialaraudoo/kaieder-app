@@ -553,7 +553,31 @@ const ISEC = [
   { k: 'espacio-social', key: 'Espacio social', t: 'Espacio social', h: 'Terrazas, salones <em>y txokos</em>', fotos: [['Terraza-ria', 'Terraza principal'], ['06_terraza', 'Terraza principal'], ['Comedor', 'Restaurante'], ['Cafeteria_1', 'Cafetería'], ['espaciosocial_TOLDO', 'Terraza de juegos de mesa'], ['serviciosclub_cafeteria_Sofa', 'Salón de TV'], ['espaciosocial_20140604_144840', 'Sala de juegos'], ['deportes_pista_12_vgen', 'Bar de verano'], ['serviciosclub_txokos_Txoko_bielo', 'Dos txokos'], ['Txoko_asador', 'Un asador'], ['Guarderia_1', 'Zona de recreo infantil'], ['horizontal-image-1', 'Zona de taquillas y hamacas'], ['espaciosocial_03_club', 'Oficinas de Administración']] },
   { k: 'servicios', key: 'Servicios', t: 'Servicios', h: 'Todo lo que <em>el club te ofrece</em>', fotos: [['Comedor', 'Restaurante'], ['Terraza-ria-1', 'Restaurante'], ['Cafeteria_1', 'Cafetería'], ['Barra', 'Cafetería'], ['serviciosclub_guarderia_Guarderia_3', 'Sala infantil'], ['Guarderia_1', 'Sala infantil'], ['Txoko_asador', 'Txokos']] }
 ];
-P.instalaciones = sub => {
+const INS = (/ins=([a-co])/.exec(location.search) || [, 'a'])[1];
+const insAll = x => INSTALACIONES[x.key].grupos.flatMap(g => g[1]);
+const insFoto = it => it.img ? it.img : null;
+const insGal = () => '<section class="igal" id="sec-galeria"><div class="head reveal"><div><div class="eyebrow or">04 · Galería</div><h2 class="h2 serif" style="margin-top:10px">El club <em>en imágenes</em></h2></div>' + arrows('gal') + '</div><div class="car strip" id="car-gal">' + GALERIA.map((src, i) => '<button class="gph" data-lb="gal" data-i="' + i + '"><img class="ph" src="' + src + '" alt="" loading="lazy"></button>').join('') + '</div></section>';
+const insHead = () => pageHead('Club Kai Eder', 'Instalaciones', 'Dos piscinas, tenis, pádel, frontones, gimnasio, txokos, restaurante y mucho más, frente a la ría de Plentzia.', 'Instalaciones');
+function insA() {
+  return insHead() + '<div class="stick"><div class="wrap ianc">' + ISEC.map((x, i) => '<a href="#/instalaciones/' + x.k + '" data-isec="' + x.k + '"><small>0' + (i + 1) + '</small>' + x.t + '</a>').join('') + '<a href="#/instalaciones/galeria" data-isec="galeria"><small>04</small>Galería</a><a href="#/horarios" class="hlink">Horarios →</a></div></div>'
+    + ISEC.map((x, i) => { const its = insAll(x), fo = x.fotos[0][0];
+      return '<section class="ia" id="sec-' + x.k + '"><div class="ia-b"><img class="ph" src="img/' + fo + '.jpg" alt=""><div class="wrap"><small>0' + (i + 1) + ' · ' + its.length + ' espacios</small><h2 class="serif">' + x.h + '</h2></div></div><div class="wrap ia-l reveal"><p class="lead">' + INSTALACIONES[x.key].intro + '</p><div class="ia-g">' + its.map(it => '<div class="ia-r"><b>' + it.n + '</b><span>' + it.s + '</span></div>').join('') + '</div></div></section>'; }).join('')
+    + '<div class="wrap" style="padding-bottom:40px">' + insGal() + '</div>';
+}
+function insB() {
+  const all = []; ISEC.forEach(x => insAll(x).forEach(it => { if (it.img) all.push(it); }));
+  let k = -1;
+  return insHead() + '<div class="wrap ib reveal"><div class="ib-l">' + ISEC.map((x, i) => '<div class="ib-s" id="sec-' + x.k + '"><small>0' + (i + 1) + ' · ' + x.t + '</small>' + insAll(x).map(it => it.img ? '<a class="ib-i" data-ins="' + (++k) + '" href="#/instalaciones/' + x.k + '"><span class="serif">' + it.n + '</span><em>' + it.s + '</em></a>' : '').join('') + '<p class="ib-o">Y además: ' + insAll(x).filter(it => !it.img).map(it => it.n).join(' · ') + '</p></div>').join('') + '</div>'
+    + '<aside class="ib-p"><div class="ib-f">' + all.map((it, i) => '<figure class="' + (i ? '' : 'on') + '"><img class="ph" src="' + it.img + '" alt=""><figcaption><b class="serif">' + it.n + '</b><span>' + it.s + '</span></figcaption></figure>').join('') + '</div></aside></div><div class="wrap" style="padding-bottom:40px">' + insGal() + '</div>';
+}
+function insC() {
+  return insHead() + '<div class="wrap" style="padding-bottom:40px">' + ISEC.map((x, i) => { const its = insAll(x), con = its.filter(it => it.img), sin = its.filter(it => !it.img);
+    return '<section class="ic" id="sec-' + x.k + '"><div class="ic-h reveal"><div><small>0' + (i + 1) + '</small><h2 class="serif">' + x.h + '</h2></div>' + arrows('ic' + i) + '</div><div class="car strip ic-c" id="car-ic' + i + '">'
+      + con.map(it => '<article class="ic-k"><img class="ph" src="' + it.img + '" alt="" loading="lazy"><div><h4 class="serif">' + it.n + '</h4><p>' + it.s + '</p></div></article>').join('') + '</div>'
+      + (sin.length ? '<p class="ic-o reveal"><b>Y además</b> ' + sin.map(it => it.n).join(' · ') + '</p>' : '') + '</section>'; }).join('') + insGal() + '</div>';
+}
+P.instalaciones = sub => INS === 'a' ? insA() : INS === 'b' ? insB() : INS === 'c' ? insC() : P.instalaciones0(sub);
+P.instalaciones0 = sub => {
   const total = Object.values(INSTALACIONES).reduce((n, x) => n + x.grupos.reduce((a, g) => a + g[1].length, 0), 0);
   return `<div class="wrap ihead"><div><div class="crumbs"><a href="#/inicio">Inicio</a> / Instalaciones</div><div class="eyebrow or">Club Kai Eder</div><h1 class="h1 serif" style="margin-top:10px">Instalaciones</h1><p class="sub">${total} espacios y servicios frente a la ría de Plentzia: dos piscinas, dos pistas de tenis, pádel, dos frontones, gimnasio, txokos, restaurante y mucho más.</p></div>
     <figure class="aerial reveal"><img src="img/historiaclub_11_club_aire.jpg" alt="El club desde el aire"><figcaption><b>El club desde el aire</b><span>Tenis, pádel y las dos piscinas, junto a la playa de Plentzia</span></figcaption></figure></div>
@@ -1035,6 +1059,7 @@ function onScroll() {
 addEventListener('scroll', onScroll, { passive: true });
 addEventListener('hashchange', () => { $('#mm')?.classList.remove('open'); render(); });
 addEventListener('keydown', e => { const lb = $('#lb.open'); if (!lb) return; if (e.key === 'Escape') lb.classList.remove('open'); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { LB.i = (LB.i + (e.key === 'ArrowRight' ? 1 : -1) + LB.list.length) % LB.list.length; lbDraw(); } });
+document.addEventListener('mouseover', e => { const q = e.target.closest('[data-ins]'); if (q) { const i = +q.dataset.ins; document.querySelectorAll('.ib-i').forEach(x => x.classList.toggle('on', x === q)); document.querySelectorAll('.ib-f figure').forEach((x, j) => x.classList.toggle('on', j === i)); } });
 document.addEventListener('mouseover', e => { const n = e.target.closest('[data-nhi]'); if (!n || n.classList.contains('on')) return; const i = +n.dataset.nhi; document.querySelectorAll('[data-nhi]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('.nhs').forEach((x, j) => x.classList.toggle('on', j === i)); });
 document.addEventListener('mouseover', e => { const d = e.target.closest('[data-dhora]'); if (!d || d.classList.contains('on')) return; const i = +d.dataset.dhora; document.querySelectorAll('[data-dhora]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('.band > img').forEach((x, j) => x.classList.toggle('on', j === i)); });
 document.addEventListener('mouseover', e => { const b = e.target.closest('[data-bdi]'); if (!b || b.classList.contains('on')) return; const i = +b.dataset.bdi; document.querySelectorAll('[data-bdi]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('.band > img').forEach((x, j) => x.classList.toggle('on', j === i)); });
