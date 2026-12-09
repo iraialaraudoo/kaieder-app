@@ -1194,3 +1194,4 @@ html.shot .vcap span:first-child{opacity:.92}
 .phbn .h1{color:#fff;margin-top:10px}.phbn .h1 em{color:#FFB59A}
 .phsub{margin:22px 0 8px}
 @media (max-width:900px){.phph{height:200px}.phbn{height:260px}.phbn .wrap{padding:0 18px 28px}}
+.phbn>img{object-position:50% 55%}
