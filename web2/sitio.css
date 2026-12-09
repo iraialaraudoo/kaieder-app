@@ -1184,3 +1184,13 @@ html.shot .vcap span:first-child{opacity:.92}
 .cucd .cucl>*:not(img){position:relative;z-index:1}
 .cucd .cucl>img{opacity:.55;filter:none}
 .cucd .cucl::after{background:linear-gradient(160deg,rgba(12,58,109,.35),rgba(12,58,109,.88) 75%)}
+/* cabeceras de pestaña */
+.phph{height:300px;border-radius:28px;overflow:hidden;margin:6px 0 20px}
+.phbn{position:relative;height:360px;overflow:hidden;color:#fff;display:flex;align-items:flex-end}
+.phbn>img{position:absolute;inset:0}
+.phbn::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,30,60,.25),rgba(8,30,60,.75))}
+.phbn .wrap{position:relative;z-index:1;width:100%;padding-bottom:44px}
+.phbn .crumbs{font-size:14px;color:#cfdcec;margin-bottom:14px}
+.phbn .h1{color:#fff;margin-top:10px}.phbn .h1 em{color:#FFB59A}
+.phsub{margin:22px 0 8px}
+@media (max-width:900px){.phph{height:200px}.phbn{height:260px}.phbn .wrap{padding:0 18px 28px}}

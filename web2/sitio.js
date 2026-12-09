@@ -101,7 +101,13 @@ const PICO = { 'Noticias': 'img/Terraza-toldo.jpg', 'Horarios': 'img/frontenis1.
 const plain = s => s.replace(/<[^>]+>/g, '');
 const pico = (img, title, eyebrow, crumb, sub, extra = '', bw = false) => `<div class="pico"><img class="ph ${bw ? 'bw' : ''}" src="${img}" alt=""><div class="pt"><div class="pe">${eyebrow}</div><h1>${plain(title)}</h1>${extra}</div></div>
   <div class="picob"><img src="img/logo.png" alt="Club Kai Eder"><b>CLUB KAI EDER</b><div class="crumbs"><a href="#/inicio">Inicio</a> / ${crumb}</div>${sub ? `<p class="sub">${sub}</p>` : ''}</div>`;
-const pageHead = (eyebrow, title, sub, crumb) => `<div class="wrap phead"><div class="crumbs"><a href="#/inicio">Inicio</a> / ${crumb}</div><div class="eyebrow or">${eyebrow}</div><h1 class="h1 serif" style="margin-top:10px">${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div>`;
+const CAB = (/cab=([abc])/.exec(location.search) || [, 'c'])[1];
+const FOTOCAB = { 'Noticias': 'img/plentzia_ria.jpg', 'Horarios': 'img/piscina3.jpg', 'Cursillos': 'img/tenis2.jpg', 'Calendario': 'img/06_terraza.jpg', 'Contacto': 'img/plentzia_panorama.jpg' };
+const pageHeadA = (eyebrow, title, sub, crumb) => `<div class="wrap phead"><div class="crumbs"><a href="#/inicio">Inicio</a> / ${crumb}</div><div class="eyebrow or">${eyebrow}</div><h1 class="h1 serif" style="margin-top:10px">${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div>`;
+const pageHead = (eyebrow, title, sub, crumb) => { const im = FOTOCAB[crumb] || 'img/Terraza-ria.jpg';
+  if (CAB === 'b') return pageHeadA(eyebrow, title, sub, crumb) + `<div class="wrap"><div class="phph"><img class="ph" src="${im}" alt=""></div></div>`;
+  if (CAB === 'c') return `<div class="phbn"><img class="ph" src="${im}" alt=""><div class="wrap"><div class="crumbs"><a href="#/inicio">Inicio</a> / ${crumb}</div><div class="eyebrow" style="color:#FFB59A">${eyebrow}</div><h1 class="h1 serif">${title}</h1></div></div>${sub ? `<div class="wrap"><p class="sub phsub">${sub}</p></div>` : ''}`;
+  return pageHeadA(eyebrow, title, sub, crumb); };
 
 /* agenda: calendario del mes + lista de citas */
 function agenda(full) {
