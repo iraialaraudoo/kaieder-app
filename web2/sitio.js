@@ -553,11 +553,40 @@ const ISEC = [
   { k: 'espacio-social', key: 'Espacio social', t: 'Espacio social', h: 'Terrazas, salones <em>y txokos</em>', fotos: [['Terraza-ria', 'Terraza principal'], ['06_terraza', 'Terraza principal'], ['Comedor', 'Restaurante'], ['Cafeteria_1', 'Cafetería'], ['espaciosocial_TOLDO', 'Terraza de juegos de mesa'], ['serviciosclub_cafeteria_Sofa', 'Salón de TV'], ['espaciosocial_20140604_144840', 'Sala de juegos'], ['deportes_pista_12_vgen', 'Bar de verano'], ['serviciosclub_txokos_Txoko_bielo', 'Dos txokos'], ['Txoko_asador', 'Un asador'], ['Guarderia_1', 'Zona de recreo infantil'], ['horizontal-image-1', 'Zona de taquillas y hamacas'], ['espaciosocial_03_club', 'Oficinas de Administración']] },
   { k: 'servicios', key: 'Servicios', t: 'Servicios', h: 'Todo lo que <em>el club te ofrece</em>', fotos: [['Comedor', 'Restaurante'], ['Terraza-ria-1', 'Restaurante'], ['Cafeteria_1', 'Cafetería'], ['Barra', 'Cafetería'], ['serviciosclub_guarderia_Guarderia_3', 'Sala infantil'], ['Guarderia_1', 'Sala infantil'], ['Txoko_asador', 'Txokos']] }
 ];
-const INS = (/ins=([a-co])/.exec(location.search) || [, 'a'])[1];
+const INS = (/ins=([a-fo])/.exec(location.search) || [, 'a'])[1];
 const insAll = x => INSTALACIONES[x.key].grupos.flatMap(g => g[1]);
 const insFoto = it => it.img ? it.img : null;
 const insGal = () => '<section class="igal" id="sec-galeria"><div class="head reveal"><div><div class="eyebrow or">04 · Galería</div><h2 class="h2 serif" style="margin-top:10px">El club <em>en imágenes</em></h2></div>' + arrows('gal') + '</div><div class="car strip" id="car-gal">' + GALERIA.map((src, i) => '<button class="gph" data-lb="gal" data-i="' + i + '"><img class="ph" src="' + src + '" alt="" loading="lazy"></button>').join('') + '</div></section>';
 const insHead = () => pageHead('Club Kai Eder', 'Instalaciones', 'Dos piscinas, tenis, pádel, frontones, gimnasio, txokos, restaurante y mucho más, frente a la ría de Plentzia.', 'Instalaciones');
+const INSMAL = ['Dos txokos', 'Zona de recreo infantil', 'Sala infantil'];
+const insFotos = () => ISEC.flatMap(x => insAll(x).filter(it => it.img && !INSMAL.includes(it.n)).map(it => Object.assign({ sec: x.t }, it)));
+const insSin = () => ISEC.map(x => '<p class="ic-o"><b>' + x.t + '</b> ' + insAll(x).filter(it => !it.img).map(it => it.n).join(' · ') + '</p>').filter((p, i) => insAll(ISEC[i]).some(it => !it.img)).join('');
+function insD() {
+  const its = insFotos();
+  return '<section class="id-h"><img class="ph nit" src="img/piscina3.jpg" alt=""><div class="wrap id-hi"><small>Club Kai Eder · Plentzia</small><h1>Instalaciones</h1><p>Piscinas, pistas, frontones, txokos y restaurante, frente a la ría.</p></div>'
+    + '<div class="wrap id-ch">' + [['2', 'piscinas descubiertas', 'img/piscina2.jpg'], ['2', 'pistas de tenis', 'img/tenis2.jpg'], ['1', 'pista de pádel', 'img/07-padel-27042023.jpg'], ['2', 'frontones', 'img/frontenis1.jpg']].map(([n, t, im]) => '<div><img class="ph" src="' + im + '" alt=""><b>' + n + '</b><span>' + t + '</span></div>').join('') + '</div></section>'
+    + '<div class="wrap id-t reveal"><div><small>Recorre el club</small><h2 class="serif">Cada espacio, <em>de cerca</em></h2></div>' + arrows('idt') + '</div>'
+    + '<div class="id-cw"><div class="car strip id-c" id="car-idt">' + its.map(it => '<article class="id-k"><img class="ph" src="' + it.img + '" alt="" loading="lazy"><div><small>' + it.sec + '</small><h4 class="serif">' + it.n + '</h4><p>' + it.s + '</p></div></article>').join('') + '</div></div>'
+    + '<div class="wrap" style="padding-bottom:40px">' + insSin() + insGal() + '</div>';
+}
+function insE() {
+  const dep = INSTALACIONES.Deportes.grupos[0][1].filter(it => it.img), soc = ['Restaurante', 'Cafetería', 'Terraza principal', 'Un asador', 'Bar de verano', 'Salón de TV'].map(n => insAll(ISEC[1]).find(it => it.n === n)).filter(Boolean);
+  return '<section class="ie-h"><img class="ph nit" src="img/historiaclub_11_club_aire.jpg" alt=""><div><small>Club Kai Eder</small><h1>Instalaciones</h1><p>Un club completo, junto a la playa de Plentzia.</p></div></section>'
+    + '<div class="wrap ie-o reveal"><div><small>Espacios deportivos</small><h2 class="serif">Deporte <em>todo el año</em></h2><p>' + INSTALACIONES.Deportes.intro + ' piscinas, pistas de tenis, pádel, frontones, gimnasio, sauna y más, con escuelas y torneos sociales.</p>' + arrows('ied') + '</div>'
+    + '<div class="car ie-c" id="car-ied">' + dep.map(it => '<figure class="panel"><img class="ph nit" src="' + it.img + '" alt=""><figcaption>' + it.n + '</figcaption></figure>').join('') + '</div></div>'
+    + '<div class="wrap reveal"><div class="ie-g">' + soc.map((it, i) => '<a class="ie-s s' + i + '" href="#/instalaciones"><div><img class="ph nit" src="' + it.img + '" alt="" loading="lazy"></div><b>' + it.n + '</b><span>' + it.s + '</span></a>').join('') + '</div></div>'
+    + '<section class="ie-b reveal"><img class="ph nit" src="img/tenis2.jpg" alt=""><div class="wrap"><small>Para socios</small><h2 class="serif">Reserva tu pista<br>desde la app del club</h2><p>Pistas, txokos y mucho más, a un toque.</p><a class="btn o" href="#/socio">Hazte socio</a></div></section>'
+    + '<div class="wrap" style="padding-bottom:40px">' + insSin() + insGal() + '</div>';
+}
+function insF() {
+  const its = insFotos(), dep = its.filter(it => it.sec === 'Deporte'), soc = its.filter(it => it.sec !== 'Deporte');
+  const car = (id, l) => '<div class="car strip if-c" id="car-' + id + '">' + l.map(it => '<article class="if-k"><img class="ph nit" src="' + it.img + '" alt="" loading="lazy"><div><h4>' + it.n + '</h4><p>' + it.s + '</p></div></article>').join('') + '</div>';
+  return '<div class="if"><section class="if-h"><img class="ph nit" src="img/piscina1.jpg" alt=""><div class="wrap"><small>Instalaciones · Club Kai Eder</small><h1><span>Jugar.</span> <b>Convivir.</b> <span>Disfrutar.</span></h1><p>Dos piscinas, pistas de tenis y pádel, frontones, txokos y un restaurante frente a la ría.</p></div></section>'
+    + '<div class="wrap if-t reveal"><h2>Deporte todo el año</h2>' + arrows('ifd') + '</div><div class="if-cw">' + car('ifd', dep) + '</div>'
+    + '<section class="if-b reveal"><img class="ph nit" src="img/07-padel-27042023.jpg" alt=""><div class="wrap"><h2>Eleva tu juego</h2><p>Pádel con cristal, tenis con escuela, frontones cubierto y descubierto.</p><a class="btn o" href="#/cursillos">Ver cursillos</a></div></section>'
+    + '<div class="wrap if-t reveal"><h2>Después del deporte, el club</h2>' + arrows('ifs') + '</div><div class="if-cw">' + car('ifs', soc) + '</div>'
+    + '<div class="wrap if-r">' + insSin() + '</div><div class="wrap" style="padding-bottom:50px">' + insGal() + '</div></div>';
+}
 function insA() {
   return insHead() + '<div class="stick"><div class="wrap ianc">' + ISEC.map((x, i) => '<a href="#/instalaciones/' + x.k + '" data-isec="' + x.k + '"><small>0' + (i + 1) + '</small>' + x.t + '</a>').join('') + '<a href="#/instalaciones/galeria" data-isec="galeria"><small>04</small>Galería</a><a href="#/horarios" class="hlink">Horarios →</a></div></div>'
     + ISEC.map((x, i) => { const its = insAll(x), fo = x.fotos[0][0];
@@ -576,7 +605,7 @@ function insC() {
       + con.map(it => '<article class="ic-k"><img class="ph" src="' + it.img + '" alt="" loading="lazy"><div><h4 class="serif">' + it.n + '</h4><p>' + it.s + '</p></div></article>').join('') + '</div>'
       + (sin.length ? '<p class="ic-o reveal"><b>Y además</b> ' + sin.map(it => it.n).join(' · ') + '</p>' : '') + '</section>'; }).join('') + insGal() + '</div>';
 }
-P.instalaciones = sub => INS === 'a' ? insA() : INS === 'b' ? insB() : INS === 'c' ? insC() : P.instalaciones0(sub);
+P.instalaciones = sub => INS === 'd' ? insD() : INS === 'e' ? insE() : INS === 'f' ? insF() : INS === 'a' ? insA() : INS === 'b' ? insB() : INS === 'c' ? insC() : P.instalaciones0(sub);
 P.instalaciones0 = sub => {
   const total = Object.values(INSTALACIONES).reduce((n, x) => n + x.grupos.reduce((a, g) => a + g[1].length, 0), 0);
   return `<div class="wrap ihead"><div><div class="crumbs"><a href="#/inicio">Inicio</a> / Instalaciones</div><div class="eyebrow or">Club Kai Eder</div><h1 class="h1 serif" style="margin-top:10px">Instalaciones</h1><p class="sub">${total} espacios y servicios frente a la ría de Plentzia: dos piscinas, dos pistas de tenis, pádel, dos frontones, gimnasio, txokos, restaurante y mucho más.</p></div>
