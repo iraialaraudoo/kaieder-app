@@ -428,10 +428,35 @@ P.noticias = (id) => {
       <label class="srch">${svg('search')}<input id="nq" placeholder="Buscar: piscinas, txoko, pádel…" value="${esc(st.nq)}"></label></div></div>
     <div class="wrap" style="padding-top:14px;padding-bottom:60px" id="nres">${noticiasLista()}</div>`;
 };
+const NOT = (/not=([a-c])/.exec(location.search) || [, 'a'])[1];
+const nex = n => n.d.split('\n')[0];
+const nmesKey = n => cap(MES[+n.fecha.slice(5, 7) - 1]) + ' ' + n.fecha.slice(0, 4);
+const nimg = n => n.img ? '<img class="ph ' + (/\.png$/.test(n.img) ? 'ct' : '') + '" src="' + n.img + '" alt="" loading="lazy">' : '';
+function notA(list) {
+  const dest = list.find(n => n.img && !/\.png$/.test(n.img)) || list[0], rest = list.filter(x => x !== dest), g = {};
+  rest.forEach(n => (g[nmesKey(n)] = g[nmesKey(n)] || []).push(n));
+  return '<a class="nfa reveal" href="#/noticias/' + dest.id + '"><div class="nfai">' + nimg(dest) + '</div><div class="nfat"><div class="nfm">Última noticia · ' + fecha(dest.fecha) + '</div><h2 class="serif">' + dest.t + '</h2><p>' + nex(dest) + '</p><u>Leer la noticia →</u></div></a>'
+    + Object.entries(g).map(([k, ns]) => '<section class="nmg reveal"><h3 class="serif">' + k + '</h3><div>' + ns.map(n => '<a class="nrw" href="#/noticias/' + n.id + '"><i>' + (+n.fecha.slice(8)) + '</i><div><small>' + n.cat + '</small><b class="serif">' + n.t + '</b><span>' + nex(n) + '</span></div><em>→</em></a>').join('') + '</div></section>').join('');
+}
+function notB(list) {
+  const meses = ['Últimas', ...new Set(list.map(nmesKey))];
+  if (st.nmes >= meses.length) st.nmes = 0;
+  const sel = st.nmes === 0 ? list.slice(0, 6) : list.filter(n => nmesKey(n) === meses[st.nmes]);
+  return '<div class="nbt reveal">' + meses.map((m, i) => '<button class="' + (i === st.nmes ? 'on' : '') + '" data-nmes="' + i + '"><b>' + m.split(' ')[0] + '</b><small>' + (i === 0 ? 'las 6 más recientes' : m.split(' ')[1] + ' · ' + list.filter(n => nmesKey(n) === m).length) + '</small></button>').join('') + '</div>'
+    + '<div class="nbg">' + sel.map(n => '<a class="nbc ' + (n.img ? '' : 'sin') + '" href="#/noticias/' + n.id + '">' + (n.img ? '<div class="nbi">' + nimg(n) + '</div>' : '') + '<div class="nbx"><small>' + n.cat + ' · ' + fecha(n.fecha) + '</small><h4 class="serif">' + n.t + '</h4><p>' + nex(n) + '</p><u>Leer →</u></div></a>').join('') + '</div>';
+}
+function notC(list) {
+  const dest = list.find(n => n.cat === 'Aviso') || list[0], rest = list.filter(x => x !== dest);
+  return '<a class="ncb reveal" href="#/noticias/' + dest.id + '"><div><small>Aviso destacado · ' + fecha(dest.fecha) + '</small><h3 class="serif">' + dest.t + '</h3><p>' + nex(dest) + '</p></div><u>Leer el aviso →</u></a>'
+    + '<div class="ncg">' + rest.map(n => '<a class="ncc reveal ' + (n.img ? '' : 'sin') + '" href="#/noticias/' + n.id + '">' + (n.img ? '<div class="nci">' + nimg(n) + '</div>' : '') + '<div class="ncx"><small>' + n.cat + ' · ' + fecha(n.fecha) + '</small><h4 class="serif">' + n.t + '</h4><p>' + nex(n) + '</p></div></a>').join('') + '</div>';
+}
 function noticiasLista() {
   const q = slug(st.nq.trim());
   const list = NOTICIAS.filter(n => (st.ncat === 'Todas' || n.cat === st.ncat) && (!q || slug(n.t + ' ' + n.d).includes(q)));
   if (!list.length) return '<p class="muted" style="padding:30px 0">No hay noticias con ese filtro.</p>';
+  if (NOT === 'a') return notA(list);
+  if (NOT === 'b') return notB(list);
+  if (NOT === 'c') return notC(list);
   const g = {}; list.forEach(n => { const k = cap(MES[+n.fecha.slice(5, 7) - 1]) + ' ' + n.fecha.slice(0, 4); (g[k] = g[k] || []).push(n); });
   return Object.entries(g).map(([k, ns]) => `<h3 class="mhd">${k}<span>${ns.length}</span></h3><div class="nlist2 two">${ns.map(nrow).join('')}</div>`).join('');
 }
@@ -827,7 +852,7 @@ function dron() {
 /* =========================================================
    ESTADO, ROUTER Y EVENTOS
    ========================================================= */
-const st = { ncat: 'Todas', nq: '', temp: esVerano(HOY) ? 'Verano' : 'Invierno', hdia: HOY.getDay(), ctemp: (HOY.getMonth() >= 5 && HOY.getMonth() <= 8) ? 'Verano 2026' : 'Invierno 2026–27', cedad: 'Todos', ctipo: 'Todos', etipo: 'Todos', cuota: 'Familiar', solOk: false,
+const st = { ncat: 'Todas', nq: '', temp: esVerano(HOY) ? 'Verano' : 'Invierno', hdia: HOY.getDay(), ctemp: (HOY.getMonth() >= 5 && HOY.getMonth() <= 8) ? 'Verano 2026' : 'Invierno 2026–27', cedad: 'Todos', ctipo: 'Todos', etipo: 'Todos', cuota: 'Familiar', solOk: false, nmes: 0,
   res: { day: 0, hora: null, pax: 2, zona: 'Comedor', done: null } };
 if (cerrado(HOY)) st.res.day = 1;
 if (/ctemp=v/.test(location.search)) st.ctemp = 'Verano 2026';
@@ -906,6 +931,8 @@ document.addEventListener('click', e => {
   if (hi) { const n = HISTORIA.hitos.length; st.hi = Math.max(0, Math.min(n - 1, +hi.dataset.hi)); return render(); }
   const an = e.target.closest('[data-ctan]');
   if (an) { e.preventDefault(); const t = $('#ct-' + an.dataset.ctan); if (t) scrollTo({ top: t.getBoundingClientRect().top + scrollY - 150, behavior: 'smooth' }); return; }
+  const nm = e.target.closest('[data-nmes]');
+  if (nm) { st.nmes = +nm.dataset.nmes; $('#nres').innerHTML = noticiasLista(); reveals(); return; }
   const hg = e.target.closest('[data-hgr]');
   if (hg) { const i = +hg.dataset.hgr; document.querySelectorAll('[data-hgr]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('[data-hpan]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('.htf img').forEach((x, j) => x.classList.toggle('on', j === i)); return; }
   const ap = e.target.closest('[data-apu]');
