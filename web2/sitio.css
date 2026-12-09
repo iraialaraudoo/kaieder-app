@@ -2225,3 +2225,6 @@ img.nit{filter:url(#nitido) contrast(1.06) saturate(1.1)}
 .ih-w ul{columns:3;max-width:1100px}
 .ih-s{background:linear-gradient(180deg,rgba(8,30,58,.88),rgba(8,30,58,.8))}
 @media(max-width:860px){.ih-p{grid-template-columns:1fr 1fr}.ih-w ul{columns:1}}
+.ih-m{display:inline-flex;align-items:center;gap:10px;margin:-12px 0 34px;padding:12px 22px;background:transparent;border:1px solid rgba(255,255,255,.55);color:#fff;font:500 13px 'Roboto Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:.25s}
+.ih-m i{font-style:normal;background:#F05A28;border-radius:20px;padding:1px 8px;font-size:12px;letter-spacing:0}
+.ih-m:hover{background:#F05A28;border-color:#F05A28}.ih-m:hover i{background:#fff;color:#F05A28}

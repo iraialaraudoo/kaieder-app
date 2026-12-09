@@ -595,8 +595,10 @@ function insHero() {
 }
 const INSDEF = { Deportes: 'img/dron_1.png', 'Espacio social': 'img/Terraza-ria.jpg', Servicios: 'img/Terraza-ria-1.jpg' };
 const insLista = x => insAll(x).map(it => '<li><b>' + it.n + '</b><span>' + it.s + '</span></li>').join('');
+const insMas = x => { const seen = new Set(), out = []; const add = (src, c) => { if (!src || seen.has(src) || /dron_/.test(src)) return; seen.add(src); out.push([src, c]); };
+  INSVISTA[x.key].forEach(([a, b]) => add(a, b)); insAll(x).filter(it => it.img && !INSMAL.includes(it.n)).forEach(it => add(it.img, it.n)); x.fotos.filter(([f, c]) => !INSMAL.includes(c) && !/Guarderia|vgen|10_pista/.test(f)).forEach(([f, c]) => add('img/' + f + '.jpg', c)); return out; };
 function insH() {
-  return ISEC.map((x, i) => '<section class="ih" id="sec-' + x.k + '"><img class="ph" src="' + INSDEF[x.key] + '" alt="" loading="lazy"><div class="ih-s"></div><div class="wrap ih-w reveal"><small>0' + (i + 1) + ' · ' + INSTXT[x.key][0] + '</small><h2 class="serif">' + INSTXT[x.key][1] + '</h2><p>' + INSTALACIONES[x.key].intro + '</p><div class="ih-p">' + INSVISTA[x.key].filter(v => !/.png$/.test(v[0])).slice(0, 4).map(([im, n]) => '<figure class="cin"><img class="ph" src="' + im + '" alt="' + n + '" loading="lazy"><figcaption>' + n + '</figcaption></figure>').join('') + '</div><ul>' + insLista(x) + '</ul></div></section>').join('')
+  return ISEC.map((x, i) => '<section class="ih" id="sec-' + x.k + '"><img class="ph" src="' + INSDEF[x.key] + '" alt="" loading="lazy"><div class="ih-s"></div><div class="wrap ih-w reveal"><small>0' + (i + 1) + ' · ' + INSTXT[x.key][0] + '</small><h2 class="serif">' + INSTXT[x.key][1] + '</h2><p>' + INSTALACIONES[x.key].intro + '</p><div class="ih-p">' + INSVISTA[x.key].filter(v => !/.png$/.test(v[0])).slice(0, 4).map(([im, n]) => '<figure class="cin"><img class="ph" src="' + im + '" alt="' + n + '" loading="lazy"><figcaption>' + n + '</figcaption></figure>').join('') + '</div><button class="ih-m" data-lb="ins" data-k="' + x.k + '">Ver más fotos <i>' + insMas(x).length + '</i></button><ul>' + insLista(x) + '</ul></div></section>').join('')
     + insCierre();
 }
 const insCierre = () => '<section class="ie-b reveal"><img class="ph nit" src="img/tenis2.jpg" alt=""><div class="wrap"><small>Para socios</small><h2 class="serif">Reserva tu pista<br>desde la app del club</h2><p>Pistas, txokos y mucho más, a un toque.</p><a class="btn o" href="#/socio">Hazte socio</a></div></section><div class="wrap" style="padding-bottom:40px">' + insGal() + '</div>';
@@ -1190,7 +1192,7 @@ document.addEventListener('click', e => {
   const go = e.target.closest('[data-goto]');
   if (go) { const c = $('#car-' + go.dataset.goto); return c.scrollTo({ left: c.clientWidth * +go.dataset.i, behavior: 'smooth' }); }
   const lbb = e.target.closest('[data-lb]');
-  if (lbb) { const list = lbb.dataset.lb === 'rec' ? HISTORIA.fotos : GALERIA.map(s => [s, '']); return lbOpen(list, +lbb.dataset.i); }
+  if (lbb) { const list = lbb.dataset.lb === 'ins' ? insMas(ISEC.find(x => x.k === lbb.dataset.k)) : lbb.dataset.lb === 'rec' ? HISTORIA.fotos : GALERIA.map(s => [s, '']); return lbOpen(list, +lbb.dataset.i); }
   const lbx = e.target.closest('[data-lbx]');
   if (lbx) { if (lbx.dataset.lbx === 'close') return $('#lb').classList.remove('open'); LB.i = (LB.i + +lbx.dataset.lbx + LB.list.length) % LB.list.length; return lbDraw(); }
   if (e.target.id === 'lb') return e.target.classList.remove('open');
