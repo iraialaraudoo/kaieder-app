@@ -101,7 +101,7 @@ const PICO = { 'Noticias': 'img/Terraza-toldo.jpg', 'Horarios': 'img/frontenis1.
 const plain = s => s.replace(/<[^>]+>/g, '');
 const pico = (img, title, eyebrow, crumb, sub, extra = '', bw = false) => `<div class="pico"><img class="ph ${bw ? 'bw' : ''}" src="${img}" alt=""><div class="pt"><div class="pe">${eyebrow}</div><h1>${plain(title)}</h1>${extra}</div></div>
   <div class="picob"><img src="img/logo.png" alt="Club Kai Eder"><b>CLUB KAI EDER</b><div class="crumbs"><a href="#/inicio">Inicio</a> / ${crumb}</div>${sub ? `<p class="sub">${sub}</p>` : ''}</div>`;
-const CUR = (/cur=([abc])/.exec(location.search) || [, 'a'])[1];
+const CUR = (/cur=([a-f])/.exec(location.search) || [, 'a'])[1];
 const CAB = (/cab=([abc])/.exec(location.search) || [, 'c'])[1];
 const FOTOCAB = { 'Noticias': 'img/plentzia_ria.jpg', 'Horarios': 'img/piscina3.jpg', 'Cursillos': 'img/piscina2.jpg', 'Calendario': 'img/06_terraza.jpg', 'Contacto': 'img/plentzia_panorama.jpg' };
 const pageHeadA = (eyebrow, title, sub, crumb) => `<div class="wrap phead"><div class="crumbs"><a href="#/inicio">Inicio</a> / ${crumb}</div><div class="eyebrow or">${eyebrow}</div><h1 class="h1 serif" style="margin-top:10px">${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div>`;
@@ -511,7 +511,7 @@ P.cursillos = () => {
 };
 
 /* ---------- cursillos: tres maneras de verlos ---------- */
-const TIPOFOTOS = { Agua: ['img/piscina1.jpg', 'img/piscina3.jpg', 'img/piscina2.jpg', 'img/deportes_pista_piscina-33-a-.jpg'], Raqueta: ['img/tenis2.jpg', 'img/deportes_tenis_tenis5.jpg', 'img/deportes_tenis_tenis3.jpg', 'img/07-padel-27042023.jpg'], Pelota: ['img/deportes_frontenis_frontenis2.jpg', 'img/frontenis1.jpg', 'img/deportes_frontenis_frontenis3.jpg', 'img/deportes_pista_final-paleta.jpg'], Equipo: ['img/deportes_pista_10_pista.jpg', 'img/deportes_pista_1-kiniela-palita.jpg', 'img/deportes_pista_pasarela.jpg', 'img/deportes_pista_12_vgen.jpg'], Baile: ['img/espaciosocial_04_club.jpg', 'img/espaciosocial_05_club.jpg', 'img/espaciosocial_TOLDO.jpg', 'img/espaciosocial_03_club.jpg'], Bienestar: ['img/Terraza-toldo.jpg', 'img/espaciosocial_TOLDO.jpg', 'img/06_terraza.jpg', 'img/Terraza-ria.jpg'] };
+const TIPOFOTOS = { Agua: ['img/piscina1.jpg', 'img/piscina3.jpg', 'img/piscina2.jpg', 'img/horizontal-image-1.jpg'], Raqueta: ['img/tenis2.jpg', 'img/deportes_tenis_tenis3.jpg', 'img/07-padel-27042023.jpg', 'img/tenis1.jpg'], Pelota: ['img/deportes_frontenis_frontenis2.jpg', 'img/frontenis1.jpg', 'img/deportes_frontenis_frontenis3.jpg', 'img/deportes_pista_final-paleta.jpg'], Equipo: ['img/deportes_pista_10_pista.jpg', 'img/deportes_pista_1-kiniela-palita.jpg', 'img/deportes_pista_pasarela.jpg', 'img/deportes_pista_12_vgen.jpg'], Baile: ['img/espaciosocial_04_club.jpg', 'img/espaciosocial_05_club.jpg', 'img/espaciosocial_TOLDO.jpg', 'img/espaciosocial_03_club.jpg'], Bienestar: ['img/Terraza-toldo.jpg', 'img/espaciosocial_TOLDO.jpg', 'img/06_terraza.jpg', 'img/Terraza-ria.jpg'] };
 const fotoCur = (tp, i) => { const L = TIPOFOTOS[tp] || [TIPOFOTO[tp][0]]; return L[i % L.length]; };
 function apuntarse(inv, ancho) {
   return `<div class="apu ${ancho ? 'w' : ''} reveal"><div class="apux">
@@ -521,8 +521,48 @@ function apuntarse(inv, ancho) {
       <div class="pdfs"><a href="${inv ? PDF.invierno : PDF.verano}" target="_blank" rel="noopener">${svg('doc')}Programa ${st.ctemp} (PDF)</a>${inv ? '' : `<a href="${PDF.solicitud}" target="_blank" rel="noopener">${svg('doc')}Hoja de solicitud (PDF)</a>`}</div>
       <p class="apun">¿Dudas? Administración del club: <a href="tel:+34946770876"><b>${CLUB.tel1}</b></a>. Los socios también pueden apuntarse desde la app.</p></div></div>`;
 }
+/* D · secciones alternas tipo revista */
+function curD(grupos, inv) {
+  const T = Object.entries(grupos);
+  return `<div class="wrap" style="padding-top:22px">${apuntarse(inv, 1)}</div>
+    ${T.map(([tp, cs], i) => `<section class="cmg ${i % 2 ? 'r' : ''} reveal"><div class="wrap cmgw">
+      <figure class="cmgf"><img class="ph" src="${TIPOFOTO[tp][0]}" alt="${tp}" loading="lazy"></figure>
+      <div class="cmgx"><div class="cmgn">0${i + 1}</div><h2 class="serif">${tp}</h2><p class="lead">${TIPOFOTO[tp][1]}</p>
+        <div class="cmgl">${cs.map(c => `<details class="cmgd"><summary><b>${c.n}</b><span>${c.ed} · ${c.fr}</span><i>${svg('arrowR')}</i></summary>
+          <div class="cmgb"><div class="wk">${DSEM.map(d => `<span class="${c.dias.includes(d) ? 'on' : ''}">${d}</span>`).join('')}</div>
+            <p><b>${c.h}</b></p>${c.det ? `<ul>${c.det.map(d => `<li>${d}</li>`).join('')}</ul>` : ''}
+            <div class="cmgp"><span>Precio de socio</span><b>${c.p}</b><small>${c.pu}</small></div>${c.p2 ? `<p class="muted">También: ${c.p2}</p>` : ''}</div></details>`).join('')}</div>
+      </div></div></section>`).join('')}`;
+}
+/* E · mosaico de fotos */
+function curE(grupos, inv) {
+  let k = 0;
+  return `<div class="wrap" style="padding-top:22px;padding-bottom:70px">${apuntarse(inv, 1)}
+    ${Object.entries(grupos).map(([tp, cs]) => `<div class="cmoh reveal"><b>${tp}</b><span>${TIPOFOTO[tp][1]}</span></div>
+      <div class="cmo reveal">${cs.map((c, ci) => { const id = k++; return `<article class="cmoi" data-cmo="${id}"><img class="ph" src="${fotoCur(tp, ci)}" alt="" loading="lazy">
+        <div class="cmoc"><h4 class="serif">${c.n}</h4><span>${c.ed} · ${c.fr}</span></div>
+        <button class="cmob" data-cmo="${id}" aria-label="Ver detalles">+</button>
+        <div class="cmod"><h4 class="serif">${c.n}</h4><div class="wk">${DSEM.map(d => `<span class="${c.dias.includes(d) ? 'on' : ''}">${d}</span>`).join('')}</div>
+          <p><b>${c.h}</b></p>${c.det ? `<ul>${c.det.map(d => `<li>${d}</li>`).join('')}</ul>` : ''}
+          <div class="cmop"><span>Precio de socio</span><b>${c.p}</b><small>${c.pu}</small></div></div></article>`; }).join('')}</div>`).join('')}</div>`;
+}
+/* F · índice numerado */
+function curF(grupos, inv) {
+  return `<div class="wrap" style="padding-top:22px;padding-bottom:70px">${apuntarse(inv, 1)}
+    ${Object.entries(grupos).map(([tp, cs], i) => `<section class="cix reveal">
+      <div class="cixb"><img class="ph" src="${TIPOFOTO[tp][0]}" alt="" loading="lazy"><div><small>0${i + 1}</small><b>${tp}</b><span>${TIPOFOTO[tp][1]}</span></div></div>
+      ${cs.map((c, j) => `<details class="cixd"><summary><i>${String(j + 1).padStart(2, '0')}</i><b class="serif">${c.n}</b><span>${c.ed}</span><em>${c.fr}</em><u>Ver horarios</u></summary>
+        <div class="cixx"><div class="wk">${DSEM.map(d => `<span class="${c.dias.includes(d) ? 'on' : ''}">${d}</span>`).join('')}</div>
+          <p><b>${c.h}</b></p>${c.det ? `<ul>${c.det.map(d => `<li>${d}</li>`).join('')}</ul>` : ''}
+          <div class="cixp"><span>Precio de socio</span><b>${c.p}</b><small>${c.pu}</small></div>${c.p2 ? `<p class="muted">También: ${c.p2}</p>` : ''}</div></details>`).join('')}
+    </section>`).join('')}</div>`;
+}
 function curBody(grupos, inv) {
   const nada = '<p class="muted" style="padding:40px 0">No hay cursillos con este filtro.</p>';
+  if (!Object.keys(grupos).length) return '<div class="wrap">' + nada + '</div>';
+  if (CUR === 'd') return curD(grupos, inv);
+  if (CUR === 'e') return curE(grupos, inv);
+  if (CUR === 'f') return curF(grupos, inv);
   const vacio = !Object.keys(grupos).length;
   /* A · fichas con foto */
   if (CUR === 'a') return `<div class="wrap" style="padding-top:20px;padding-bottom:70px">${apuntarse(inv, 1)}
@@ -764,6 +804,8 @@ document.addEventListener('click', e => {
   if (ad) { const tg = $('#ae-' + ad.dataset.adia), L = $('#alist'); if (tg) { if (L.scrollHeight > L.clientHeight + 4) L.scrollTo({ top: tg.offsetTop - 6, behavior: 'smooth' }); else tg.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.querySelectorAll('.ae.flash').forEach(x => x.classList.remove('flash')); tg.classList.add('flash'); } return; }
   const hi = e.target.closest('[data-hi]');
   if (hi) { const n = HISTORIA.hitos.length; st.hi = Math.max(0, Math.min(n - 1, +hi.dataset.hi)); return render(); }
+  const cm = e.target.closest('[data-cmo]');
+  if (cm) { const el = cm.closest('.cmoi') || cm; el.classList.toggle('open'); return; }
   const rt = e.target.closest('[data-rtab]');
   if (rt) { const i = +rt.dataset.rtab; document.querySelectorAll('[data-rtab]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('[data-rpan]').forEach((x, j) => x.classList.toggle('on', j === i)); return; }
   const pf = e.target.closest('[data-perfil]');
