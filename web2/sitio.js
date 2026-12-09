@@ -423,13 +423,14 @@ P.noticias = (id) => {
     }
   }
   const cats = ['Todas', ...new Set(NOTICIAS.map(n => n.cat))];
-  return pageHead('Tablón del club', 'Noticias', `Las ${NOTICIAS.length} noticias y avisos publicados por el Club Kai Eder.`, 'Noticias') +
+  return pageHead('Tablón del club', 'Noticias', (NOT >= 'g' ? '' : `Las ${NOTICIAS.length} noticias y avisos publicados por el Club Kai Eder.`), 'Noticias') +
     `<div class="stick"><div class="wrap" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between">
       ${NOT >= 'd' ? '<span></span>' : `<div class="chips">${cats.map(c => `<button class="chip ${st.ncat === c ? 'on' : ''}" data-ncat="${c}">${c}</button>`).join('')}</div>`}
-      ${NOT === 'g' ? buscadorNoticias(cats) : `<label class="srch">${svg('search')}<input id="nq" placeholder="Buscar: piscinas, txoko, pádel…" value="${esc(st.nq)}"></label>`}</div></div>
+      ${NOT >= 'g' ? buscadorNoticias(cats) : `<label class="srch">${svg('search')}<input id="nq" placeholder="Buscar: piscinas, txoko, pádel…" value="${esc(st.nq)}"></label>`}</div></div>
     <div class="wrap" style="padding-top:14px;padding-bottom:60px" id="nres">${noticiasLista()}</div>`;
 };
-const NOT = (/not=([a-g])/.exec(location.search) || [, 'g'])[1];
+const NOT = (/not=([a-h])/.exec(location.search) || [, 'h'])[1];
+const NL = (/nl=([a-c])/.exec(location.search) || [, 'a'])[1];
 const nex = n => n.d.split('\n')[0];
 const nmesKey = n => cap(MES[+n.fecha.slice(5, 7) - 1]) + ' ' + n.fecha.slice(0, 4);
 const nimg = n => n.img ? '<img class="ph ' + (/\.png$/.test(n.img) ? 'ct' : '') + '" src="' + n.img + '" alt="" loading="lazy">' : '';
@@ -464,6 +465,14 @@ function buscadorNoticias(cats) {
     + (st.ncat !== 'Todas' ? '<button class="nact" data-ncat="Todas">' + st.ncat + ' <i>×</i></button>' : '');
 }
 const NHI = +((/nhi=([0-9])/.exec(location.search) || [, 0])[1]);
+function notH(list) {
+  const it = list.slice(0, 9), rest = list.slice(9);
+  const g = {}; rest.forEach(n => (g[nmesKey(n)] = g[nmesKey(n)] || []).push(n));
+  const dt = n => { const [y, m, d] = n.fecha.split('-').map(Number); return '<span class="ndt">' + d + ' <b>' + MES[m - 1].slice(0, 3) + '</b></span>'; };
+  const fila = n => '<a class="nlr" href="#/noticias/' + n.id + '"><div class="nlf">' + dt(n) + '</div><div class="nlt"><small>' + n.cat + '</small><h4 class="serif">' + n.t + '</h4><p>' + nex(n) + '</p></div>' + (NL === 'c' && nbuena(n) ? '<div class="nli"><img class="ph" src="' + n.img + '" alt="" loading="lazy"></div>' : '<em>→</em>') + '</a>';
+  return '<div class="nlx nl-' + NL + ' reveal"><div class="nll">' + it.map(fila).join('') + '</div></div>'
+    + (rest.length ? '<details class="nar reveal"><summary>Ver el resto de noticias <i>' + rest.length + '</i></summary>' + Object.entries(g).map(([k, ns]) => '<h5 class="ngm">' + k + '</h5><div class="nlx nl-' + NL + '"><div class="nll">' + ns.map(fila).join('') + '</div></div>').join('') + '</details>' : '');
+}
 function notG(list) {
   const it = list.slice(0, 7), rest = list.slice(7);
   const g = {}; rest.forEach(n => (g[nmesKey(n)] = g[nmesKey(n)] || []).push(n));
@@ -496,6 +505,7 @@ function noticiasLista() {
   const q = slug(st.nq.trim());
   const list = NOTICIAS.filter(n => (st.ncat === 'Todas' || n.cat === st.ncat) && (!q || slug(n.t + ' ' + n.d).includes(q)));
   if (!list.length) return '<p class="muted" style="padding:30px 0">No hay noticias con ese filtro.</p>';
+  if (NOT === 'h') return notH(list);
   if (NOT === 'g') return notG(list);
   if (NOT === 'd') return notD(list);
   if (NOT === 'e') return notE(list);
