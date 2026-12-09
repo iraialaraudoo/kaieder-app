@@ -989,8 +989,37 @@ function calendarioCuerpo() {
 }
 P.calendario = () => CALV === 'k' ? calendarioCuerpo() : pageHead('Deportivo, cultural y recreativo', 'Calendario 2026', 'Este programa puede sufrir variaciones si es aconsejable. Se anunciarán con la antelación posible.', 'Calendario') + '<div style="padding-bottom:70px">' + calendarioCuerpo() + '</div>';
 
+const RV = (/rv=([a-c])/.exec(location.search) || [, 'a'])[1];
+const RVF = [['img/Terraza-ria.jpg', 'Terraza sobre la ría'], ['img/Comedor.jpg', 'Comedor'], ['img/Cafeteria_1.jpg', 'Cafetería'], ['img/06_terraza.jpg', 'Terraza principal'], ['img/Barra.jpg', 'Barra'], ['img/Terraza-toldo.jpg', 'Terraza con toldo'], ['img/Terraza-ria-1.jpg', 'Terraza al atardecer']];
+const rvHor = () => { const fs2 = HOY.getDay() === 0 || HOY.getDay() === 6; return [['Comidas', fs2 ? '14:00 – 16:00' : '13:30 – 16:00'], ['Cenas', '21:00 – 23:00']]; };
+const rvMenu = m => { const li = a => a.map(x => Array.isArray(x) ? '<li>' + x[0] + ' <em>infantil</em></li>' : '<li>' + x + '</li>').join(''); return '<div class="rv-mn"><div><h5>Primeros</h5><ul>' + li(m.p) + '</ul></div><div><h5>Segundos</h5><ul>' + li(m.s) + '</ul></div><div><h5>Postre</h5><ul><li>' + m.d + '</li></ul></div></div>'; };
+const rvBtns = (o) => '<div class="rv-b"><a class="btn o lg" href="#/restaurante/reservar">Reservar mesa</a><a class="btn g lg" ' + (o ? '' : 'style="color:var(--navy)" ') + 'href="#/restaurante/carta">Ver la carta</a></div>';
+const rvGal = () => '<div class="rv-g">' + RVF.slice(0, 4).map(([im, n], i) => '<button class="cin" data-lb="rv" data-i="' + i + '"><img class="ph" src="' + im + '" alt="' + n + '" loading="lazy"><span>' + n + '</span></button>').join('') + '</div><button class="ih-m rv-m" data-lb="rv" data-i="0">Ver más fotos <i>' + RVF.length + '</i></button>';
+function rvA() {
+  const m = MENUS[HOY.getDay()], h = rvHor();
+  return '<section class="rva"><img class="ph" src="img/Terraza-ria.jpg" alt=""><div class="rva-s"></div><div class="wrap rva-t"><small>Abierto a todo el público</small><h1 class="serif">Comer frente<br>a <em>la ría</em></h1><p>Menú del día, carta y cenas con reserva previa. No hace falta ser socio.</p>' + rvBtns(1) + '</div><div class="rva-h wrap">' + h.map(([a, b]) => '<div><span>' + a + '</span><b>' + b + '</b></div>').join('') + '<div><span>Reservas</span><b><a href="tel:+34944399475">' + CLUB.telRest + '</a></b></div></div></section>'
+    + '<section class="rvs"><div class="wrap rv-two reveal"><div><small>' + DIA[HOY.getDay()] + '</small><h2 class="serif">Menú <em>del día</em></h2>' + rvMenu(m) + '<p class="rv-n">Bebida y café aparte · consulta alérgenos al personal</p></div><figure class="cin"><img class="ph" src="img/Comedor.jpg" alt="Comedor"><figcaption>El comedor</figcaption></figure></div></section>'
+    + '<section class="rvs alt"><div class="wrap reveal"><small>El restaurante</small><h2 class="serif">Un rato <em>sin prisa</em></h2>' + rvGal() + '</div></section>';
+}
+function rvB() {
+  const m = MENUS[HOY.getDay()], h = rvHor();
+  return '<section class="rvb"><div class="rvb-l"><small>Club Kai Eder · Plentzia</small><h1 class="serif">Restaurante</h1><p>Cocina de siempre, con vistas a la ría. Abierto a todo el público.</p><dl>' + h.map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>').join('') + '<div><dt>Teléfono</dt><dd><a href="tel:+34944399475">' + CLUB.telRest + '</a></dd></div></dl>' + rvBtns(1) + '</div><div class="rvb-r"><img class="ph" src="img/Terraza-ria-1.jpg" alt=""></div></section>'
+    + '<section class="rvs"><div class="wrap rvb-m reveal"><div><small>' + DIA[HOY.getDay()] + '</small><h2 class="serif">Menú <em>del día</em></h2></div>' + rvMenu(m) + '</div></section>'
+    + '<section class="rvs alt"><div class="wrap reveal"><small>La carta</small><h2 class="serif">Para compartir, <em>mar y monte</em></h2><div class="rvb-c">' + CARTA.map(([t, its]) => '<div><h5>' + t + '</h5>' + its.filter(i => !i[2]).map(([n, p]) => '<p><span>' + n + '</span><b>' + p + '</b></p>').join('') + '</div>').join('') + '</div><a class="btn n" href="#/restaurante/carta">Ver la carta completa</a></div></section>'
+    + '<section class="rvs"><div class="wrap reveal">' + rvGal() + '</div></section>';
+}
+function rvC() {
+  const m = MENUS[HOY.getDay()], R = st.res, d0 = addD(HOY, R.day), libres = ['13:30', '14:00', '14:30', '15:00', '21:00', '21:30', '22:00'].filter(x => !(R.day === 0 && +x.slice(0, 2) <= NOW.getHours()) && hash('m' + isoD(d0) + x) % 5 !== 0).slice(0, 6), h = rvHor();
+  return '<section class="rvc"><img class="ph" src="img/Terraza-ria.jpg" alt=""><div class="rvc-s"></div><div class="wrap rvc-w"><div class="rvc-t"><small>Abierto a todo el público</small><h1 class="serif">Reserva tu mesa<br><em>frente a la ría</em></h1><p>Comidas y cenas. No hace falta ser socio.</p></div>'
+    + '<div class="rvc-q"><b>Mesas libres ' + (R.day === 0 ? 'hoy' : DIA[d0.getDay()]) + '</b><div class="days mini">' + [0, 1, 2, 3, 4].map(i => { const x = addD(HOY, i), c = cerrado(x); return '<button class="day ' + (i === R.day ? 'on' : '') + ' ' + (c ? 'off' : '') + '" data-rday="' + i + '">' + (i === 0 ? 'HOY' : DIAc[x.getDay()].toUpperCase()) + '<b>' + x.getDate() + '</b></button>'; }).join('') + '</div>'
+    + (cerrado(d0) ? '<p>Ese día el club está cerrado.</p>' : '<div class="qsl">' + (libres.map(x => '<a class="slot" href="#/restaurante/reservar" data-qhora="' + x + '">' + x + '</a>').join('') || '<span>Completo</span>') + '</div>')
+    + h.map(([a, b]) => '<div class="qrow"><span>' + a + '</span><b>' + b + '</b></div>').join('') + '<a class="btn o" href="#/restaurante/reservar">Reservar mesa</a></div></div></section>'
+    + '<section class="rvs"><div class="wrap reveal"><small>' + DIA[HOY.getDay()] + '</small><h2 class="serif">Menú <em>del día</em></h2>' + rvMenu(m) + '<a class="btn n" href="#/restaurante/carta">Ver la carta</a></div></section>'
+    + '<section class="rvs alt"><div class="wrap reveal"><small>El restaurante</small><h2 class="serif">Terraza, comedor <em>y barra</em></h2>' + rvGal() + '</div></section>';
+}
 P.restaurante = sub => {
-  const cur = ['menu', 'carta', 'reservar'].includes(sub) ? sub : 'menu';
+  if (!['carta', 'reservar'].includes(sub)) return RV === 'b' ? rvB() : RV === 'c' ? rvC() : rvA();
+  const cur = sub;
   let body = '';
   if (cur === 'menu') body = `<div class="rest"><div class="reveal">${poster(MENUS[HOY.getDay()])}</div><div class="reveal" style="display:grid;gap:14px"><div style="border-radius:var(--r);overflow:hidden;height:300px"><img class="ph" src="img/Comedor.jpg" alt=""></div><div class="card" style="padding:26px"><h3 class="serif" style="font-size:28px;color:var(--navy)">Horario del restaurante</h3><p class="muted" style="margin:4px 0 8px">Servicio diario de menú y carta. Por la noche, carta y menús especiales. Acceso libre para el público en general, sin invitación, durante todo el año.</p><div class="row"><span>Comidas</span><b>${esVerano(HOY) ? 'L' : 'Ma'}–vi 13:30 – 16:00</b></div><div class="row"><span>Fin de semana</span><b>14:00 – 16:00</b></div><div class="row"><span>Cenas</span><b>21:00 – 23:00 · reserva previa</b></div><div class="row"><span>Teléfono</span><b><a href="tel:+34944399475">${CLUB.telRest}</a></b></div><a class="btn o" style="width:100%;margin-top:16px" href="#/restaurante/reservar">Reservar mesa</a></div></div></div>`;
   else if (cur === 'carta') body = `<div style="max-width:620px;margin:0 auto" class="reveal"><div class="poster"><div class="pcard"><div style="font-family:'Playfair Display',serif;font-style:italic;font-size:48px;line-height:.9">Carta</div><div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;color:#D85A30;margin-top:6px">Cocina de siempre, vistas a la ría</div>
@@ -1192,7 +1221,7 @@ document.addEventListener('click', e => {
   const go = e.target.closest('[data-goto]');
   if (go) { const c = $('#car-' + go.dataset.goto); return c.scrollTo({ left: c.clientWidth * +go.dataset.i, behavior: 'smooth' }); }
   const lbb = e.target.closest('[data-lb]');
-  if (lbb) { const list = lbb.dataset.lb === 'ins' ? insMas(ISEC.find(x => x.k === lbb.dataset.k)) : lbb.dataset.lb === 'rec' ? HISTORIA.fotos : GALERIA.map(s => [s, '']); return lbOpen(list, +lbb.dataset.i); }
+  if (lbb) { const list = lbb.dataset.lb === 'rv' ? RVF : lbb.dataset.lb === 'ins' ? insMas(ISEC.find(x => x.k === lbb.dataset.k)) : lbb.dataset.lb === 'rec' ? HISTORIA.fotos : GALERIA.map(s => [s, '']); return lbOpen(list, +lbb.dataset.i); }
   const lbx = e.target.closest('[data-lbx]');
   if (lbx) { if (lbx.dataset.lbx === 'close') return $('#lb').classList.remove('open'); LB.i = (LB.i + +lbx.dataset.lbx + LB.list.length) % LB.list.length; return lbDraw(); }
   if (e.target.id === 'lb') return e.target.classList.remove('open');
