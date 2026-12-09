@@ -779,12 +779,23 @@ function curBody(grupos, inv) {
   </div>`;
 }
 
-P.calendario = () => {
+const CALV = (/calv=([a-c])/.exec(location.search) || [, 'a'])[1];
+const CALFOTO = { Fiesta: 'img/Terraza-toldo.jpg', Concurso: 'img/Txoko_asador.jpg', Campeonato: 'img/deportes_tenis_tenis3.jpg', Música: 'img/Terraza-toldo.jpg', Club: 'img/historiaclub_50-ANIVERSARIO-CLUB.jpg' };
+const calRow = (m, [d, n, ty, x]) => { const r = rango(d); return '<div class="cvr"><div class="cvd">' + (r ? '<b>' + r[0] + '</b><small>' + (r[0] !== r[1] ? 'al ' + r[1] : m.slice(0, 3)) + '</small>' : '<b>—</b><small>por fijar</small>') + '</div><div class="cvt"><small>' + ty + '</small><h4 class="serif">' + n + '</h4>' + (x ? '<p>' + x + '</p>' : '') + '</div></div>'; };
+function calendarioCuerpo() {
   const meses = Object.keys(CALENDARIO);
-  return pageHead('Deportivo, cultural y recreativo', 'Calendario 2026', 'Este programa puede sufrir variaciones si es aconsejable. Se anunciarán con la antelación posible.', 'Calendario') +
-    `<div class="stick"><div class="wrap cbar2"><div class="seg">${meses.map((m, k) => `<button class="${st.ames === k ? 'on' : ''}" data-amesi="${k}">${m}</button>`).join('')}</div><span class="muted">Pulsa un día marcado para ir a su actividad</span></div></div>
-    <div class="wrap" style="padding-top:20px;padding-bottom:70px">${agenda(true)}</div>`;
-};
+  if (CALV === 'b') return '<div class="wrap cvb reveal">' + meses.map(m => '<section class="cvc"><header><b class="serif">' + m + '</b><small>' + CALENDARIO[m].length + (CALENDARIO[m].length === 1 ? ' cita' : ' citas') + '</small></header>' + CALENDARIO[m].map(e => calRow(m, e)).join('') + '</section>').join('') + '</div>';
+  if (CALV === 'c') {
+    const DEST = ['Cóctel de bienvenida al verano 2026', 'Sardinada y txistorrada', 'Comida homenaje a los socios fundadores · 50 años', 'Cóctel de despedida del verano'];
+    const dest = Object.entries(CALENDARIO).flatMap(([m, es]) => es.filter(e => DEST.includes(e[1])).map(e => [m, ...e]));
+    return '<div class="wrap"><h2 class="serif cvh reveal">Citas destacadas</h2><div class="cvf reveal">' + dest.map(([m, d, n, ty, x], i) => { const r = rango(d); return '<article><img class="ph" src="' + ['img/Terraza-toldo.jpg', 'img/Txoko_asador.jpg', 'img/historiaclub_50-ANIVERSARIO-CLUB.jpg', 'img/Terraza-ria-1.jpg'][i] + '" alt="" loading="lazy"><div><b>' + (r ? r[0] : '') + ' <small>' + m.slice(0, 3) + '</small></b><h3 class="serif">' + n + '</h3>' + (x ? '<p>' + x + '</p>' : '') + '</div></article>'; }).join('') + '</div>'
+      + '<h2 class="serif cvh reveal">Todo el verano</h2>' + meses.map(m => '<section class="cvm reveal"><h3 class="serif">' + m + '</h3><div>' + CALENDARIO[m].map(e => calRow(m, e)).join('') + '</div></section>').join('') + '</div>';
+  }
+  const m = meses[st.ames];
+  return '<div class="stick"><div class="wrap cbar2"><div class="seg">' + meses.map((x, k) => '<button class="' + (st.ames === k ? 'on' : '') + '" data-amesi="' + k + '">' + x + '</button>').join('') + '</div></div></div>'
+    + '<div class="wrap cva reveal"><div class="cvam"><b class="serif">' + m + '</b><small>2026 · ' + CALENDARIO[m].length + ' citas</small><a href="' + PDF.calendario + '" target="_blank" rel="noopener">Descargar calendario anual</a></div><div>' + CALENDARIO[m].map(e => calRow(m, e)).join('') + '</div></div>';
+}
+P.calendario = () => pageHead('Deportivo, cultural y recreativo', 'Calendario 2026', 'Este programa puede sufrir variaciones si es aconsejable. Se anunciarán con la antelación posible.', 'Calendario') + '<div style="padding-bottom:70px">' + calendarioCuerpo() + '</div>';
 
 P.restaurante = sub => {
   const cur = ['menu', 'carta', 'reservar'].includes(sub) ? sub : 'menu';
