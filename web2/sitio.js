@@ -7,6 +7,7 @@ const root = $('#root');
 const LANG_KEY = 'kaieder_web_lang';
 let LANG = localStorage.getItem(LANG_KEY) || 'es';
 if (/[?&]shot\b/.test(location.search)) document.documentElement.classList.add('shot');
+if (/nsopen/.test(location.search)) document.documentElement.classList.add('nsopen');
 
 /* ---------- utilidades ---------- */
 const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -425,10 +426,10 @@ P.noticias = (id) => {
   return pageHead('Tablón del club', 'Noticias', `Las ${NOTICIAS.length} noticias y avisos publicados por el Club Kai Eder.`, 'Noticias') +
     `<div class="stick"><div class="wrap" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between">
       ${NOT >= 'd' ? '<span></span>' : `<div class="chips">${cats.map(c => `<button class="chip ${st.ncat === c ? 'on' : ''}" data-ncat="${c}">${c}</button>`).join('')}</div>`}
-      <label class="srch">${svg('search')}<input id="nq" placeholder="Buscar: piscinas, txoko, pádel…" value="${esc(st.nq)}"></label></div></div>
+      ${NOT === 'g' ? buscadorNoticias(cats) : `<label class="srch">${svg('search')}<input id="nq" placeholder="Buscar: piscinas, txoko, pádel…" value="${esc(st.nq)}"></label>`}</div></div>
     <div class="wrap" style="padding-top:14px;padding-bottom:60px" id="nres">${noticiasLista()}</div>`;
 };
-const NOT = (/not=([a-f])/.exec(location.search) || [, 'd'])[1];
+const NOT = (/not=([a-g])/.exec(location.search) || [, 'g'])[1];
 const nex = n => n.d.split('\n')[0];
 const nmesKey = n => cap(MES[+n.fecha.slice(5, 7) - 1]) + ' ' + n.fecha.slice(0, 4);
 const nimg = n => n.img ? '<img class="ph ' + (/\.png$/.test(n.img) ? 'ct' : '') + '" src="' + n.img + '" alt="" loading="lazy">' : '';
@@ -453,6 +454,26 @@ function notF(list) {
   return '<div class="nhx reveal"><div class="nhf">' + it.map((n, i) => '<div class="nhs ' + (i ? '' : 'on') + '"><img class="ph" src="' + nfoto(n, i) + '" alt=""><div><small>' + n.cat + ' · ' + nfec(n) + '</small><h3 class="serif">' + n.t + '</h3><p>' + nex(n) + '</p></div></div>').join('') + '</div>'
     + '<div class="nhl">' + it.map((n, i) => '<a href="#/noticias/' + n.id + '" data-nhi="' + i + '" class="' + (i ? '' : 'on') + '"><i>' + nfec(n) + '</i><b class="serif">' + n.t + '</b><em>→</em></a>').join('') + '</div></div>' + nArchivo(rest);
 }
+const NMALAS = ['serviciosclub_txokos_Txoko_bielo', 'serviciosclub_cafeteria_Tucson', 'Guarderia_1', 'Guarderia_2', 'historiaclub_08_fiesta_infantiil', 'deportes_pista_10_pista', 'espaciosocial_20140605_101229'];
+const nbuena = n => n.img && !/\.png$/.test(n.img) && !NMALAS.some(x => n.img.includes(x));
+const nbox = n => { const [y, m, d] = n.fecha.split('-').map(Number); return '<div class="ngd"><b>' + d + '</b><small>' + MES[m - 1].slice(0, 3) + '</small></div>'; };
+function buscadorNoticias(cats) {
+  const temas = cats.filter(c => c !== 'Todas');
+  return '<div class="nsw"><label class="srch big">' + svg('search') + '<input id="nq" autocomplete="off" placeholder="Buscar una noticia…" value="' + esc(st.nq) + '"></label>'
+    + '<div class="nsd" id="nsd"><b>Buscar por tema</b><div>' + temas.map(c => '<button data-ncat="' + c + '"><span>' + c + '</span><i>' + NOTICIAS.filter(n => n.cat === c).length + '</i></button>').join('') + '</div></div></div>'
+    + (st.ncat !== 'Todas' ? '<button class="nact" data-ncat="Todas">' + st.ncat + ' <i>×</i></button>' : '');
+}
+const NHI = +((/nhi=([0-9])/.exec(location.search) || [, 0])[1]);
+function notG(list) {
+  const it = list.slice(0, 7), rest = list.slice(7);
+  const g = {}; rest.forEach(n => (g[nmesKey(n)] = g[nmesKey(n)] || []).push(n));
+  const fila = (n, i) => '<a class="ngr ' + (i === NHI ? 'on' : '') + '" ' + (i != null ? 'data-nhi="' + i + '" ' : '') + 'href="#/noticias/' + n.id + '">' + nbox(n) + '<div class="ngt"><small>' + n.cat + '</small><h4 class="serif">' + n.t + '</h4></div><em>→</em></a>';
+  const panel = (n, i) => nbuena(n)
+    ? '<div class="nhs ' + (i === NHI ? 'on' : '') + '"><img class="ph" src="' + n.img + '" alt=""><div><small>' + n.cat + ' · ' + nfec(n) + '</small><h3 class="serif">' + n.t + '</h3><p>' + nex(n) + '</p><a class="btn o sm" href="#/noticias/' + n.id + '">Leer la noticia</a></div></div>'
+    : '<div class="nhs txt ' + (i === NHI ? 'on' : '') + '"><div><small>' + n.cat + ' · ' + nfec(n) + '</small><h3 class="serif">' + n.t + '</h3><p>' + nex(n) + '</p><a class="btn o sm" href="#/noticias/' + n.id + '">Leer la noticia</a></div></div>';
+  return '<div class="ngx reveal"><div class="ngl">' + it.map(fila).join('') + '</div><aside class="ngp"><div class="nhf">' + it.map(panel).join('') + '</div></aside></div>'
+    + (rest.length ? '<details class="nar reveal"><summary>Ver el resto de noticias <i>' + rest.length + '</i></summary>' + Object.entries(g).map(([k, ns]) => '<h5 class="ngm">' + k + '</h5><div class="ngl2">' + ns.map(n => fila(n, null)).join('') + '</div>').join('') + '</details>' : '');
+}
 function notA(list) {
   const dest = list.find(n => n.img && !/\.png$/.test(n.img)) || list[0], rest = list.filter(x => x !== dest), g = {};
   rest.forEach(n => (g[nmesKey(n)] = g[nmesKey(n)] || []).push(n));
@@ -475,6 +496,7 @@ function noticiasLista() {
   const q = slug(st.nq.trim());
   const list = NOTICIAS.filter(n => (st.ncat === 'Todas' || n.cat === st.ncat) && (!q || slug(n.t + ' ' + n.d).includes(q)));
   if (!list.length) return '<p class="muted" style="padding:30px 0">No hay noticias con ese filtro.</p>';
+  if (NOT === 'g') return notG(list);
   if (NOT === 'd') return notD(list);
   if (NOT === 'e') return notE(list);
   if (NOT === 'f') return notF(list);
@@ -930,7 +952,9 @@ document.addEventListener('mouseover', e => { const n = e.target.closest('[data-
 document.addEventListener('mouseover', e => { const d = e.target.closest('[data-dhora]'); if (!d || d.classList.contains('on')) return; const i = +d.dataset.dhora; document.querySelectorAll('[data-dhora]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('.band > img').forEach((x, j) => x.classList.toggle('on', j === i)); });
 document.addEventListener('mouseover', e => { const b = e.target.closest('[data-bdi]'); if (!b || b.classList.contains('on')) return; const i = +b.dataset.bdi; document.querySelectorAll('[data-bdi]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('.band > img').forEach((x, j) => x.classList.toggle('on', j === i)); });
 document.addEventListener('mouseover', e => { const a = e.target.closest('[data-ofi]'); if (!a || a.classList.contains('on')) return; const i = +a.dataset.ofi; document.querySelectorAll('[data-ofi]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('.ofi img').forEach((x, j) => x.classList.toggle('on', j === i)); });
-document.addEventListener('input', e => { if (e.target.id === 'nq') { st.nq = e.target.value; $('#nres').innerHTML = noticiasLista(); reveals(); cars(); } });
+document.addEventListener('focusin', e => { if (e.target.id === 'nq') $('#nsd')?.classList.add('open'); });
+document.addEventListener('click', e => { if (!e.target.closest('.nsw')) $('#nsd')?.classList.remove('open'); });
+document.addEventListener('input', e => { if (e.target.id === 'nq') { $('#nsd')?.classList.toggle('open', !e.target.value); st.nq = e.target.value; $('#nres').innerHTML = noticiasLista(); reveals(); cars(); } });
 
 document.addEventListener('click', e => {
   /* carrusel y lightbox: sin re-render */
