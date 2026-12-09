@@ -101,6 +101,7 @@ const PICO = { 'Noticias': 'img/Terraza-toldo.jpg', 'Horarios': 'img/frontenis1.
 const plain = s => s.replace(/<[^>]+>/g, '');
 const pico = (img, title, eyebrow, crumb, sub, extra = '', bw = false) => `<div class="pico"><img class="ph ${bw ? 'bw' : ''}" src="${img}" alt=""><div class="pt"><div class="pe">${eyebrow}</div><h1>${plain(title)}</h1>${extra}</div></div>
   <div class="picob"><img src="img/logo.png" alt="Club Kai Eder"><b>CLUB KAI EDER</b><div class="crumbs"><a href="#/inicio">Inicio</a> / ${crumb}</div>${sub ? `<p class="sub">${sub}</p>` : ''}</div>`;
+const CUR = (/cur=([abc])/.exec(location.search) || [, 'a'])[1];
 const CAB = (/cab=([abc])/.exec(location.search) || [, 'c'])[1];
 const FOTOCAB = { 'Noticias': 'img/plentzia_ria.jpg', 'Horarios': 'img/piscina3.jpg', 'Cursillos': 'img/piscina2.jpg', 'Calendario': 'img/06_terraza.jpg', 'Contacto': 'img/plentzia_panorama.jpg' };
 const pageHeadA = (eyebrow, title, sub, crumb) => `<div class="wrap phead"><div class="crumbs"><a href="#/inicio">Inicio</a> / ${crumb}</div><div class="eyebrow or">${eyebrow}</div><h1 class="h1 serif" style="margin-top:10px">${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div>`;
@@ -506,23 +507,47 @@ P.cursillos = () => {
     `<div class="stick"><div class="wrap" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between">
       <div class="seg">${temps.map(x => `<button class="${st.ctemp === x ? 'on' : ''}" data-ctemp="${x}">${x}</button>`).join('')}</div>
       <div class="chips">${['Todos', 'Niños', 'Adultos'].map(x => `<button class="chip ${st.cedad === x ? 'on' : ''}" data-cedad="${x}">${x === 'Todos' ? 'Todas las edades' : x}</button>`).join('')}</div></div>
-      <div class="wrap chips" style="margin-top:8px">${tipos.map(x => `<button class="chip sm ${st.ctipo === x ? 'on' : ''}" data-ctipo="${x}">${x}</button>`).join('')}</div></div>
-    <div class="wrap curw" style="padding-top:18px;padding-bottom:60px">
-      <div>
-        <p class="muted" style="font-size:14px;margin-bottom:4px">Pulsa un cursillo para ver los grupos y las horas. Los días marcados son los días de clase.</p>
-        ${Object.entries(grupos).map(([tp, cs]) => `<div class="cgrp reveal"><div class="cban"><img class="ph" src="${TIPOFOTO[tp][0]}" alt="" loading="lazy"><div><h3 class="serif">${tp}</h3><p>${TIPOFOTO[tp][1]}</p><span>${cs.length} ${cs.length === 1 ? 'cursillo' : 'cursillos'}</span></div></div><div class="clist">${cs.map(c => crow(c)).join('')}</div></div>`).join('') || '<p class="muted">No hay cursillos con este filtro.</p>'}
-      </div>
-      <aside class="hw">
-        <div class="card hwc">
-          <div class="eyebrow or">Cómo apuntarse</div><h3 class="serif">${inv ? 'Inscripciones de invierno' : 'Solicitud de verano 2026'}</h3>
-          ${inv ? `<p>${NOTA_CURSILLOS}</p>` : `<ol>${SOLICITUD.map(x => `<li>${x}</li>`).join('')}</ol>`}
-          <a class="btn o" style="width:100%;margin-top:14px" href="mailto:${CLUB.email}?subject=Solicitud%20de%20cursillos">Escribir a ${CLUB.email}</a>
-          <div class="pdfs"><a href="${inv ? PDF.invierno : PDF.verano}" target="_blank" rel="noopener">${svg('doc')}Programa ${st.ctemp} (PDF)</a>${inv ? '' : `<a href="${PDF.solicitud}" target="_blank" rel="noopener">${svg('doc')}Hoja de solicitud (PDF)</a>`}</div>
-        </div>
-        <div class="card hwc" style="margin-top:12px"><b class="serif" style="font-size:22px;color:var(--navy)">¿Dudas?</b><p>Administración del club: <a href="tel:+34946770876"><b>${CLUB.tel1}</b></a>. Los socios también pueden apuntarse desde la app.</p></div>
-      </aside>
-    </div>`;
+      <div class="wrap chips" style="margin-top:8px">${tipos.map(x => `<button class="chip sm ${st.ctipo === x ? 'on' : ''}" data-ctipo="${x}">${x}</button>`).join('')}</div></div>` + curBody(grupos, inv);
 };
+
+/* ---------- cursillos: tres maneras de verlos ---------- */
+const TIPOFOTOS = { Agua: ['img/piscina1.jpg', 'img/piscina3.jpg', 'img/piscina2.jpg', 'img/deportes_pista_piscina-33-a-.jpg'], Raqueta: ['img/tenis2.jpg', 'img/deportes_tenis_tenis5.jpg', 'img/deportes_tenis_tenis3.jpg', 'img/07-padel-27042023.jpg'], Pelota: ['img/deportes_frontenis_frontenis2.jpg', 'img/frontenis1.jpg', 'img/deportes_frontenis_frontenis3.jpg', 'img/deportes_pista_final-paleta.jpg'], Equipo: ['img/deportes_pista_10_pista.jpg', 'img/deportes_pista_1-kiniela-palita.jpg', 'img/deportes_pista_pasarela.jpg', 'img/deportes_pista_12_vgen.jpg'], Baile: ['img/espaciosocial_04_club.jpg', 'img/espaciosocial_05_club.jpg', 'img/espaciosocial_TOLDO.jpg', 'img/espaciosocial_03_club.jpg'], Bienestar: ['img/Terraza-toldo.jpg', 'img/espaciosocial_TOLDO.jpg', 'img/06_terraza.jpg', 'img/Terraza-ria.jpg'] };
+const fotoCur = (tp, i) => { const L = TIPOFOTOS[tp] || [TIPOFOTO[tp][0]]; return L[i % L.length]; };
+function apuntarse(inv, ancho) {
+  return `<div class="apu ${ancho ? 'w' : ''} reveal"><div class="apux">
+      <div class="eyebrow or">Cómo apuntarse</div><h3 class="serif">${inv ? 'Inscripciones de invierno' : 'Solicitud de verano 2026'}</h3>
+      ${inv ? `<p>${NOTA_CURSILLOS}</p>` : `<ol>${SOLICITUD.map(x => `<li>${x}</li>`).join('')}</ol>`}</div>
+    <div class="apuy"><a class="btn o" href="mailto:${CLUB.email}?subject=Solicitud%20de%20cursillos">Escribir a ${CLUB.email}</a>
+      <div class="pdfs"><a href="${inv ? PDF.invierno : PDF.verano}" target="_blank" rel="noopener">${svg('doc')}Programa ${st.ctemp} (PDF)</a>${inv ? '' : `<a href="${PDF.solicitud}" target="_blank" rel="noopener">${svg('doc')}Hoja de solicitud (PDF)</a>`}</div>
+      <p class="apun">¿Dudas? Administración del club: <a href="tel:+34946770876"><b>${CLUB.tel1}</b></a>. Los socios también pueden apuntarse desde la app.</p></div></div>`;
+}
+function curBody(grupos, inv) {
+  const nada = '<p class="muted" style="padding:40px 0">No hay cursillos con este filtro.</p>';
+  const vacio = !Object.keys(grupos).length;
+  /* A · fichas con foto */
+  if (CUR === 'a') return `<div class="wrap" style="padding-top:20px;padding-bottom:70px">${apuntarse(inv, 1)}
+    ${vacio ? nada : Object.entries(grupos).map(([tp, cs]) => `<section class="cse reveal"><div class="cseh"><b>${tp}</b><span>${TIPOFOTO[tp][1]}</span><i>${cs.length} ${cs.length === 1 ? 'cursillo' : 'cursillos'}</i></div>
+      <div class="cgr">${cs.map((c, ci) => `<div class="cfi"><div class="cfih"><img class="ph" src="${fotoCur(tp, ci)}" alt="" loading="lazy"><span>${c.edad === 'Niños' ? 'Niños' : c.edad === 'Adultos' ? 'Adultos' : 'Todas las edades'}</span></div>
+        <div class="cfib"><h4 class="serif">${c.n}</h4><p>${c.ed} · ${c.fr}</p>
+          <div class="wk">${DSEM.map(d => `<span class="${c.dias.includes(d) ? 'on' : ''}">${d}</span>`).join('')}</div>
+          <div class="cfip"><b>${c.p}</b><small>${c.pu}</small></div>
+          <details class="cfid"><summary>Horarios y grupos</summary><div><p><b>${c.h}</b></p>${c.det ? `<ul>${c.det.map(d => `<li>${d}</li>`).join('')}</ul>` : ''}${c.p2 ? `<p class="muted">También: ${c.p2}</p>` : ''}</div></details></div></div>`).join('')}</div></section>`).join('')}</div>`;
+  /* B · tabla formal */
+  if (CUR === 'b') return `<div class="wrap" style="padding-top:20px;padding-bottom:70px">${apuntarse(inv, 1)}
+    ${vacio ? nada : Object.entries(grupos).map(([tp, cs]) => `<section class="ctb reveal"><div class="ctbh"><img class="ph" src="${TIPOFOTO[tp][0]}" alt="" loading="lazy"><div><b>${tp}</b><span>${TIPOFOTO[tp][1]}</span></div><i>${cs.length}</i></div>
+      <div class="ctbr ctbt"><span>Cursillo</span><span>Edad</span><span>Días</span><span>Cuándo</span><span>Precio</span></div>
+      ${cs.map(c => `<details class="ctbd"><summary class="ctbr"><span class="ctbn">${c.n}</span><span>${c.ed}</span><span class="wk">${DSEM.map(d => `<i class="${c.dias.includes(d) ? 'on' : ''}">${d}</i>`).join('')}</span><span>${c.fr}</span><span class="ctbp"><b>${c.p}</b><small>${c.pu}</small></span></summary>
+        <div class="ctbx"><p><b>${c.h}</b></p>${c.det ? `<ul>${c.det.map(d => `<li>${d}</li>`).join('')}</ul>` : ''}${c.p2 ? `<p class="muted">También: ${c.p2}</p>` : ''}</div></details>`).join('')}</section>`).join('')}</div>`;
+  /* C · lista con foto fija */
+  const tps = Object.keys(grupos);
+  return `<div class="wrap curc" style="padding-top:20px;padding-bottom:70px">
+    <div>${vacio ? nada : tps.map((tp, i) => `<section class="ccs reveal" data-ctp="${i}"><div class="ccsh"><b>${tp}</b><span>${TIPOFOTO[tp][1]}</span></div>
+      ${grupos[tp].map(c => crow(c)).join('')}</section>`).join('')}
+      ${apuntarse(inv, 1)}</div>
+    <aside class="ccf"><div class="ccfi">${tps.map((tp, i) => `<img class="ph ${i ? '' : 'on'}" src="${TIPOFOTO[tp][0]}" alt="" loading="lazy">`).join('')}
+      <div class="ccfc">${tps.map((tp, i) => `<span class="${i ? '' : 'on'}"><b>${tp}</b><small>${grupos[tp].length} ${grupos[tp].length === 1 ? 'cursillo' : 'cursillos'}</small></span>`).join('')}</div></div></aside>
+  </div>`;
+}
 
 P.calendario = () => {
   const meses = Object.keys(CALENDARIO);
@@ -666,6 +691,7 @@ function dron() {
 const st = { ncat: 'Todas', nq: '', temp: esVerano(HOY) ? 'Verano' : 'Invierno', hdia: HOY.getDay(), ctemp: (HOY.getMonth() >= 5 && HOY.getMonth() <= 8) ? 'Verano 2026' : 'Invierno 2026–27', cedad: 'Todos', ctipo: 'Todos', etipo: 'Todos', cuota: 'Familiar', solOk: false,
   res: { day: 0, hora: null, pax: 2, zona: 'Comedor', done: null } };
 if (cerrado(HOY)) st.res.day = 1;
+if (/ctemp=v/.test(location.search)) st.ctemp = 'Verano 2026';
 { const mi = Object.keys(CALENDARIO).indexOf(cap(MES[HOY.getMonth()])); st.ames = mi >= 0 ? mi : 1; st.hi = 0; }
 let lastPage = '';
 function render() {
@@ -704,6 +730,8 @@ function onScroll() {
   document.body.classList.toggle('showfab', scrollY > 650);
   const nh = $('.nav') ? $('.nav').offsetHeight : 78;
   document.querySelectorAll('.stick').forEach(s => s.classList.toggle('stuck', s.getBoundingClientRect().top <= nh + 1));
+  const secs = document.querySelectorAll('.ccs[data-ctp]');
+  if (secs.length) { let k = 0; secs.forEach((x, i) => { if (x.getBoundingClientRect().top <= innerHeight * .45) k = i; }); document.querySelectorAll('.ccfi > img').forEach((x, i) => x.classList.toggle('on', i === k)); document.querySelectorAll('.ccfc span').forEach((x, i) => x.classList.toggle('on', i === k)); }
   const h = $('#heroimg'); if (h && scrollY < 800) h.style.transform = `translateY(${scrollY * .3}px) scale(1.08)`;
 }
 addEventListener('scroll', onScroll, { passive: true });
