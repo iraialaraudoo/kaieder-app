@@ -486,7 +486,7 @@ function horDias(esTemp, hoyD, orden) {
   return `<div class="hdias">${orden.map(d => `<button class="${st.hdia === d ? 'on' : ''}" data-hdia="${d}"><small>${DIAc[d].toUpperCase()}</small>${esTemp && d === hoyD ? '<i>hoy</i>' : ''}</button>`).join('')}</div>`;
 }
 /* resumen corto del horario de un espacio */
-const HGRP = [['Deporte y bienestar', 'img/piscina3.jpg', [7, 8, 5, 9, 6, 10]], ['Comer y beber', 'img/Terraza-ria-1.jpg', [2, 3, 4, 13, 11, 12]], ['Club y servicios', 'img/espaciosocial_03_club.jpg', [0, 1]]];
+const HGRP = [['Deporte y bienestar', 'img/piscina3.jpg', [7, 8, 10, 5, 9, 6]], ['Comer y beber', 'img/Terraza-ria-1.jpg', [2, 3, 4, 13]], ['Club y ocio', 'img/espaciosocial_03_club.jpg', [0, 1, 11, 12]]];
 const NDIA = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 function horResumen(r, s2) {
   const orden = [1, 2, 3, 4, 5, 6, 0], mapa = new Map();
