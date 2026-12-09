@@ -101,7 +101,8 @@ const PICO = { 'Noticias': 'img/Terraza-toldo.jpg', 'Horarios': 'img/frontenis1.
 const plain = s => s.replace(/<[^>]+>/g, '');
 const pico = (img, title, eyebrow, crumb, sub, extra = '', bw = false) => `<div class="pico"><img class="ph ${bw ? 'bw' : ''}" src="${img}" alt=""><div class="pt"><div class="pe">${eyebrow}</div><h1>${plain(title)}</h1>${extra}</div></div>
   <div class="picob"><img src="img/logo.png" alt="Club Kai Eder"><b>CLUB KAI EDER</b><div class="crumbs"><a href="#/inicio">Inicio</a> / ${crumb}</div>${sub ? `<p class="sub">${sub}</p>` : ''}</div>`;
-const CUR = (/cur=([a-l])/.exec(location.search) || [, 'j'])[1];
+const CUR = (/cur=([a-l])/.exec(location.search) || [, 'k'])[1];
+const AZ = (/azul=([0-3])/.exec(location.search) || [, '1'])[1];
 const CAB = (/cab=([abc])/.exec(location.search) || [, 'c'])[1];
 const FOTOCAB = { 'Noticias': 'img/plentzia_ria.jpg', 'Horarios': 'img/piscina3.jpg', 'Cursillos': 'img/piscina2.jpg', 'Calendario': 'img/06_terraza.jpg', 'Contacto': 'img/plentzia_panorama.jpg' };
 const pageHeadA = (eyebrow, title, sub, crumb) => `<div class="wrap phead"><div class="crumbs"><a href="#/inicio">Inicio</a> / ${crumb}</div><div class="eyebrow or">${eyebrow}</div><h1 class="h1 serif" style="margin-top:10px">${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div>`;
@@ -583,7 +584,7 @@ function curJ(grupos, inv) {
     + `<div class="wrap"><p class="cpie">¿Quieres apuntarte? <button data-apu="x">Cómo apuntarse</button></p></div>${curModal(inv)}`;
 }
 function curK(grupos, inv) {
-  return `<div class="wrap" style="padding-top:20px">${Object.entries(grupos).map(([tp, cs], i) => `<section class="ckc ${i % 2 ? 'nv' : ''} reveal">
+  return `<div class="wrap ckaz${AZ}" style="padding-top:20px">${Object.entries(grupos).map(([tp, cs], i) => `<section class="ckc ${i % 2 ? 'nv' : ''} reveal">
     <div class="ckh"><img class="ph" src="${TIPOFOTO[tp][0]}" alt="" loading="lazy"><div><small>0${i + 1}</small><h2 class="serif">${tp}</h2><p>${TIPOFOTO[tp][1]}</p></div></div>
     <div class="ckl">${cs.map(curLista).join('')}</div></section>`).join('')}
     <p class="cpie">¿Quieres apuntarte? <button data-apu="x">Cómo apuntarse</button></p></div>${curModal(inv)}`;
