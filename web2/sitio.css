@@ -2301,3 +2301,25 @@ img.nit{filter:url(#nitido) contrast(1.06) saturate(1.1)}
 @media(max-width:860px){.cla::before,.cla-d{display:none}.cla-i,.clb,.clc,.clc.r{grid-template-columns:1fr;gap:24px}.cla-i .cla-t,.cla-i.r .cla-t{text-align:left;order:0}.clb-f{position:static}.clc.r .clc-i{order:0}.clb-i{min-height:0;margin-bottom:30px}}
 .clb-i{min-height:min(62vh,520px)}.clb-f{max-height:calc(100vh - 140px)}
 .clc-t b{font-size:clamp(52px,6.4vw,92px);white-space:nowrap}
+
+/* El club: cifras sin recuadro y línea mejorada */
+.clst{display:flex;justify-content:center;flex-wrap:wrap;margin:44px auto 0;max-width:1040px;border-top:1px solid #0C3A6D;border-bottom:1px solid #0C3A6D}
+.clst>div{flex:1;min-width:150px;text-align:center;padding:30px 10px 26px;position:relative}
+.clst>div+div::before{content:"";position:absolute;left:0;top:50%;height:46px;margin-top:-23px;width:1px;background:#cdd5e0}
+.clst b{display:block;font-size:clamp(34px,4vw,52px);line-height:1;color:#0C3A6D;font-weight:400}
+.clst span{display:block;margin-top:10px;font:600 11px 'Roboto Condensed',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#F05A28}
+.cla{margin-top:60px}.cla::before{background:#cdd5e0;width:2px;margin-left:-1px}
+.cla-p{position:absolute;left:50%;top:0;width:2px;margin-left:-1px;height:var(--p,0);background:#F05A28}
+.cla-i{margin-bottom:96px}
+.cla-d{width:15px;height:15px;margin:-8px 0 0 -8px;background:#fff;border:3px solid #0C3A6D;box-sizing:border-box;box-shadow:0 0 0 6px #f6f1e9;z-index:1;transition:.3s}
+.cla-i.on .cla-d{background:#F05A28;border-color:#F05A28}
+.cla-t b{font-size:clamp(56px,7.4vw,104px)}.cla-t h3{font-size:30px;margin-top:10px}
+.cla-t h3::after{content:"";display:block;width:44px;height:2px;background:#0C3A6D;margin-top:14px}
+.cla-i:not(.r) .cla-t h3::after{margin-left:auto}
+.cla-t p{max-width:430px}.cla-i:not(.r) .cla-t p{margin-left:auto}
+.cla figure{position:relative;overflow:visible;box-shadow:none;isolation:isolate}
+.cla figure::before{content:"";position:absolute;inset:0;border:1px solid #0C3A6D;transform:translate(16px,16px);z-index:-1}
+.cla-i.r figure::before{transform:translate(-16px,16px)}
+.cla figure img{box-shadow:0 22px 44px rgba(12,58,109,.22);filter:contrast(1.08)}
+.cla figure img.bw{filter:grayscale(1) contrast(1.12) brightness(1.02)}
+@media(max-width:860px){.cla-p{display:none}.cla-i:not(.r) .cla-t h3::after,.cla-i:not(.r) .cla-t p{margin-left:0}.clst>div{flex-basis:30%;min-width:0}}

@@ -530,7 +530,7 @@ function noticiasLista() {
 const CLV = (/cl=([a-c])/.exec(location.search) || [, 'a'])[1];
 const clFoto = (i, c) => '<img class="ph ' + (i < 4 ? 'bw' : '') + ' ' + (c || '') + '" src="' + HIMG[i][0] + '" alt="' + HISTORIA.hitos[i].t + '" loading="lazy">';
 function clA() {
-  return '<div class="cla">' + HISTORIA.hitos.map((h, i) => '<article class="cla-i ' + (i % 2 ? 'r' : '') + ' reveal"><div class="cla-t"><b class="serif">' + h.a + '</b><h3 class="serif">' + h.t + '</h3><p>' + h.d + '</p></div><i class="cla-d"></i><figure>' + clFoto(i) + '</figure></article>').join('') + '</div>';
+  return '<div class="cla"><span class="cla-p"></span>' + HISTORIA.hitos.map((h, i) => '<article class="cla-i ' + (i % 2 ? 'r' : '') + ' reveal"><div class="cla-t"><b class="serif">' + h.a + '</b><h3 class="serif">' + h.t + '</h3><p>' + h.d + '</p></div><i class="cla-d"></i><figure>' + clFoto(i) + '</figure></article>').join('') + '</div>';
 }
 function clB() {
   return '<div class="clb"><div class="clb-p"><div class="clb-f">' + HISTORIA.hitos.map((h, i) => '<figure class="' + (i ? '' : 'on') + '">' + clFoto(i) + '<figcaption class="serif">' + h.a + '</figcaption></figure>').join('') + '</div></div><div class="clb-l">' + HISTORIA.hitos.map((h, i) => '<article class="clb-i"><small>0' + (i + 1) + '</small><h3 class="serif">' + h.t + '</h3><p>' + h.d + '</p></article>').join('') + '</div></div>';
@@ -538,11 +538,12 @@ function clB() {
 function clC() {
   return HISTORIA.hitos.map((h, i) => '<section class="clc ' + (i % 2 ? 'r' : '') + '"><div class="clc-i">' + clFoto(i) + '</div><div class="clc-t reveal"><b class="serif">' + h.a + '</b><h3 class="serif">' + h.t + '</h3><p>' + h.d + '</p></div></section>').join('');
 }
+document.addEventListener('scroll', () => { const c = document.querySelector('.cla'); if (!c) return; const r = c.getBoundingClientRect(), mid = innerHeight * .6; c.style.setProperty('--p', Math.max(0, Math.min(r.height, mid - r.top)) + 'px'); c.querySelectorAll('.cla-i').forEach(a => a.classList.toggle('on', a.getBoundingClientRect().top + a.offsetHeight / 2 < mid)); }, { passive: true });
 document.addEventListener('scroll', () => { const it = document.querySelectorAll('.clb-i'); if (!it.length) return; let k = 0; it.forEach((el, i) => { if (el.getBoundingClientRect().top < innerHeight * .55) k = i; }); document.querySelectorAll('.clb-f figure').forEach((f, i) => f.classList.toggle('on', i === k)); }, { passive: true });
 P.club = () => {
   const H = HISTORIA;
   return `${pico('img/recuerdos_Desde_Txurrua.jpg', 'Historia y vida social', 'Desde 1963', 'El club', 'Una entidad deportiva y social creada por y para sus socios: un lugar de esparcimiento, recreo y descanso, y para practicar toda clase de deportes.', '', true)}
-  <div class="wrap"><div class="stats card reveal">${[['1961', 'Nace la sociedad'], ['275', 'Socios fundadores'], ['480', 'Acciones iniciales'], ['1963', 'Inauguración, en agosto'], [String(2026 - 1963), 'Años de club']].map(([a, b]) => `<div><b class="serif">${a}</b><span>${b}</span></div>`).join('')}</div></div>
+  <div class="wrap"><div class="clst reveal">${[['1961', 'Nace la sociedad'], ['275', 'Socios fundadores'], ['480', 'Acciones iniciales'], ['1963', 'Inauguración, en agosto'], [String(2026 - 1963), 'Años de club']].map(([a, b]) => `<div><b class="serif">${a}</b><span>${b}</span></div>`).join('')}</div></div>
   <section><div class="wrap">
     <div class="head reveal" style="justify-content:center;text-align:center"><div><div class="eyebrow or">Línea del tiempo</div><h2 class="h2 serif" style="margin-top:10px">De Txurrua <em>a hoy</em></h2></div></div>
     ${CLV === 'b' ? clB() : CLV === 'c' ? '' : clA()}</div></section>${CLV === 'c' ? clC() : ''}
