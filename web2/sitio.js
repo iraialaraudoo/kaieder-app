@@ -527,13 +527,25 @@ function noticiasLista() {
   return Object.entries(g).map(([k, ns]) => `<h3 class="mhd">${k}<span>${ns.length}</span></h3><div class="nlist2 two">${ns.map(nrow).join('')}</div>`).join('');
 }
 
+const CLV = (/cl=([a-c])/.exec(location.search) || [, 'a'])[1];
+const clFoto = (i, c) => '<img class="ph ' + (i < 4 ? 'bw' : '') + ' ' + (c || '') + '" src="' + HIMG[i][0] + '" alt="' + HISTORIA.hitos[i].t + '" loading="lazy">';
+function clA() {
+  return '<div class="cla">' + HISTORIA.hitos.map((h, i) => '<article class="cla-i ' + (i % 2 ? 'r' : '') + ' reveal"><div class="cla-t"><b class="serif">' + h.a + '</b><h3 class="serif">' + h.t + '</h3><p>' + h.d + '</p></div><i class="cla-d"></i><figure>' + clFoto(i) + '</figure></article>').join('') + '</div>';
+}
+function clB() {
+  return '<div class="clb"><div class="clb-p"><div class="clb-f">' + HISTORIA.hitos.map((h, i) => '<figure class="' + (i ? '' : 'on') + '">' + clFoto(i) + '<figcaption class="serif">' + h.a + '</figcaption></figure>').join('') + '</div></div><div class="clb-l">' + HISTORIA.hitos.map((h, i) => '<article class="clb-i"><small>0' + (i + 1) + '</small><h3 class="serif">' + h.t + '</h3><p>' + h.d + '</p></article>').join('') + '</div></div>';
+}
+function clC() {
+  return HISTORIA.hitos.map((h, i) => '<section class="clc ' + (i % 2 ? 'r' : '') + '"><div class="clc-i">' + clFoto(i) + '</div><div class="clc-t reveal"><b class="serif">' + h.a + '</b><h3 class="serif">' + h.t + '</h3><p>' + h.d + '</p></div></section>').join('');
+}
+document.addEventListener('scroll', () => { const it = document.querySelectorAll('.clb-i'); if (!it.length) return; let k = 0; it.forEach((el, i) => { if (el.getBoundingClientRect().top < innerHeight * .55) k = i; }); document.querySelectorAll('.clb-f figure').forEach((f, i) => f.classList.toggle('on', i === k)); }, { passive: true });
 P.club = () => {
   const H = HISTORIA;
   return `${pico('img/recuerdos_Desde_Txurrua.jpg', 'Historia y vida social', 'Desde 1963', 'El club', 'Una entidad deportiva y social creada por y para sus socios: un lugar de esparcimiento, recreo y descanso, y para practicar toda clase de deportes.', '', true)}
   <div class="wrap"><div class="stats card reveal">${[['1961', 'Nace la sociedad'], ['275', 'Socios fundadores'], ['480', 'Acciones iniciales'], ['1963', 'Inauguración, en agosto'], [String(2026 - 1963), 'Años de club']].map(([a, b]) => `<div><b class="serif">${a}</b><span>${b}</span></div>`).join('')}</div></div>
   <section><div class="wrap">
     <div class="head reveal" style="justify-content:center;text-align:center"><div><div class="eyebrow or">Línea del tiempo</div><h2 class="h2 serif" style="margin-top:10px">De Txurrua <em>a hoy</em></h2></div></div>
-    ${historia()}</div></section>
+    ${CLV === 'b' ? clB() : CLV === 'c' ? '' : clA()}</div></section>${CLV === 'c' ? clC() : ''}
   <section class="presec"><div class="wrap">
     <div class="head reveal"><div><div class="eyebrow" style="color:#FFB59A">Presidentes</div><h2 class="h2 serif" style="margin-top:10px;color:#fff">Quienes han<br><em>llevado el timón</em></h2></div></div>
     <div class="pres2">${H.presidentes.map(([a, b, c], i) => `<div class="pr reveal"><span class="n serif">${i + 1}</span><small>${a}</small><b>${b}</b><em>${c}</em></div>`).join('')}</div></div></section>
@@ -989,7 +1001,7 @@ function calendarioCuerpo() {
 }
 P.calendario = () => CALV === 'k' ? calendarioCuerpo() : pageHead('Deportivo, cultural y recreativo', 'Calendario 2026', 'Este programa puede sufrir variaciones si es aconsejable. Se anunciarán con la antelación posible.', 'Calendario') + '<div style="padding-bottom:70px">' + calendarioCuerpo() + '</div>';
 
-const RV = (/rv=([a-c])/.exec(location.search) || [, 'a'])[1];
+const RV = (/rv=([a-c])/.exec(location.search) || [, 'c'])[1];
 const RVF = [['img/Terraza-ria.jpg', 'Terraza sobre la ría'], ['img/Comedor.jpg', 'Comedor'], ['img/Cafeteria_1.jpg', 'Cafetería'], ['img/06_terraza.jpg', 'Terraza principal'], ['img/Barra.jpg', 'Barra'], ['img/Terraza-toldo.jpg', 'Terraza con toldo'], ['img/Terraza-ria-1.jpg', 'Terraza al atardecer']];
 const rvHor = () => { const fs2 = HOY.getDay() === 0 || HOY.getDay() === 6; return [['Comidas', fs2 ? '14:00 – 16:00' : '13:30 – 16:00'], ['Cenas', '21:00 – 23:00']]; };
 const rvMenu = m => { const li = a => a.map(x => Array.isArray(x) ? '<li>' + x[0] + ' <em>infantil</em></li>' : '<li>' + x + '</li>').join(''); return '<div class="rv-mn"><div><h5>Primeros</h5><ul>' + li(m.p) + '</ul></div><div><h5>Segundos</h5><ul>' + li(m.s) + '</ul></div><div><h5>Postre</h5><ul><li>' + m.d + '</li></ul></div></div>'; };
