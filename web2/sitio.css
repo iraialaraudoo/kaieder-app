@@ -2531,16 +2531,12 @@ body[data-page=inicio] .nav{position:fixed;left:0;right:0;background:transparent
 .nav .menu .dd-r{font-weight:400;opacity:.7}
 .dd-t i{width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
 .nav .menu .dd-t.on,.nav .menu .dd-r.on{opacity:1;box-shadow:0 2px 0 #F05A28}
-.dd-p{position:absolute;top:100%;left:50%;transform:translate(-50%,8px);min-width:230px;background:#fff;border-radius:14px;padding:10px;box-shadow:0 22px 50px rgba(6,22,45,.3);visibility:hidden;opacity:0;transition:.22s;z-index:5}
+.dd-p{position:absolute;top:100%;left:-18px;min-width:180px;background:#08213F;border-radius:0 0 8px 8px;padding:8px 0;visibility:hidden;opacity:0;transition:opacity .18s;z-index:5}
 .dd-p::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
-.dd:hover .dd-p,.dd:focus-within .dd-p,.dd.open .dd-p{visibility:visible;opacity:1;transform:translate(-50%,2px)}
+.dd:hover .dd-p,.dd:focus-within .dd-p,.dd.open .dd-p{visibility:visible;opacity:1}
 body.dd-off .dd .dd-p{visibility:hidden;opacity:0}
-.nav .menu .dd-p a{display:block;color:#0C3A6D;opacity:1;font:500 14.5px Inter;padding:11px 14px;border-radius:9px;white-space:nowrap;box-shadow:none}
-.nav .menu .dd-p a:hover{background:#f4f1ea;color:#0C3A6D}
-.dd-ins .dd-p{display:grid;grid-template-columns:repeat(3,190px);gap:8px;padding:12px;left:0;transform:translate(-18%,8px)}
-.dd-ins:hover .dd-p,.dd-ins:focus-within .dd-p,.dd-ins.open .dd-p{transform:translate(-18%,2px)}
-.nav .menu .dd-ins .dd-p a{padding:0 0 4px}.dd-ins .dd-p img{display:block;width:190px;height:126px;object-fit:cover;border-radius:9px;margin-bottom:8px}.dd-ins .dd-p span{padding-left:4px}
-.nav .menu .dd-ins .dd-p .dd-all{grid-column:1/-1;border-top:1px solid #e8e3d8;border-radius:0;padding:12px 4px 4px;color:#F05A28;font-weight:600}
+.nav .menu .dd-p a{display:block;color:#fff;opacity:.75;font:400 14px Inter;padding:8px 18px;white-space:nowrap;box-shadow:none}
+.nav .menu .dd-p a:hover{opacity:1;color:#fff}
 .nav .nav-socio{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45);font-weight:500}
 .nav .nav-socio:hover{background:#fff;color:#08213F}
 .mmenu small{display:block;margin:20px 0 2px;font:600 12px Inter;color:#FFB59A}

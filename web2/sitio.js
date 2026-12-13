@@ -79,12 +79,12 @@ const PAGES = ['inicio', 'restaurante', 'noticias', 'instalaciones', 'horarios',
 /* menú agrupado: primero el club, el restaurante aparte */
 const L = (es, eu) => LANG === 'eu' ? eu : es;
 const DD = a => [
-  ['ins', t('instalaciones'), '#/instalaciones', ['instalaciones'], [['#/instalaciones/deporte', L('Deporte', 'Kirola'), 'img/tenis2.jpg'], ['#/instalaciones/espacio-social', L('Espacio social', 'Gizarte gunea'), 'img/Terraza-ria.jpg'], ['#/instalaciones/servicios', L('Servicios', 'Zerbitzuak'), 'img/piscina2.jpg']]],
+  ['ins', t('instalaciones'), '#/instalaciones', ['instalaciones'], [['#/instalaciones/deporte', L('Deporte', 'Kirola')], ['#/instalaciones/espacio-social', L('Espacio social', 'Gizarte gunea')], ['#/instalaciones/servicios', L('Servicios', 'Zerbitzuak')]]],
   ['act', L('Actividades', 'Jarduerak'), '', ['cursillos', 'horarios', 'calendario', 'noticias'], [['#/cursillos', t('cursillos')], ['#/horarios', t('horarios')], ['#/calendario', t('calendario')], ['#/noticias', t('noticias')]]],
   ['clu', t('club'), '', ['club', 'contacto'], [['#/club', L('Historia y vida social', 'Historia eta bizitza soziala')], ['#/contacto', t('contacto')]]]
 ];
 const menuArriba = active => DD().map(([k, n, h, ps, items]) => '<div class="dd dd-' + k + '">' + (h ? '<a class="dd-t' : '<button type="button" data-dd class="dd-t') + (ps.includes(active) ? ' on' : '') + '"' + (h ? ' href="' + h + '"' : ' aria-haspopup="true"') + '>' + n + '<i></i>' + (h ? '</a>' : '</button>')
-  + '<div class="dd-p">' + items.map(([u, x, im]) => '<a href="' + u + '">' + (im ? '<img src="' + im + '" alt="">' : '') + '<span>' + x + '</span></a>').join('') + (k === 'ins' ? '<a class="dd-all" href="#/instalaciones">' + L('Ver todo el club', 'Klub osoa ikusi') + ' →</a>' : '') + '</div></div>').join('')
+  + '<div class="dd-p">' + items.map(([u, x]) => '<a href="' + u + '">' + x + '</a>').join('') + '</div></div>').join('')
   + '<a class="dd-r' + (active === 'restaurante' ? ' on' : '') + '" href="#/restaurante">' + t('restaurante') + '</a>';
 const menuMovil = () => DD().map(([, n, h, , items]) => '<small>' + n + '</small>' + (h ? '<a href="' + h + '">' + L('Todo el club', 'Klub osoa') + '</a>' : '') + items.map(([u, x]) => '<a href="' + u + '">' + x + '</a>').join('')).join('') + '<small>' + t('restaurante') + '</small><a href="#/restaurante">' + t('restaurante') + '</a><a href="#/socio">' + t('socio') + '</a>';
 document.addEventListener('click', e => {
