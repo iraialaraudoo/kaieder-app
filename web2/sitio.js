@@ -347,7 +347,10 @@ function lbDraw() { const el = $('#lb'), [src, cap2] = LB.list[LB.i]; el.innerHT
    ========================================================= */
 const P = {};
 
-P.inicio = () => {
+P.inicio = () => '<div class="vhero solo h-b near0" id="vhero"><div id="dron" class="vmap"></div>'
+  + '<div class="vt"><h1>Frente a la ría,<br>desde 1963</h1><div class="vbtn"><a class="btn o lg" href="#/socio">Hazte socio</a></div></div>'
+  + '<div class="dattr">Vista 3D · Ortofoto PNOA © Instituto Geográfico Nacional</div></div>';
+P.inicio0 = () => {
   const f = fija(), ns = NOTICIAS.filter(n => !n.fija).slice(0, 4);
   const cv = CURSILLOS['Verano 2026'], ci = CURSILLOS['Invierno 2026–27'];
   const R = st.res, d0 = addD(HOY, R.day), libres = ['13:30', '14:00', '14:30', '15:00', '21:00', '21:30', '22:00'].filter(h => !(R.day === 0 && +h.slice(0, 2) <= NOW.getHours()) && hash('m' + isoD(d0) + h) % 5 !== 0).slice(0, 5);
@@ -1253,15 +1256,17 @@ const VUELO_A = [
 ];
 const vv = v => { const pl = innerWidth > 900 && HERO !== 'c' ? Math.round(innerWidth * .4) : 0; return { ...v, padding: v.padding ? { left: pl, right: 0, top: 0, bottom: 0 } : { left: 0, right: 0, top: 0, bottom: 0 } }; };
 const VUELO_B = [
-  { t: 'Plentzia, desde el cielo', v: { center: CLUBXY, zoom: 15.2, pitch: 0, bearing: 0, padding: 'PL' } },
-  { t: 'Club Kai Eder', v: { center: CLUBXY, zoom: 17.9, pitch: 0, bearing: 0, padding: 'PL' }, d: 22000 },
-  { t: 'Piscinas, tenis y pádel', v: { center: CLUBXY, zoom: 18.1, pitch: 0, bearing: 12, padding: 'PL' }, d: 9000 }
+  { t: 'Plentzia, desde el cielo', v: { center: CLUBXY, zoom: 14.4, pitch: 0, bearing: 0, padding: 'PL' } },
+  { t: 'Club Kai Eder', v: { center: CLUBXY, zoom: 17.9, pitch: 0, bearing: 0, padding: 'PL' }, d: 11000 }
 ];
 function dron() {
   const VUELO = HERO === 'b' ? VUELO_B : VUELO_A;
   const el = $('#dron');
   const forzar = /dron/.test(location.search);
-  if (!el || !window.maplibregl || (!forzar && (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('shot')))) return;
+  if (!el) return;
+  const fija = () => $('#vhero')?.classList.add('fija');
+  if (!window.maplibregl || (!forzar && (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('shot')))) return fija();
+  setTimeout(() => { if (el.isConnected && !$('#vhero')?.classList.contains('live')) fija(); }, 7000);
   try {
     const map = DRON = new maplibregl.Map({ container: el, interactive: false, attributionControl: false, fadeDuration: 0, maxPitch: 85, ...VUELO[0].v,
       style: { version: 8,
@@ -1276,7 +1281,7 @@ function dron() {
     const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
     const paso = i => {
       if (DRON !== map) return;
-      if (i >= VUELO.length) { $('#vhero')?.classList.add('fade'); DRONT = setTimeout(() => { map.jumpTo(vv(VUELO[0].v)); $('#vhero')?.classList.remove('fade'); paso(1); }, 900); return; }
+      if (i >= VUELO.length) return;
       const c = $('#dcap'); if (c && c.textContent !== VUELO[i].t) { c.classList.remove('in'); void c.offsetWidth; c.textContent = VUELO[i].t; c.classList.add('in'); }
       document.querySelectorAll('#dbar i').forEach((b, j) => b.className = j < Math.min(i, 3) - 1 ? 'done' : j === Math.min(i, 3) - 1 ? 'on' : '');
       $('#vhero')?.classList.toggle('near', i >= 1);
@@ -1284,8 +1289,8 @@ function dron() {
       map.once('moveend', () => paso(i + 1));
     };
     const cam = /cam=([0-9])/.exec(location.search);
-    map.on('load', () => { $('#vhero')?.classList.add('live'); if (cam) { map.jumpTo(vv(VUELO[+cam[1]].v)); $('#dcap').textContent = VUELO[+cam[1]].t; $('#vhero').classList.toggle('near', +cam[1] >= 1); return; } DRONT = setTimeout(() => paso(1), 600); });
-  } catch (e) { DRON = null; }
+    map.on('load', () => { $('#vhero')?.classList.add('live'); if (cam) { map.jumpTo(vv(VUELO[+cam[1]].v)); $('#vhero').classList.toggle('near', +cam[1] >= 1); return; } DRONT = setTimeout(() => paso(1), 900); });
+  } catch (e) { DRON = null; fija(); }
 }
 
 /* =========================================================
@@ -1305,7 +1310,8 @@ function render() {
   document.title = (page === 'inicio' ? '' : t(page) + ' · ') + 'Club Kai Eder · Plentzia';
   document.documentElement.lang = LANG;
   if (DRON) { clearTimeout(DRONT); try { DRON.remove(); } catch (e) { } DRON = null; }
-  root.innerHTML = (page === 'socio' ? '' : `<a class="fab" href="#/socio">Hazte socio <small>desde ${CUOTAS.map(c => parseInt(c.a)).sort((a, b) => a - b)[0]} €/mes</small></a>`) + nav(page) + `<main ${page === lastPage ? 'style="animation:none"' : ''}>${P[page](sub)}</main>` + footer();
+  document.body.dataset.page = page;
+  root.innerHTML = (page === 'socio' || page === 'inicio' ? '' : `<a class="fab" href="#/socio">Hazte socio <small>desde ${CUOTAS.map(c => parseInt(c.a)).sort((a, b) => a - b)[0]} €/mes</small></a>`) + nav(page) + `<main ${page === lastPage ? 'style="animation:none"' : ''}>${P[page](sub)}</main>` + (page === 'inicio' ? '' : footer());
   if (page !== lastPage) scrollTo(0, 0); else scrollTo(0, keepY);
   lastPage = page;
   reveals(); onScroll(); cars();

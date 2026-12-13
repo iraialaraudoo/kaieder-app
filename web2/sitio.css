@@ -2494,3 +2494,32 @@ a.bbt{text-decoration:none}
 .cd-k article::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,30,58,.93) 0%,rgba(8,30,58,.72) 55%,rgba(8,30,58,.3) 100%)}
 .cd-k div{position:relative;z-index:1;padding:22px 26px}.cd-k h3{font-size:25px;font-weight:400;margin:0;color:#fff}.cd-k p{font-size:13px;margin:2px 0 12px;opacity:.8}
 .cd-k span{display:flex;flex-wrap:wrap;gap:8px}.cd-k a{background:#F05A28;color:#fff;text-decoration:none;border-radius:99px;padding:9px 18px;font:600 16px Inter;overflow-wrap:anywhere;transition:background .25s,color .25s}.cd-k a:hover{background:#fff;color:#0C3A6D}
+
+/* portada: solo dron */
+.vhero.solo{height:100vh;height:100svh;max-height:none;min-height:520px;background:#0b2340}
+.vhero.solo.fija{background:#0b2340 url(img/dron_1.png) 50% 55%/cover}
+.vhero.solo .vt{position:absolute;inset:auto 0 0 0;z-index:2;display:block;text-align:left;padding:0 0 10vh 6vw}
+.vhero.solo .vt h1{font:600 clamp(40px,5.6vw,84px)/1.06 Inter,sans-serif;letter-spacing:-.03em;text-transform:none;margin:0 0 26px}
+.vhero.solo .vbtn{justify-content:flex-start;display:flex}
+.vhero.solo .dattr{display:block;position:absolute;right:12px;bottom:8px;z-index:2;font-size:10.5px;opacity:.7}
+.vhero.solo::after{background:linear-gradient(180deg,rgba(6,22,45,.72),rgba(6,22,45,0) 24%,rgba(6,22,45,0) 52%,rgba(6,22,45,.72))}
+
+/* menú de arriba: oscuro, centrado y con botón blanco */
+.nav{background:#08213F;border-bottom:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.scrolled .nav{border:0;box-shadow:0 8px 24px rgba(6,22,45,.25)}
+body[data-page=inicio] .nav{position:fixed;left:0;right:0;background:transparent;box-shadow:none}
+.nav .wrap.in{max-width:none;width:100%;box-sizing:border-box;padding-left:clamp(16px,3vw,44px);padding-right:clamp(16px,3vw,44px);gap:14px}
+.nav .brand,.nav .brand b,.nav .brand small{color:#fff}
+.nav .menu{flex:1;justify-content:center;gap:clamp(12px,1.7vw,32px)}
+.nav .menu a{font:500 13.5px Inter,sans-serif;color:#fff;opacity:.82;white-space:nowrap;border:0;background:none;padding:6px 0;letter-spacing:0;text-transform:none}
+.nav .menu a::after{display:none}.nav .menu a:hover,.nav .menu a.on{opacity:1;color:#fff}.nav .menu a.on{box-shadow:0 2px 0 #F05A28}
+.nav .acc-soc{color:#fff;border:0;white-space:nowrap;font:500 13.5px Inter;order:1}
+.nav .nav-socio{order:2;background:#fff;color:#08213F;border-radius:99px;padding:11px 22px;white-space:nowrap}
+.nav .nav-socio:hover{background:#F05A28;color:#fff}
+.nav .lang{order:3;background:transparent;border-color:rgba(255,255,255,.3)}
+.nav .lang button{color:#fff;background:transparent}.nav .lang button.on{background:rgba(255,255,255,.2);color:#fff}
+.nav .burger{order:4;color:#fff;background:rgba(255,255,255,.12)}
+@media (min-width:1151px){.nav .menu{display:flex}.nav .burger{display:none}.nav .nav-socio,.nav .acc-soc{margin-left:0}}
+@media (max-width:1400px){.nav .brand small{display:none}}
+@media (max-width:1150px){.nav .menu{display:none}.nav .burger{display:grid}.nav .acc-soc{margin-left:auto}}
+@media (max-width:900px){.nav .nav-socio{margin-left:auto}.vhero.solo .vt{padding:0 22px 12vh}}
