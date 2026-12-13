@@ -2487,3 +2487,10 @@ a.bbt{text-decoration:none}
 .cd-h p{color:#4a5a70;margin:0 0 8px}.cd-h>a{color:#F05A28;font-weight:600}.cd-h h3{font:600 17px Inter;color:#0C3A6D;margin:34px 0 12px}.cd-h div{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-top:1px solid #e3e8ef;font-size:14px;color:#4a5a70}.cd-h div b{color:#0C3A6D}
 .cd-map{width:100%;height:100%;min-height:380px;border:0;border-radius:14px}
 @media(max-width:860px){.cd-g,.cd-u .cd-g{grid-template-columns:1fr}.cd-f,.cd-n{padding:26px 18px}.cd-f .form{grid-template-columns:1fr}}
+/* contacto: tarjetas con foto */
+.cd-k{display:grid;grid-template-rows:repeat(3,1fr);gap:14px}
+.cd-k article{position:relative;overflow:hidden;border-radius:14px;min-height:176px;display:flex;align-items:flex-end;color:#fff}
+.cd-k img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s}.cd-k article:hover img{transform:scale(1.06)}
+.cd-k article::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,30,58,.93) 0%,rgba(8,30,58,.72) 55%,rgba(8,30,58,.3) 100%)}
+.cd-k div{position:relative;z-index:1;padding:22px 26px}.cd-k h3{font-size:25px;font-weight:400;margin:0;color:#fff}.cd-k p{font-size:13px;margin:2px 0 12px;opacity:.8}
+.cd-k span{display:flex;flex-wrap:wrap;gap:8px}.cd-k a{background:#F05A28;color:#fff;text-decoration:none;border-radius:99px;padding:9px 18px;font:600 16px Inter;overflow-wrap:anywhere;transition:background .25s,color .25s}.cd-k a:hover{background:#fff;color:#0C3A6D}
