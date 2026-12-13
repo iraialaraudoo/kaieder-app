@@ -1063,7 +1063,7 @@ function reservaForm() {
     </div><div class="reveal" style="display:grid;gap:14px"><div style="border-radius:var(--r);overflow:hidden;height:320px"><img class="ph" src="img/Terraza-toldo.jpg" alt=""></div><div class="card" style="padding:24px"><b class="serif" style="font-size:24px;color:var(--navy)">Grupos y celebraciones</b><p class="muted" style="margin-top:6px">Para comuniones, cumpleaños o comidas de empresa, llámanos al ${CLUB.telRest} y te preparamos un menú.</p></div></div></div>`;
 }
 
-const SOV = (/so=([a-co])/.exec(location.search) || [, 'a'])[1];
+const SOV = (/so=([a-fo])/.exec(location.search) || [, 'd'])[1];
 const SOBEN = [['img/piscina3.jpg', 'Dos piscinas', 'De adultos e infantil, con bar de verano, hamacas y socorrista, de junio a septiembre.', ['Piscina de adultos e infantil', 'Bar de verano y solárium']], ['img/tenis2.jpg', 'Pistas todo el año', 'Tenis, pádel, frontones y polideportiva, que se reservan desde la app del club.', ['Escuela de tenis y torneos sociales', 'Gimnasio, sauna y vestuarios']], ['img/Comedor.jpg', 'Restaurante frente a la ría', 'Menú del día, carta y cenas en el comedor y la terraza, con precio de socio.', ['Terraza sobre la ría', 'Txokos y asador para grupos']], ['img/Terraza-toldo.jpg', 'Vida de club', 'Txokos, asador, campeonatos sociales, conciertos y cursillos para todas las edades.', ['Cursillos con precio de socio', 'Guardería y sala infantil en verano']]];
 const SOPASOS = [['Envía la solicitud', 'Rellena el formulario con tus datos y la cuota que te interesa.'], ['Te llamamos', 'La oficina del club te contacta, resuelve tus dudas y te enseña las instalaciones.'], ['Bienvenido al club', 'Cuando seas socio, activas la app del club y ya puedes reservar.']];
 const soPasos = () => '<div class="sop">' + SOPASOS.map(([a, b], i) => '<div><i>' + (i + 1) + '</i><b>' + a + '</b><span>' + b + '</span></div>').join('') + '</div>';
@@ -1091,7 +1091,42 @@ function soC() {
     + '<section class="sob"><div class="wrap"><small>Qué incluye</small><h2 class="serif">Lo que el club <em>te ofrece</em></h2><div class="soc4">' + SOBEN.map(([im, a, b]) => '<article class="reveal"><figure class="cin"><img class="ph" src="' + im + '" alt="" loading="lazy"></figure><h4 class="serif">' + a + '</h4><p>' + b + '</p></article>').join('') + '</div></div></section>'
     + '<section class="sod"><div class="wrap"><h2 class="serif">Así de fácil</h2>' + soPasos() + soBtn('Solicitar ser socio') + '</div></section>' + soModal();
 }
-P.socio = sub => SOV === 'o' ? P.socio0(sub) : SOV === 'b' ? soB() : SOV === 'c' ? soC() : soA();
+const SOVER = [['img/piscina3.jpg', 'Dos piscinas descubiertas'], ['img/tenis2.jpg', 'Pistas de tenis'], ['img/07-padel-27042023.jpg', 'Pista de pádel'], ['img/frontenis1.jpg', 'Frontones'], ['img/Terraza-ria.jpg', 'Terraza sobre la ría'], ['img/Comedor.jpg', 'Restaurante con precio de socio'], ['img/Cafeteria_1.jpg', 'Cafetería y salones'], ['img/Txoko_asador.jpg', 'Txokos y asador']];
+const soCampos = () => '<div class="field"><label for="sn">Nombre</label><input id="sn" autocomplete="given-name"></div><div class="field"><label for="sa">Apellidos</label><input id="sa" autocomplete="family-name"></div><div class="field"><label for="st">Teléfono</label><input id="st" inputmode="tel" placeholder="600 123 456"></div><div class="field"><label for="se">Email</label><input id="se" type="email" autocomplete="email" placeholder="nombre@email.com"></div>';
+const soPriv = '<label class="full sopv"><input type="checkbox" id="spriv"> Acepto la política de privacidad del club</label><div class="err full" id="serr"></div>';
+const soOk = '<div class="ok">✓ Solicitud enviada. La oficina del club te llamará en 2 o 3 días laborables.</div>';
+const soCorto = () => '<div id="solicitud" class="sof">' + (st.solOk ? soOk : '<form data-form="solicitud" class="form">' + soCampos() + '<div class="field full"><label>Cuota que te interesa</label><div class="chips">' + CUOTAS.map(c => '<button type="button" class="chip ' + (st.cuota === c.n ? 'on' : '') + '" data-cuota="' + c.n + '">' + c.n + '</button>').join('') + '</div></div>' + soPriv + '<button class="btn o full">Enviar solicitud</button></form>') + '</div>';
+const soCuTxt = () => '<div class="sdq">' + CUOTAS.map(c => '<div><small>' + c.n + '</small><b class="serif">' + c.a + '</b><span>' + c.per + '</span><p>' + c.l.slice(0, 2).join('. ') + '.</p></div>').join('') + '</div>' + soNota;
+function soD() {
+  return '<section class="sdh"><div class="wrap"><h1 class="serif">Hazte socio</h1><p>Piscinas, pistas, frontones, txokos y un restaurante frente a la ría de Plentzia. Un club de sus socios desde 1963.</p>' + soBtn('Solicitar ser socio') + '</div></section>'
+    + '<section class="sdc"><div class="car strip" id="car-sdc">' + SOVER.map(([im, t]) => '<figure><img class="ph" src="' + im + '" alt="' + t + '" loading="lazy"><figcaption class="serif">' + t + '</figcaption></figure>').join('') + '</div><div class="sda">' + arrows('sdc') + '</div></section>'
+    + '<section class="sdt"><div class="wrap"><h2 class="serif">Tu cuota</h2>' + soCuTxt() + '</div></section>'
+    + '<section class="sdl"><div class="wrap"><div class="sdl-b"><img class="ph" src="img/Terraza-ria.jpg" alt=""><div><h2 class="serif">¿Lo solicitas?</h2><p>Son dos minutos. Te llamamos en 2 o 3 días laborables.</p><ul><li>Nombre y apellidos</li><li>Teléfono y email</li><li>La cuota que te interesa</li></ul><div class="so-b">' + soBtn('Empezar solicitud') + '<a class="btn g lg" style="color:#fff" href="tel:+34946770876">Llamar al club</a></div></div></div></div></section>'
+    + '<div class="apum" id="apum"><div class="apub" data-apu="x"></div><div class="apuc sdm"><button class="apuk" data-apu="x" aria-label="Cerrar">×</button><h3 class="serif">Solicitud de socio</h3>' + soCorto() + '</div></div>';
+}
+function soE() {
+  return '<section class="seh"><div class="wrap"><small>Hazte socio</small><h1 class="serif">Ven a formar parte <em>del club</em></h1><p>Déjanos tus datos y te llamamos para enseñarte las instalaciones, sin compromiso.</p></div></section>'
+    + '<section class="sef"><div class="wrap sef-g"><div class="sef-f"><h2 class="serif">Tus datos</h2>' + soCorto() + '</div><figure><img class="ph" src="img/piscina3.jpg" alt="Piscinas del club"><figcaption><b class="serif">Desde 1963</b><span>Junto a la playa y la ría de Plentzia</span></figcaption></figure></div></section>'
+    + '<section class="sdt"><div class="wrap"><h2 class="serif">Cuotas</h2>' + soCuTxt() + '</div></section>'
+    + '<section class="see"><div class="wrap">' + [['img/tenis2.jpg', 'Deporte todo el año', 'Tenis, pádel, frontones, gimnasio y sauna. Las pistas se reservan desde la app.'], ['img/Comedor.jpg', 'Mesa frente a la ría', 'Restaurante, cafetería y terrazas con precio de socio.'], ['img/Terraza-toldo.jpg', 'Vida de club', 'Txokos, asador, torneos sociales, conciertos y cursillos.']].map(([im, a, b]) => '<article class="reveal"><img class="ph" src="' + im + '" alt="" loading="lazy"><h3 class="serif">' + a + '</h3><p>' + b + '</p></article>').join('') + '</div></section>';
+}
+function soF() {
+  const paso = (n, t, c) => '<div class="wz-p ' + (n === 1 ? 'on' : '') + '" data-wzp="' + n + '"><small>Paso ' + n + ' de 3</small><h2 class="serif">' + t + '</h2>' + c + '</div>';
+  return '<section class="wz"><div class="wz-f"><img class="ph" src="img/Terraza-ria.jpg" alt=""><div><h1 class="serif">Hazte socio<br>del <em>Kai Eder</em></h1><ul><li>Dos piscinas descubiertas</li><li>Tenis, pádel y frontones</li><li>Restaurante y txokos frente a la ría</li></ul></div></div><div class="wz-d" id="solicitud">'
+    + (st.solOk ? soOk : '<form data-form="solicitud">'
+      + paso(1, '¿Qué cuota te interesa?', '<div class="wz-o">' + CUOTAS.map(c => '<button type="button" data-wcu="' + c.n + '"><b class="serif">' + c.n + '</b><span>' + c.l[0] + '</span><strong class="serif">' + c.a + '<i>/mes</i></strong></button>').join('') + '</div>' + soNota)
+      + paso(2, '¿Cómo te llamamos?', '<div class="form">' + soCampos() + '</div><div class="err" id="wzerr"></div><div class="wz-b"><button type="button" class="btn g" style="color:var(--navy)" data-wz="1">Atrás</button><button type="button" class="btn o" data-wz="3">Continuar</button></div>')
+      + paso(3, 'Último paso', '<p class="wz-r">Te llamaremos en 2 o 3 días laborables para resolver tus dudas y enseñarte el club.</p><div class="form">' + soPriv + '</div><div class="wz-b"><button type="button" class="btn g" style="color:var(--navy)" data-wz="2">Atrás</button><button class="btn o">Enviar solicitud</button></div>')
+      + '</form>') + '</div></section>';
+}
+const wzIr = n => document.querySelectorAll('[data-wzp]').forEach(p => p.classList.toggle('on', +p.dataset.wzp === n));
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-wcu]'); if (c) { st.cuota = c.dataset.wcu; wzIr(2); return; }
+  const w = e.target.closest('[data-wz]'); if (!w) return;
+  if (w.dataset.wz === '3' && !($('#sn').value.trim() && $('#sa').value.trim() && /^\S+@\S+\.\S+$/.test($('#se').value.trim()) && /^[67]\d{8}$/.test($('#st').value.replace(/\s/g, '')))) { $('#wzerr').textContent = 'Revisa nombre, apellidos, teléfono y email'; return; }
+  wzIr(+w.dataset.wz);
+});
+P.socio = sub => SOV === 'd' ? soD() : SOV === 'e' ? soE() : SOV === 'f' ? soF() : SOV === 'o' ? P.socio0(sub) : SOV === 'b' ? soB() : SOV === 'c' ? soC() : soA();
 P.socio0 = () => `<div class="shero"><img class="ph" id="heroimg" src="img/piscina2.jpg" alt="Piscinas del club en verano"><div class="wrap t">
     <div class="crumbs" style="color:#cfdcec"><a href="#/inicio">Inicio</a> / Hazte socio</div><div class="eyebrow" style="color:#FFB59A;margin-top:14px">Hazte socio</div>
     <h1>Forma parte<br>del <em>Kai Eder</em></h1><p>Veranos en las piscinas, pistas todo el año, cursillos para los peques y un restaurante frente a la ría. Desde 1963.</p>
