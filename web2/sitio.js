@@ -1194,7 +1194,7 @@ P.contacto0 = () => pageHead('Contacto y localización', 'Ven a <em>vernos</em>'
 </div>`;
 
 /* ---------- Contacto: tres propuestas (?co=a|b|c) ---------- */
-const COV = (/co=([a-co])/.exec(location.search) || [, 'a'])[1];
+const COV = (/co=([a-do])/.exec(location.search) || [, 'd'])[1];
 const telH = t => 'tel:+34' + t.replace(/\s/g, '');
 const COHOR = [['Invierno', 'Martes a viernes 10:00–13:30 y 15:30–18:30', 'Sábados 10:00–13:30 y 15:30–18:00'], ['Verano', 'Lunes a viernes 10:00–13:30 y 15:30–18:30', 'Sábados 10:00–13:00']];
 const coMapa = cl => '<iframe class="' + cl + '" src="' + CLUB.mapa + '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa del Club Kai Eder"></iframe>';
@@ -1206,9 +1206,17 @@ function coA() {
   return '<section class="cta"><div class="cta-l"><h1>Llámanos</h1><p>Sin formularios ni esperas. Elige y pulsa.</p>' + filas.map(([a, b, h]) => '<a class="cta-f" href="' + h + '"><small>' + a + '</small><b>' + b + '</b><i>→</i></a>').join('') + '</div><div class="cta-m">' + coMapa('cta-map') + '<div class="cta-d"><b>' + CLUB.dir + '</b><span>' + CLUB.cp + ' ' + CLUB.pueblo + ', ' + CLUB.prov + '</span><a href="' + CLUB.mapsLink + '" target="_blank" rel="noopener">Cómo llegar ↗</a></div></div></section>'
     + '<section class="cta-h"><div class="wrap"><h2>Cuándo estamos en la oficina</h2><div class="cta-g">' + coHor() + '</div></div></section>';
 }
+const coForm = () => (st.msgOk ? '<div class="ok">✓ Así se vería al enviar. En esta propuesta el mensaje todavía no llega al club.</div>' : '<form data-form="mensaje" class="form"><div class="field full"><label>¿Sobre qué?</label><div class="chips">' + ['Hacerme socio', 'Cursillos', 'Restaurante', 'Otra cosa'].map((t, i) => '<label class="cb-c"><input type="radio" name="tema" ' + (i ? '' : 'checked') + '><span>' + t + '</span></label>').join('') + '</div></div><div class="field"><label>Nombre</label><input id="mn" autocomplete="name"></div><div class="field"><label>Email o teléfono</label><input id="mc"></div><div class="field full"><label>Mensaje</label><textarea id="mm" rows="4"></textarea></div><div class="field full"><button class="btn o" type="submit">Enviar mensaje</button><div id="merr" class="err"></div></div></form>');
+function coD() {
+  const filas = [['Oficina y socios', CLUB.tel1, telH(CLUB.tel1)], ['Segundo teléfono', CLUB.tel2, telH(CLUB.tel2)], ['Restaurante', CLUB.telRest, telH(CLUB.telRest)], ['Correo electrónico', CLUB.email, 'mailto:' + CLUB.email]];
+  return '<section class="cb cd-t"><img src="img/plentzia_ria.jpg" alt="La ría de Plentzia"><div><h1 class="serif">Contacto</h1><p>La oficina del club atiende a socios y a quienes quieran serlo.</p></div></section>'
+    + '<section class="cd"><div class="wrap cd-g"><div class="cd-f"><h2 class="serif">Envíanos un mensaje</h2>' + coForm() + '</div>'
+    + '<div class="cd-n"><h2 class="serif">Teléfonos y correo</h2>' + filas.map(([x, y, h]) => '<a href="' + h + '"><small>' + x + '</small><b>' + y + '</b></a>').join('') + '</div></div></section>'
+    + '<section class="cd-u"><div class="wrap cd-g"><div class="cd-h"><h2 class="serif">Dónde estamos</h2><p>' + CLUB.dir + ' · ' + CLUB.cp + ' ' + CLUB.pueblo + ', ' + CLUB.prov + '</p><a href="' + CLUB.mapsLink + '" target="_blank" rel="noopener">Cómo llegar ↗</a><h3>Horario de oficina</h3>' + coHor() + '</div>' + coMapa('cd-map') + '</div></section>';
+}
 function coB() {
   return '<section class="cb"><img src="img/plentzia_ria.jpg" alt="La ría de Plentzia"><div><h1 class="serif">¿Hablamos?</h1><p>Escríbenos y la oficina del club te responde.</p></div></section>'
-    + '<section class="cb-s"><div class="wrap cb-g"><div class="cb-f">' + (st.msgOk ? '<div class="ok">✓ Así se vería al enviar. En esta propuesta el mensaje todavía no llega al club.</div>' : '<form data-form="mensaje" class="form"><div class="field full"><label>¿Sobre qué?</label><div class="chips">' + ['Hacerme socio', 'Cursillos', 'Restaurante', 'Otra cosa'].map((t, i) => '<label class="cb-c"><input type="radio" name="tema" ' + (i ? '' : 'checked') + '><span>' + t + '</span></label>').join('') + '</div></div><div class="field"><label>Nombre</label><input id="mn" autocomplete="name"></div><div class="field"><label>Email o teléfono</label><input id="mc"></div><div class="field full"><label>Mensaje</label><textarea id="mm" rows="4"></textarea></div><div class="field full"><button class="btn o" type="submit">Enviar mensaje</button><div id="merr" class="err"></div></div></form>') + '</div>'
+    + '<section class="cb-s"><div class="wrap cb-g"><div class="cb-f">' + coForm() + '</div>'
     + '<aside><h2 class="serif">O llama</h2><a href="' + telH(CLUB.tel1) + '"><small>Oficina</small><b class="serif">' + CLUB.tel1 + '</b></a><a href="' + telH(CLUB.telRest) + '"><small>Restaurante</small><b class="serif">' + CLUB.telRest + '</b></a><a href="mailto:' + CLUB.email + '"><small>Email</small><b class="serif">' + CLUB.email + '</b></a><div class="cb-h">' + coHor() + '</div></aside></div></section>'
     + '<section class="cb-m">' + coMapa('cb-map') + '</section>';
 }
@@ -1226,7 +1234,7 @@ document.addEventListener('click', e => {
   document.querySelectorAll('[data-coir]').forEach(x => x.classList.toggle('on', x === b));
   $('#ccp').innerHTML = coIr(st.coir);
 });
-P.contacto = () => COV === 'b' ? coB() : COV === 'c' ? coC() : COV === 'o' ? P.contacto0() : coA();
+P.contacto = () => COV === 'd' ? coD() : COV === 'b' ? coB() : COV === 'c' ? coC() : COV === 'o' ? P.contacto0() : coA();
 
 /* ---------- vuelo 3D sobre Plentzia (ortofoto PNOA del IGN + relieve) ---------- */
 let DRON = null, DRONT = 0;
