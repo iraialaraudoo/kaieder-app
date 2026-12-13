@@ -1179,7 +1179,7 @@ function contactoBloque() {
       <div class="row"><span>Oficina invierno</span><b>Ma–vi 10:00–13:30 · 15:30–18:30</b></div><div class="row"><span>Oficina verano</span><b>L–vi 10:00–13:30 · 15:30–18:30</b></div></div>
     <a class="card reveal" style="overflow:hidden;position:relative;min-height:280px;display:block" href="${CLUB.mapsLink}" target="_blank" rel="noopener"><img class="ph" src="img/espaciosocial_03_club.jpg" alt="Edificio del club" style="position:absolute;inset:0"><div style="position:absolute;left:16px;bottom:16px;background:#fff;border-radius:14px;padding:10px 14px;font-weight:700;color:var(--navy);display:flex;gap:8px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.2)"><img src="img/logo.png" style="width:26px;height:26px;border-radius:50%" alt="">Abrir en Google Maps ↗</div></a></div></div></section>`;
 }
-P.contacto = () => pageHead('Contacto y localización', 'Ven a <em>vernos</em>', 'En Txurrua, frente a la ría de Plentzia, a unos 25 km de Bilbao.', 'Contacto') + `<div class="wrap" style="padding-bottom:60px">
+P.contacto0 = () => pageHead('Contacto y localización', 'Ven a <em>vernos</em>', 'En Txurrua, frente a la ría de Plentzia, a unos 25 km de Bilbao.', 'Contacto') + `<div class="wrap" style="padding-bottom:60px">
   <div class="cont"><div class="card ci reveal"><h4>${CLUB.nombre}</h4>
     <div class="row" style="border:0"><span>Dirección</span><b>${CLUB.dir} · ${CLUB.cp} ${CLUB.pueblo}</b></div><div class="row"><span>Provincia</span><b>${CLUB.prov}</b></div><div class="row"><span>Teléfonos</span><b><a href="tel:+34946770876">${CLUB.tel1}</a> · <a href="tel:+34946770877">${CLUB.tel2}</a></b></div><div class="row"><span>Restaurante</span><b><a href="tel:+34944399475">${CLUB.telRest}</a></b></div><div class="row"><span>Email</span><b><a href="mailto:${CLUB.email}">${CLUB.email}</a></b></div>
     <h4 style="margin-top:24px">Horario de Administración</h4><div class="row" style="border:0"><span>Invierno</span><b>Martes a viernes 10:00–13:30 y 15:30–18:30 · sábados 10:00–13:30 y 15:30–18:00</b></div><div class="row"><span>Verano</span><b>Lunes a viernes 10:00–13:30 y 15:30–18:30 · sábados 10:00–13:00</b></div>
@@ -1192,6 +1192,41 @@ P.contacto = () => pageHead('Contacto y localización', 'Ven a <em>vernos</em>',
     <a class="btn o" style="margin-top:20px" href="${CLUB.mapsLink}" target="_blank" rel="noopener">Abrir en Google Maps ↗</a></div></div>
   <iframe class="map reveal" style="margin-top:14px" src="${CLUB.mapa}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa del Club Kai Eder"></iframe>
 </div>`;
+
+/* ---------- Contacto: tres propuestas (?co=a|b|c) ---------- */
+const COV = (/co=([a-co])/.exec(location.search) || [, 'a'])[1];
+const telH = t => 'tel:+34' + t.replace(/\s/g, '');
+const COHOR = [['Invierno', 'Martes a viernes 10:00–13:30 y 15:30–18:30', 'Sábados 10:00–13:30 y 15:30–18:00'], ['Verano', 'Lunes a viernes 10:00–13:30 y 15:30–18:30', 'Sábados 10:00–13:00']];
+const coMapa = cl => '<iframe class="' + cl + '" src="' + CLUB.mapa + '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa del Club Kai Eder"></iframe>';
+const coHor = () => COHOR.map(([t, a, b]) => '<div><b>' + t + '</b><span>' + a + '</span><span>' + b + '</span></div>').join('');
+const COIR = { metro: ['Metro', 'Baja en la estación de Plentzia', 'Final de la línea 1 de Metro Bilbao. Junto a la estación hay parada de taxi.', 'https://www.metrobilbao.eus/es/mapa-y-estado-de-la-red', 'Ver Metro Bilbao'], bus: ['Autobús', 'Bizkaibus A3451', 'Línea Las Arenas/Areeta – Armintza.', 'https://www.bizkaia.eus/es/web/bizkaibus', 'Ver Bizkaibus'], coche: ['Coche', 'A unos 25 km de Bilbao', 'El club está en Txurrua s/n, junto a la ría.', CLUB.mapsLink, 'Abrir la ruta'] };
+const coIr = k => { const [, h, p, u, l] = COIR[k]; return '<h3>' + h + '</h3><p>' + p + '</p><a href="' + u + '" target="_blank" rel="noopener">' + l + ' ↗</a>'; };
+function coA() {
+  const filas = [['Oficina y socios', CLUB.tel1, telH(CLUB.tel1)], ['Segundo teléfono', CLUB.tel2, telH(CLUB.tel2)], ['Restaurante', CLUB.telRest, telH(CLUB.telRest)], ['Email', CLUB.email, 'mailto:' + CLUB.email]];
+  return '<section class="cta"><div class="cta-l"><h1>Llámanos</h1><p>Sin formularios ni esperas. Elige y pulsa.</p>' + filas.map(([a, b, h]) => '<a class="cta-f" href="' + h + '"><small>' + a + '</small><b>' + b + '</b><i>→</i></a>').join('') + '</div><div class="cta-m">' + coMapa('cta-map') + '<div class="cta-d"><b>' + CLUB.dir + '</b><span>' + CLUB.cp + ' ' + CLUB.pueblo + ', ' + CLUB.prov + '</span><a href="' + CLUB.mapsLink + '" target="_blank" rel="noopener">Cómo llegar ↗</a></div></div></section>'
+    + '<section class="cta-h"><div class="wrap"><h2>Cuándo estamos en la oficina</h2><div class="cta-g">' + coHor() + '</div></div></section>';
+}
+function coB() {
+  return '<section class="cb"><img src="img/plentzia_ria.jpg" alt="La ría de Plentzia"><div><h1 class="serif">¿Hablamos?</h1><p>Escríbenos y la oficina del club te responde.</p></div></section>'
+    + '<section class="cb-s"><div class="wrap cb-g"><div class="cb-f">' + (st.msgOk ? '<div class="ok">✓ Así se vería al enviar. En esta propuesta el mensaje todavía no llega al club.</div>' : '<form data-form="mensaje" class="form"><div class="field full"><label>¿Sobre qué?</label><div class="chips">' + ['Hacerme socio', 'Cursillos', 'Restaurante', 'Otra cosa'].map((t, i) => '<label class="cb-c"><input type="radio" name="tema" ' + (i ? '' : 'checked') + '><span>' + t + '</span></label>').join('') + '</div></div><div class="field"><label>Nombre</label><input id="mn" autocomplete="name"></div><div class="field"><label>Email o teléfono</label><input id="mc"></div><div class="field full"><label>Mensaje</label><textarea id="mm" rows="4"></textarea></div><div class="field full"><button class="btn o" type="submit">Enviar mensaje</button><div id="merr" class="err"></div></div></form>') + '</div>'
+    + '<aside><h2 class="serif">O llama</h2><a href="' + telH(CLUB.tel1) + '"><small>Oficina</small><b class="serif">' + CLUB.tel1 + '</b></a><a href="' + telH(CLUB.telRest) + '"><small>Restaurante</small><b class="serif">' + CLUB.telRest + '</b></a><a href="mailto:' + CLUB.email + '"><small>Email</small><b class="serif">' + CLUB.email + '</b></a><div class="cb-h">' + coHor() + '</div></aside></div></section>'
+    + '<section class="cb-m">' + coMapa('cb-map') + '</section>';
+}
+function coC() {
+  const k = st.coir || 'metro';
+  return '<section class="cc-t"><div class="wrap"><h1>Estamos aquí</h1><p>' + CLUB.dir + ' · ' + CLUB.cp + ' ' + CLUB.pueblo + '. Entre la playa y la ría.</p></div></section>'
+    + '<section class="cc-f"><div class="wrap"><figure><img src="img/dron_1.png" alt="El club visto desde el aire"><span class="cc-pin"><i></i>Kai Eder</span></figure></div></section>'
+    + '<section class="cc-i"><div class="wrap cc-g"><div><h2>Cómo venir</h2><div class="cc-tabs">' + Object.keys(COIR).map(x => '<button class="' + (x === k ? 'on' : '') + '" data-coir="' + x + '">' + COIR[x][0] + '</button>').join('') + '</div><div class="cc-p" id="ccp">' + coIr(k) + '</div></div>' + coMapa('cc-map') + '</div></section>'
+    + '<section class="cc-l"><div class="wrap"><h2>Contacto</h2>' + [['Oficina', CLUB.tel1 + ' · ' + CLUB.tel2, telH(CLUB.tel1)], ['Restaurante', CLUB.telRest, telH(CLUB.telRest)], ['Email', CLUB.email, 'mailto:' + CLUB.email]].map(([a, b, h]) => '<a href="' + h + '"><span>' + a + '</span><b>' + b + '</b></a>').join('') + '<div class="cc-h">' + coHor() + '</div></div></section>';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-coir]');
+  if (!b) return;
+  st.coir = b.dataset.coir;
+  document.querySelectorAll('[data-coir]').forEach(x => x.classList.toggle('on', x === b));
+  $('#ccp').innerHTML = coIr(st.coir);
+});
+P.contacto = () => COV === 'b' ? coB() : COV === 'c' ? coC() : COV === 'o' ? P.contacto0() : coA();
 
 /* ---------- vuelo 3D sobre Plentzia (ortofoto PNOA del IGN + relieve) ---------- */
 let DRON = null, DRONT = 0;
@@ -1400,6 +1435,13 @@ document.addEventListener('submit', e => {
     const d = addD(HOY, st.res.day);
     st.res.done = `${cap(DIA[d.getDay()])} ${d.getDate()} de ${MES[d.getMonth()]} a las ${st.res.hora} · ${st.res.pax} personas · ${st.res.zona}. Te hemos enviado un SMS de confirmación al ··· ${tel.slice(-3)}.`;
     render(); scrollTo(0, 0);
+  }
+  if (f === 'mensaje') {
+    const err = $('#merr');
+    if (!$('#mn').value.trim()) return err.textContent = 'Escribe tu nombre';
+    if (!/^\S+@\S+\.\S+$|^[6789][\d ]{8,}$/.test($('#mc').value.trim())) return err.textContent = 'Escribe un email o un teléfono válido';
+    if (!$('#mm').value.trim()) return err.textContent = 'Escribe tu mensaje';
+    st.msgOk = true; render();
   }
   if (f === 'solicitud') {
     const err = $('#serr');
