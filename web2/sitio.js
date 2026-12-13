@@ -76,16 +76,33 @@ const T = {
 const t = k => T[k][LANG === 'eu' ? 1 : 0];
 const PAGES = ['inicio', 'restaurante', 'noticias', 'instalaciones', 'horarios', 'cursillos', 'calendario', 'club', 'socio', 'contacto'];
 
+/* menú agrupado: primero el club, el restaurante aparte */
+const L = (es, eu) => LANG === 'eu' ? eu : es;
+const DD = a => [
+  ['ins', t('instalaciones'), '#/instalaciones', ['instalaciones'], [['#/instalaciones/deporte', L('Deporte', 'Kirola'), 'img/tenis2.jpg'], ['#/instalaciones/espacio-social', L('Espacio social', 'Gizarte gunea'), 'img/Terraza-ria.jpg'], ['#/instalaciones/servicios', L('Servicios', 'Zerbitzuak'), 'img/piscina2.jpg']]],
+  ['act', L('Actividades', 'Jarduerak'), '', ['cursillos', 'horarios', 'calendario', 'noticias'], [['#/cursillos', t('cursillos')], ['#/horarios', t('horarios')], ['#/calendario', t('calendario')], ['#/noticias', t('noticias')]]],
+  ['clu', t('club'), '', ['club', 'contacto'], [['#/club', L('Historia y vida social', 'Historia eta bizitza soziala')], ['#/contacto', t('contacto')]]]
+];
+const menuArriba = active => DD().map(([k, n, h, ps, items]) => '<div class="dd dd-' + k + '">' + (h ? '<a class="dd-t' : '<button type="button" data-dd class="dd-t') + (ps.includes(active) ? ' on' : '') + '"' + (h ? ' href="' + h + '"' : ' aria-haspopup="true"') + '>' + n + '<i></i>' + (h ? '</a>' : '</button>')
+  + '<div class="dd-p">' + items.map(([u, x, im]) => '<a href="' + u + '">' + (im ? '<img src="' + im + '" alt="">' : '') + '<span>' + x + '</span></a>').join('') + (k === 'ins' ? '<a class="dd-all" href="#/instalaciones">' + L('Ver todo el club', 'Klub osoa ikusi') + ' →</a>' : '') + '</div></div>').join('')
+  + '<a class="dd-r' + (active === 'restaurante' ? ' on' : '') + '" href="#/restaurante">' + t('restaurante') + '</a>';
+const menuMovil = () => DD().map(([, n, h, , items]) => '<small>' + n + '</small>' + (h ? '<a href="' + h + '">' + L('Todo el club', 'Klub osoa') + '</a>' : '') + items.map(([u, x]) => '<a href="' + u + '">' + x + '</a>').join('')).join('') + '<small>' + t('restaurante') + '</small><a href="#/restaurante">' + t('restaurante') + '</a><a href="#/socio">' + t('socio') + '</a>';
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-dd]');
+  document.querySelectorAll('.dd').forEach(d => d.classList.toggle('open', !!b && d === b.parentElement && !d.classList.contains('open')));
+  if (e.target.closest('.dd a')) document.body.classList.add('dd-off');
+});
+document.addEventListener('mouseover', e => { if (!e.target.closest('.dd')) document.body.classList.remove('dd-off'); });
 function nav(active) {
   return `<header class="nav"><div class="wrap in">
     <a class="brand" href="#/inicio"><img src="img/logo.png" alt="Club Kai Eder"><div><b>Kai Eder</b><small>PLENTZIA · 1963</small></div></a>
-    <nav class="menu">${PAGES.slice(1).filter(p => p !== 'socio').map(p => `<a href="#/${p}" class="${p === active ? 'on' : ''}">${t(p)}</a>`).join('')}</nav>
+    <nav class="menu">${menuArriba(active)}</nav>
     <a class="btn o sm nav-socio" href="#/socio">${t('socio')}</a>
     <a class="acc-soc" href="${CLUB.app}" target="_blank" rel="noopener">Acceso socios</a><div class="lang"><button data-lang="es" class="${LANG === 'es' ? 'on' : ''}">ES</button><button data-lang="eu" class="${LANG === 'eu' ? 'on' : ''}">EU</button></div>
     <button class="burger" data-act="menu" aria-label="Menú"><svg width="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div></header>
   <div class="mmenu" id="mm"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px"><div class="brand" style="color:#fff"><img src="img/logo.png" alt=""><div><b>Kai Eder</b></div></div><button data-act="close" style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);font-size:24px">×</button></div>
-  ${PAGES.map(p => `<a href="#/${p}">${t(p)}</a>`).join('')}<a href="${CLUB.app}" target="_blank" rel="noopener" style="color:#FFB59A">Acceso socios ↗</a>
+  ${menuMovil()}<a href="${CLUB.app}" target="_blank" rel="noopener" style="color:#FFB59A">Acceso socios ↗</a>
   <div style="margin-top:22px;display:flex;justify-content:space-between;align-items:center"><a href="tel:+34946770876" style="font-family:Inter;font-size:16px;border:0">${CLUB.tel1}</a><div class="lang" style="background:transparent;border-color:rgba(255,255,255,.4)"><button data-lang="es" style="${LANG === 'es' ? 'background:#fff;color:var(--navy)' : 'color:#fff'}">ES</button><button data-lang="eu" style="${LANG === 'eu' ? 'background:#fff;color:var(--navy)' : 'color:#fff'}">EU</button></div></div></div>`;
 }
 function footer() {
@@ -348,7 +365,7 @@ function lbDraw() { const el = $('#lb'), [src, cap2] = LB.list[LB.i]; el.innerHT
 const P = {};
 
 P.inicio = () => '<div class="vhero solo h-b near0" id="vhero"><div id="dron" class="vmap"></div>'
-  + '<div class="vt"><h1>Frente a la ría,<br>desde 1963</h1><div class="vbtn"><a class="btn o lg" href="#/socio">Hazte socio</a></div></div>'
+  + '<div class="vt"><h1>Frente a la ría,<br>desde 1963</h1><div class="vbtn"><a class="btn o lg" href="#/instalaciones">Conocer el club</a><a class="btn g lg" style="color:#fff" href="#/restaurante/reservar">Reservar mesa</a></div></div>'
   + '<div class="dattr">Vista 3D · Ortofoto PNOA © Instituto Geográfico Nacional</div></div>';
 P.inicio0 = () => {
   const f = fija(), ns = NOTICIAS.filter(n => !n.fija).slice(0, 4);
@@ -1257,7 +1274,7 @@ const VUELO_A = [
 const vv = v => { const pl = innerWidth > 900 && HERO !== 'c' ? Math.round(innerWidth * .4) : 0; return { ...v, padding: v.padding ? { left: pl, right: 0, top: 0, bottom: 0 } : { left: 0, right: 0, top: 0, bottom: 0 } }; };
 const VUELO_B = [
   { t: 'Plentzia, desde el cielo', v: { center: CLUBXY, zoom: 14.4, pitch: 0, bearing: 0, padding: 'PL' } },
-  { t: 'Club Kai Eder', v: { center: CLUBXY, zoom: 17.9, pitch: 0, bearing: 0, padding: 'PL' }, d: 11000 }
+  { t: 'Club Kai Eder', v: { center: CLUBXY, zoom: 17.9, pitch: 0, bearing: 0, padding: 'PL' }, d: 26000 }
 ];
 function dron() {
   const VUELO = HERO === 'b' ? VUELO_B : VUELO_A;
@@ -1285,11 +1302,11 @@ function dron() {
       const c = $('#dcap'); if (c && c.textContent !== VUELO[i].t) { c.classList.remove('in'); void c.offsetWidth; c.textContent = VUELO[i].t; c.classList.add('in'); }
       document.querySelectorAll('#dbar i').forEach((b, j) => b.className = j < Math.min(i, 3) - 1 ? 'done' : j === Math.min(i, 3) - 1 ? 'on' : '');
       $('#vhero')?.classList.toggle('near', i >= 1);
-      map.easeTo({ ...vv(VUELO[i].v), duration: VUELO[i].d, easing: ease });
+      map.easeTo({ ...vv(VUELO[i].v), duration: VUELO[i].d, easing: x => -(Math.cos(Math.PI * x) - 1) / 2 });
       map.once('moveend', () => paso(i + 1));
     };
     const cam = /cam=([0-9])/.exec(location.search);
-    map.on('load', () => { $('#vhero')?.classList.add('live'); if (cam) { map.jumpTo(vv(VUELO[+cam[1]].v)); $('#vhero').classList.toggle('near', +cam[1] >= 1); return; } DRONT = setTimeout(() => paso(1), 900); });
+    map.on('load', () => { $('#vhero')?.classList.add('live'); if (cam) { map.jumpTo(vv(VUELO[+cam[1]].v)); $('#vhero').classList.toggle('near', +cam[1] >= 1); return; } DRONT = setTimeout(() => paso(1), 1500); });
   } catch (e) { DRON = null; fija(); }
 }
 
@@ -1311,7 +1328,7 @@ function render() {
   document.documentElement.lang = LANG;
   if (DRON) { clearTimeout(DRONT); try { DRON.remove(); } catch (e) { } DRON = null; }
   document.body.dataset.page = page;
-  root.innerHTML = (page === 'socio' || page === 'inicio' ? '' : `<a class="fab" href="#/socio">Hazte socio <small>desde ${CUOTAS.map(c => parseInt(c.a)).sort((a, b) => a - b)[0]} €/mes</small></a>`) + nav(page) + `<main ${page === lastPage ? 'style="animation:none"' : ''}>${P[page](sub)}</main>` + (page === 'inicio' ? '' : footer());
+  root.innerHTML = nav(page) + `<main ${page === lastPage ? 'style="animation:none"' : ''}>${P[page](sub)}</main>` + (page === 'inicio' ? '' : footer());
   if (page !== lastPage) scrollTo(0, 0); else scrollTo(0, keepY);
   lastPage = page;
   reveals(); onScroll(); cars();
