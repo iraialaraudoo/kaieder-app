@@ -827,23 +827,12 @@ P.cursillos = () => {
       ${CUR >= 'g' ? '' : `<div class="wrap chips" style="margin-top:8px">${tipos.map(x => `<button class="chip sm ${st.ctipo === x ? 'on' : ''}" data-ctipo="${x}">${x}</button>`).join('')}</div>`}</div>` + curBody(grupos, inv);
 };
 
-/* versión con el plano de cada pista dibujándose (?cur=n) */
-const ln = (d, i) => '<path class="l" pathLength="1" style="animation-delay:' + (i || 0) * .12 + 's" d="' + d + '"/>';
-const bola = (d, dur) => '<circle r="9" fill="#F05A28"><animateMotion dur="' + dur + 's" repeatCount="indefinite" path="' + d + '"/></circle>';
-const PLANO = {
-  Agua: () => ln('M40 70H360V330H40Z') + [1, 2, 3, 4].map(i => ln('M58 ' + (70 + i * 52) + 'H342', i + 1)).join('') + ln('M70 70V330M330 70V330', 6) + bola('M60 148H340H60', 9) + bola('M340 252H60H340', 12),
-  Raqueta: () => ln('M90 30H310V370H90Z') + ln('M118 30V370M282 30V370', 2) + ln('M70 200H330', 3) + ln('M118 108H282M118 292H282M200 108V292', 5) + bola('M140 345Q300 230 255 55Q110 160 140 345', 3.4),
-  Pelota: () => ln('M60 40H340V360H60Z') + ln('M60 92H340', 2) + ln('M60 150H340M60 210H340M60 270H340', 4) + ln('M340 40V360', 6) + bola('M110 320L330 190L150 60L250 280L110 320', 3.6),
-  Equipo: () => ln('M80 30H320V370H80Z') + ln('M80 200H320', 2) + ln('M200 152a48 48 0 1 0 .1 0', 3) + ln('M135 30V105H265V30M135 370V295H265V370', 5) + ln('M165 105a35 35 0 0 0 70 0M165 295a35 35 0 0 1 70 0', 7) + bola('M200 200L130 120L200 60L280 150L200 200L270 290L200 345L120 250Z', 7),
-  Baile: () => ln('M200 40a160 160 0 1 0 .1 0') + ln('M200 90a110 110 0 1 0 .1 0', 3) + ln('M200 140a60 60 0 1 0 .1 0', 5) + ln('M200 40V360M40 200H360', 7) + bola('M200 90a110 110 0 1 1 -.1 0', 6) + bola('M200 40a160 160 0 1 0 .1 0', 9)
-};
-const planoSvg = tp => '<svg viewBox="0 0 400 400" aria-hidden="true">' + (PLANO[tp] || PLANO.Baile)() + '</svg>';
+/* versión de lista desplegable por actividad (?cur=n) */
 const semana = d => '<div class="cn-s" aria-label="Días: ' + [...d].join(' ') + '">' + [...'LMXJVSD'].map(x => '<i class="' + (d.includes(x) ? 'on' : '') + '">' + x + '</i>').join('') + '</div>';
 const cnCurso = c => '<article><div class="cn-c"><h3>' + c.n + '</h3><small>' + c.ed + '</small></div><div class="cn-d">' + semana(c.dias) + '<p>' + c.h + '</p>' + (c.det ? '<details><summary>Ver grupos</summary>' + c.det.map(x => '<p>' + x + '</p>').join('') + '</details>' : '') + '</div><div class="cn-p"><b>' + c.p + '</b><small>' + c.pu + (c.p2 ? '<br>' + c.p2 : '') + '</small></div></article>';
 function curN(temps, grupos, inv) {
   const tps = Object.keys(grupos), sel = tps.includes(st.cun) ? st.cun : tps[0];
-  return '<section class="cn"><aside class="cn-l"><small>Escuela del club</small><h1>Cursillos</h1><div class="cn-pl" id="cn-pl">' + (sel ? planoSvg(sel) : '') + '</div><b id="cn-nom">' + (sel || '') + '</b><span id="cn-sub">' + (sel ? TIPOFOTO[sel][1] : '') + '</span></aside>'
-    + '<div class="cn-r"><div class="cn-f"><div>' + temps.map(x => '<button class="' + (st.ctemp === x ? 'on' : '') + '" data-ctemp="' + x + '">' + x + '</button>').join('') + '</div><div>' + ['Todos', 'Niños', 'Adultos'].map(x => '<button class="' + (st.cedad === x ? 'on' : '') + '" data-cedad="' + x + '">' + (x === 'Todos' ? 'Todas las edades' : x) + '</button>').join('') + '</div></div>'
+  return '<section class="cn"><div class="cn-r"><header class="cn-h"><small>Escuela del club</small><h1>Cursillos</h1></header><div class="cn-f"><div>' + temps.map(x => '<button class="' + (st.ctemp === x ? 'on' : '') + '" data-ctemp="' + x + '">' + x + '</button>').join('') + '</div><div>' + ['Todos', 'Niños', 'Adultos'].map(x => '<button class="' + (st.cedad === x ? 'on' : '') + '" data-cedad="' + x + '">' + (x === 'Todos' ? 'Todas las edades' : x) + '</button>').join('') + '</div></div>'
     + (tps.length ? tps.map((tp, i) => '<div class="cn-g ' + (tp === sel ? 'on' : '') + '"><button class="cn-t" data-cun="' + tp + '"><i>0' + (i + 1) + '</i><span>' + tp + '</span><em>' + grupos[tp].length + (grupos[tp].length === 1 ? ' cursillo' : ' cursillos') + '</em></button><div class="cn-b">' + grupos[tp].map(cnCurso).join('') + '</div></div>').join('') : '<p>No hay cursillos con este filtro.</p>')
     + '<div class="cn-fin"><p>Precios de socio. Para no socios, consulte en Administración.</p><button data-apu="x">Cómo apuntarse</button></div></div></section>' + curModal(inv);
 }
@@ -852,7 +841,6 @@ document.addEventListener('click', e => {
   if (!b) return;
   st.cun = b.dataset.cun;
   document.querySelectorAll('.cn-g').forEach(g => g.classList.toggle('on', g.contains(b)));
-  $('#cn-pl').innerHTML = planoSvg(st.cun); $('#cn-nom').textContent = st.cun; $('#cn-sub').textContent = TIPOFOTO[st.cun][1];
 });
 
 /* versión formal: sin fotos, en tabla */
