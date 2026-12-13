@@ -831,7 +831,7 @@ P.cursillos = () => {
 const semana = d => '<div class="cn-s" aria-label="Días: ' + [...d].join(' ') + '">' + [...'LMXJVSD'].map(x => '<i class="' + (d.includes(x) ? 'on' : '') + '">' + x + '</i>').join('') + '</div>';
 const cnCurso = c => '<article><div class="cn-c"><h3>' + c.n + '</h3><small>' + c.ed + '</small></div><div class="cn-d">' + semana(c.dias) + '<p>' + c.h + '</p>' + (c.det ? '<details><summary>Ver grupos</summary>' + c.det.map(x => '<p>' + x + '</p>').join('') + '</details>' : '') + '</div><div class="cn-p"><b>' + c.p + '</b><small>' + c.pu + (c.p2 ? '<br>' + c.p2 : '') + '</small></div></article>';
 const CNF = { Agua: 'agua', Raqueta: 'raqueta', Pelota: 'pelota', Equipo: 'equipo', Baile: 'baile', Bienestar: 'bienestar' };
-const cnSrc = tp => 'img/cur/' + (CNF[tp] || 'agua') + '.jpg';
+const cnSrc = tp => 'img/cur/' + (CNF[tp] || 'agua') + '.jpg?v=94';
 function cnFoto(tp) {
   const box = $('#cn-ph'), img = box && box.querySelector('img[data-t="' + tp + '"]');
   if (!img) return;
