@@ -2425,3 +2425,4 @@ img.nit{filter:url(#nitido) contrast(1.06) saturate(1.1)}
 @media(max-width:900px){.gp-g,.gq-g{grid-template-columns:1fr}.gp-1{margin-left:0!important}.gh-p{display:none}.gh h1,.gh h2{font-size:15vw}.gh .gh-b{bottom:30%}.gn-g{grid-template-columns:1fr 1fr;grid-template-rows:auto}.gn-g>*{grid-column:auto!important;grid-row:auto!important;min-height:150px}.gn-f{grid-column:1/-1!important;min-height:220px}.gbur-c a{width:calc(var(--d) * .72);height:calc(var(--d) * .72);font-size:12px}}
 .shot .gbur-c a,.shot .gh-a,.shot .gh-z{animation:none}
 .gh .gh-b{font-size:26px;padding:10px 10px 10px 36px;gap:24px}.gh .gh-b .bola{width:82px;height:82px}.gh-p{bottom:calc(8% + 130px)}
+.gst{display:none}.gst.on{display:block;animation:yf .3s ease both}.gbk{border:0;background:none;padding:0;margin:0 0 10px;color:#F05A28;font:500 13px Inter;cursor:pointer}.gst .so-n{margin-top:6px}

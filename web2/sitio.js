@@ -1127,18 +1127,18 @@ document.addEventListener('click', e => {
   wzIr(+w.dataset.wz);
 });
 const BOLA = '<svg class="bola" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#F05A28"/><path d="M6 8c9 5 9 19 0 24M34 8c-9 5-9 19 0 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
-const bolaBtn = (t, cl) => '<button class="bbt ' + (cl || '') + '" data-soc="Familiar"><span>' + t + '</span>' + BOLA + '</button>';
+const bolaBtn = (t, cl) => '<button class="bbt ' + (cl || '') + '" data-gab><span>' + t + '</span>' + BOLA + '</button>';
 const BURB = [['Piscinas', 170, 1], ['Tenis', 128], ['Pádel', 108], ['Frontones', 140], ['Gimnasio', 112], ['Sauna', 92], ['Txokos', 132], ['Restaurante', 160], ['Cursillos', 120], ['Terrazas', 104], ['Biblioteca', 98]];
 function soG() {
   return '<section class="gh"><img class="ph" src="img/tenis1.jpg" alt="Pista de tenis del club"><div class="gh-s"></div><h1 class="gh-a">Aquí empieza<br>tu club</h1><p class="gh-p">Deporte, piscina y mesa frente a la ría de Plentzia. Un club de sus socios desde 1963.</p>' + bolaBtn('Hazte<br>socio', 'gh-b') + '<h2 class="gh-z">Frente<br>a la ría</h2></section>'
-    + '<section class="gp"><div class="wrap gp-g"><div class="gp-l"><h2>Un lugar para jugar, convivir y disfrutar</h2><figure class="gp-1"><img class="ph" src="img/07-padel-27042023.jpg" alt="Pista de pádel" loading="lazy"></figure></div><div class="gp-r"><figure class="gp-2"><img class="ph" src="img/piscina3.jpg" alt="Piscinas" loading="lazy"></figure>'
-    + [['Deporte todo el año', 'Tenis, pádel y frontones que reservas desde la app del club.'], ['Verano sin salir de Plentzia', 'Dos piscinas, solárium, bar de verano y cursillos.']].map(([a, b]) => '<div class="gp-i">' + BOLA + '<div><b>' + a + '</b><p>' + b + '</p></div></div>').join('') + '</div></div></section>'
-    + '<section class="gbur"><h2>Desde que entras al club,<br>todo esto es tuyo</h2><div class="gbur-c">' + BURB.map(([t, d, on], i) => '<a href="#/instalaciones" class="' + (on ? 'on' : '') + '" style="--d:' + d + 'px;--i:' + i + '">' + t + '</a>').join('') + '</div></section>'
     + '<section class="gn"><div class="wrap gn-g"><div class="gn-a"><b>2</b><span>piscinas descubiertas</span></div><figure class="gn-f"><img class="ph" src="img/Terraza-ria.jpg" alt="Terraza sobre la ría" loading="lazy"><figcaption>Terraza sobre la ría</figcaption></figure><div class="gn-b"><b>1963</b><span>año en que abrió el club</span></div><div class="gn-c"><b>2 + 1</b><span>pistas de tenis y pádel</span></div><div class="gn-d"><b>2</b><span>frontones, uno cubierto</span></div></div></section>'
     + '<section class="gq"><div class="wrap"><h2>Elige cómo entrar</h2><div class="gq-g">' + CUOTAS.map(c => '<article class="' + (c.hl ? 'hl' : '') + '"><h3>' + c.n + '</h3><div><b>' + c.a + '</b><i>/mes</i></div><small>' + c.per + '</small><ul>' + c.l.slice(0, 3).map(x => '<li>' + x + '</li>').join('') + '</ul><button class="bbt sm" data-soc="' + c.n + '"><span>Elegir</span>' + BOLA + '</button></article>').join('') + '</div>' + soNota + '</div></section>'
     + '<section class="gz"><img class="ph" src="img/frontenis1.jpg" alt=""><div><h2>Saca tú primero</h2>' + bolaBtn('Hazte<br>socio', 'big') + '<p>Te llamamos en 2 o 3 días laborables · ' + CLUB.tel1 + '</p></div></section>'
-    + '<div class="apum" id="apum"><div class="apub" data-apu="x"></div><div class="apuc sdm"><button class="apuk" data-apu="x" aria-label="Cerrar">×</button><h3 class="serif">Solicitud de socio</h3>' + soCorto() + '</div></div>';
+    + '<div class="apum" id="apum"><div class="apub" data-apu="x"></div><div class="apuc sdm"><button class="apuk" data-apu="x" aria-label="Cerrar">×</button>'
+    + '<div class="gst ' + (st.solOk ? '' : 'on') + '" data-gst="1"><h3 class="serif">Elige cómo entrar</h3><div class="wz-o">' + CUOTAS.map(c => '<button type="button" data-soc="' + c.n + '"><b class="serif">' + c.n + '</b><span>' + c.l[0] + ' · ' + c.per.replace('al mes · ', '') + '</span><strong class="serif">' + c.a + '<i>/mes</i></strong></button>').join('') + '</div>' + soNota + '</div>'
+    + '<div class="gst ' + (st.solOk ? 'on' : '') + '" data-gst="2"><button type="button" class="gbk" data-gab>← Cambiar cuota</button><h3 class="serif">Tus datos</h3>' + soCorto() + '</div></div></div>';
 }
+const gPaso = n => document.querySelectorAll('[data-gst]').forEach(p => p.classList.toggle('on', +p.dataset.gst === n));
 P.socio = sub => SOV === 'g' ? soG() : SOV === 'd' ? soD() : SOV === 'e' ? soE() : SOV === 'f' ? soF() : SOV === 'o' ? P.socio0(sub) : SOV === 'b' ? soB() : SOV === 'c' ? soC() : soA();
 P.socio0 = () => `<div class="shero"><img class="ph" id="heroimg" src="img/piscina2.jpg" alt="Piscinas del club en verano"><div class="wrap t">
     <div class="crumbs" style="color:#cfdcec"><a href="#/inicio">Inicio</a> / Hazte socio</div><div class="eyebrow" style="color:#FFB59A;margin-top:14px">Hazte socio</div>
@@ -1336,8 +1336,9 @@ document.addEventListener('click', e => {
   if (ig) { insIr(+ig.dataset.igp); return; }
   const hg = e.target.closest('[data-hgr]');
   if (hg) { const i = +hg.dataset.hgr; document.querySelectorAll('[data-hgr]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('[data-hpan]').forEach((x, j) => x.classList.toggle('on', j === i)); document.querySelectorAll('.htf img').forEach((x, j) => x.classList.toggle('on', j === i)); return; }
+  if (e.target.closest('[data-gab]')) { gPaso(1); $('#apum')?.classList.add('open'); return; }
   const sc = e.target.closest('[data-soc]');
-  if (sc) { st.cuota = sc.dataset.soc; document.querySelectorAll('.chip[data-cuota]').forEach(b => b.classList.toggle('on', b.dataset.cuota === st.cuota)); $('#apum')?.classList.add('open'); return; }
+  if (sc) { st.cuota = sc.dataset.soc; document.querySelectorAll('.chip[data-cuota]').forEach(b => b.classList.toggle('on', b.dataset.cuota === st.cuota)); gPaso(2); $('#apum')?.classList.add('open'); return; }
   const sct = e.target.closest('[data-sct]');
   if (sct) { st.cuota = CUOTAS[+sct.dataset.sct].n; document.querySelectorAll('[data-sct]').forEach(b => b.classList.toggle('on', b === sct)); document.querySelectorAll('[data-scp]').forEach(b => b.classList.toggle('on', b.dataset.scp === sct.dataset.sct)); return; }
   const ap = e.target.closest('[data-apu]');
