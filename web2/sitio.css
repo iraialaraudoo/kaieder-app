@@ -2426,3 +2426,4 @@ img.nit{filter:url(#nitido) contrast(1.06) saturate(1.1)}
 .shot .gbur-c a,.shot .gh-a,.shot .gh-z{animation:none}
 .gh .gh-b{font-size:26px;padding:10px 10px 10px 36px;gap:24px}.gh .gh-b .bola{width:82px;height:82px}.gh-p{bottom:calc(8% + 130px)}
 .gst{display:none}.gst.on{display:block;animation:yf .3s ease both}.gbk{border:0;background:none;padding:0;margin:0 0 10px;color:#F05A28;font:500 13px Inter;cursor:pointer}.gst .so-n{margin-top:6px}
+.sdm{overflow-x:hidden;box-sizing:border-box}.sdm input,.sdm select{min-width:0;width:100%;box-sizing:border-box}@media(max-width:600px){.sdm{padding:30px 18px}.sdm .form{grid-template-columns:1fr}.sdm .chips{flex-wrap:wrap}}
