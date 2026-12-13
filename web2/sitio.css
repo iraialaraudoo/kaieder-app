@@ -2541,3 +2541,21 @@ body.dd-off .dd .dd-p{visibility:hidden;opacity:0}
 .nav .nav-socio:hover{background:#fff;color:#08213F}
 .mmenu small{display:block;margin:20px 0 2px;font:600 12px Inter;color:#FFB59A}
 .vhero.solo .vbtn{gap:12px;flex-wrap:wrap}
+
+/* Cursillos formal */
+.cm-h,.cm section{padding:0}
+.cm-h{padding:72px 0 44px;background:#fff}.cm-h small{font:600 12px Inter;letter-spacing:.2em;text-transform:uppercase;color:#F05A28}
+.cm-h h1{font-size:clamp(46px,6vw,76px);font-weight:400;line-height:1.05;color:#0C3A6D;margin:10px 0 14px}.cm-h p{max-width:620px;color:#4a5a70;line-height:1.7;margin:0}
+.cm-bar{background:#fff;border-top:1px solid #dfe4ec;border-bottom:1px solid #dfe4ec}.cm-bar .wrap{display:flex;flex-wrap:wrap;gap:10px 40px;align-items:center}
+.cm-bar button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:18px 0;margin-right:22px;font:500 14px Inter;color:#6b7a8f;cursor:pointer}.cm-bar button.on{color:#0C3A6D;border-bottom-color:#0C3A6D}
+.cm-bar .cm-a{margin:0 0 0 auto;color:#F05A28;font-weight:600}
+.cm{background:#fff;max-width:none;width:100%;padding:0 0 90px}
+body[data-page=cursillos] main{background:#fff}
+.cm section{display:grid;grid-template-columns:260px 1fr;gap:48px;max-width:1140px;margin:0 auto;padding:56px 20px 0;box-sizing:border-box}
+.cm-n h2{font-size:32px;font-weight:400;color:#0C3A6D;margin:0 0 8px}.cm-n p{color:#6b7a8f;font-size:14px;line-height:1.6;margin:0}
+.cm table{width:100%;border-collapse:collapse;border-top:2px solid #0C3A6D}.cm td,.cm th{text-align:left;vertical-align:top;padding:18px 12px 18px 0;border-bottom:1px solid #dfe4ec;font:400 14px/1.6 Inter;color:#4a5a70}
+.cm thead th{padding:10px 12px 10px 0;font:600 11px Inter;letter-spacing:.14em;text-transform:uppercase;color:#8a97a8}
+.cm tbody th{width:30%;font:600 16px Inter;color:#0C3A6D}.cm tbody th span{display:block;font:400 13px Inter;color:#8a97a8}
+.cm td b{display:block;color:#0C3A6D;font-weight:600;letter-spacing:.04em}.cm .cm-p{width:150px;text-align:right;padding-right:0}.cm .cm-p b{font-size:19px;letter-spacing:0}.cm .cm-p span{font-size:12px}.cm thead th:last-child{text-align:right;padding-right:0}
+.cm details{margin-top:6px}.cm summary{color:#F05A28;font-weight:600;font-size:13px;cursor:pointer}.cm details p{margin:6px 0 0;font-size:13px}
+@media(max-width:860px){.cm section{grid-template-columns:1fr;gap:18px}.cm thead{display:none}.cm tbody th{width:38%;font-size:14px}.cm .cm-p{width:74px}.cm td,.cm th{padding:14px 6px 14px 0;font-size:13px}}

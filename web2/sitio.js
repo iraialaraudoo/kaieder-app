@@ -119,7 +119,7 @@ const PICO = { 'Noticias': 'img/Terraza-toldo.jpg', 'Horarios': 'img/frontenis1.
 const plain = s => s.replace(/<[^>]+>/g, '');
 const pico = (img, title, eyebrow, crumb, sub, extra = '', bw = false) => `<div class="pico"><img class="ph ${bw ? 'bw' : ''}" src="${img}" alt=""><div class="pt"><div class="pe">${eyebrow}</div><h1>${plain(title)}</h1>${extra}</div></div>
   <div class="picob"><img src="img/logo.png" alt="Club Kai Eder"><b>CLUB KAI EDER</b><div class="crumbs"><a href="#/inicio">Inicio</a> / ${crumb}</div>${sub ? `<p class="sub">${sub}</p>` : ''}</div>`;
-const CUR = (/cur=([a-l])/.exec(location.search) || [, 'k'])[1];
+const CUR = (/cur=([a-m])/.exec(location.search) || [, 'm'])[1];
 const AZ = (/azul=([0-3])/.exec(location.search) || [, '2'])[1];
 const CAB = (/cab=([abc])/.exec(location.search) || [, 'c'])[1];
 const FOTOCAB = { 'Noticias': 'img/plentzia_ria.jpg', 'Horarios': 'img/piscina3.jpg', 'Cursillos': 'img/piscina2.jpg', 'Calendario': 'img/06_terraza.jpg', 'Contacto': 'img/plentzia_panorama.jpg' };
@@ -598,7 +598,7 @@ const insSin = () => ISEC.map(x => '<p class="ic-o"><b>' + x.t + '</b> ' + insAl
 /* plano del club sobre la ortofoto: posiciones estimadas */
 const INSPX = [
   { n: 'Dos piscinas descubiertas', p: [[550, 395], [600, 605]] },
-  { n: 'Dos pistas de tenis', p: [[390, 505]] },
+  { n: 'Dos pistas de tenis', p: [[363, 523], [457, 484]] },
   { n: 'Pista de pádel', p: [[318, 415]] },
   { n: 'Pista polideportiva', p: [[425, 632]] },
   { n: 'Frontón cubierto', p: [[690, 355]] },
@@ -662,8 +662,8 @@ function insMapa() {
     const pad = () => ({ left: 0, right: 0, top: 0, bottom: 0 });
     const VIS = { center: CLUBXY, zoom: 17.4, pitch: 52, bearing: -28 };
     const map = INSMAP = new maplibregl.Map({ container: el, interactive: false, attributionControl: false, fadeDuration: 0, maxPitch: 80, ...VIS, padding: pad(),
-      style: { version: 8, sources: { pnoa: { type: 'raster', tileSize: 256, maxzoom: 19, tiles: ['https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&Format=image/jpeg&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}'] }, dem: { type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 14, tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'] } },
-        layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#1f5574' } }, { id: 'pnoa', type: 'raster', source: 'pnoa', paint: { 'raster-saturation': .15, 'raster-contrast': .1 } }], terrain: { source: 'dem', exaggeration: 1.1 },
+      style: { version: 8, sources: { pnoa: { type: 'raster', tileSize: 256, maxzoom: 19, tiles: ['https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&Format=image/jpeg&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}'] } },
+        layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#1f5574' } }, { id: 'pnoa', type: 'raster', source: 'pnoa', paint: { 'raster-saturation': .15, 'raster-contrast': .1 } }], 
         sky: { 'sky-color': '#86acd6', 'horizon-color': '#e4ecf4', 'fog-color': '#d3dfec', 'sky-horizon-blend': .6, 'horizon-fog-blend': .7, 'fog-ground-blend': .3, 'atmosphere-blend': .8 } } });
     INSPX.forEach((x, i) => x.p.forEach(pt => { const m = document.createElement('button'); m.className = 'igm'; m.dataset.igp = i; m.innerHTML = '<i>' + (i + 1) + '</i><span>' + x.n + '</span>'; new maplibregl.Marker({ element: m }).setLngLat(insPunto(pt)).addTo(map); }));
     map.on('load', () => { el.classList.add('live'); document.querySelector('.ig')?.classList.add('live'); });
@@ -818,12 +818,23 @@ P.cursillos = () => {
   const list = all.filter(c => (st.cedad === 'Todos' || c.edad === st.cedad || c.edad === 'Todos') && (st.ctipo === 'Todos' || c.tipo === st.ctipo));
   const grupos = {}; list.forEach(c => (grupos[c.tipo] = grupos[c.tipo] || []).push(c));
   const inv = st.ctemp.startsWith('Invierno');
+  if (CUR === 'm') return curM(temps, grupos, inv);
   return pageHead('Escuela del club', 'Cursillos', 'Para niños y adultos, socios y no socios. Precios de socio; consulta en Administración el precio para no socios.', 'Cursillos') +
     `<div class="stick"><div class="wrap" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between">
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="seg">${temps.map(x => `<button class="${st.ctemp === x ? 'on' : ''}" data-ctemp="${x}">${x}</button>`).join('')}</div>${['g', 'h', 'i', 'j', 'k'].includes(CUR) ? '<button class="btn g sm" style="color:var(--navy)" data-apu="x">Cómo apuntarse</button>' : ''}</div>
       <div class="chips">${['Todos', 'Niños', 'Adultos'].map(x => `<button class="chip ${st.cedad === x ? 'on' : ''}" data-cedad="${x}">${x === 'Todos' ? 'Todas las edades' : x}</button>`).join('')}</div></div>
       ${CUR >= 'g' ? '' : `<div class="wrap chips" style="margin-top:8px">${tipos.map(x => `<button class="chip sm ${st.ctipo === x ? 'on' : ''}" data-ctipo="${x}">${x}</button>`).join('')}</div>`}</div>` + curBody(grupos, inv);
 };
+
+/* versión formal: sin fotos, en tabla */
+const curDias = d => [...d].join(' · ');
+const curFila = c => '<tr><th scope="row">' + c.n + '<span>' + c.ed + '</span></th><td><b>' + curDias(c.dias) + '</b>' + c.h + (c.det ? '<details><summary>Ver grupos</summary>' + c.det.map(x => '<p>' + x + '</p>').join('') + '</details>' : '') + '</td><td class="cm-p"><b>' + c.p + '</b><span>' + c.pu + (c.p2 ? '<br>' + c.p2 : '') + '</span></td></tr>';
+function curM(temps, grupos, inv) {
+  const T = Object.entries(grupos);
+  return '<section class="cm-h"><div class="wrap"><small>Escuela del club</small><h1 class="serif">Cursillos</h1><p>Para niños y adultos, socios y no socios. Los precios indicados son de socio; para no socios, consulte en Administración.</p></div></section>'
+    + '<div class="cm-bar"><div class="wrap"><div class="cm-t">' + temps.map(x => '<button class="' + (st.ctemp === x ? 'on' : '') + '" data-ctemp="' + x + '">' + x + '</button>').join('') + '</div><div class="cm-e">' + ['Todos', 'Niños', 'Adultos'].map(x => '<button class="' + (st.cedad === x ? 'on' : '') + '" data-cedad="' + x + '">' + (x === 'Todos' ? 'Todas las edades' : x) + '</button>').join('') + '</div><button class="cm-a" data-apu="x">Cómo apuntarse</button></div></div>'
+    + '<div class="wrap cm">' + (T.length ? T.map(([tp, cs]) => '<section><div class="cm-n"><h2 class="serif">' + tp + '</h2><p>' + TIPOFOTO[tp][1] + '</p></div><table><thead><tr><th>Cursillo</th><th>Días y horario</th><th>Precio</th></tr></thead><tbody>' + cs.map(curFila).join('') + '</tbody></table></section>').join('') : '<p>No hay cursillos con este filtro.</p>') + '</div>' + curModal(inv);
+}
 
 /* ---------- cursillos: tres maneras de verlos ---------- */
 const TIPOFOTOS = { Agua: ['img/piscina1.jpg', 'img/piscina3.jpg', 'img/piscina2.jpg', 'img/horizontal-image-1.jpg'], Raqueta: ['img/tenis2.jpg', 'img/deportes_tenis_tenis3.jpg', 'img/07-padel-27042023.jpg', 'img/tenis1.jpg'], Pelota: ['img/deportes_frontenis_frontenis2.jpg', 'img/frontenis1.jpg', 'img/deportes_frontenis_frontenis3.jpg', 'img/deportes_pista_final-paleta.jpg'], Equipo: ['img/deportes_pista_10_pista.jpg', 'img/deportes_pista_1-kiniela-palita.jpg', 'img/deportes_pista_pasarela.jpg', 'img/deportes_pista_12_vgen.jpg'], Baile: ['img/espaciosocial_04_club.jpg', 'img/espaciosocial_05_club.jpg', 'img/espaciosocial_TOLDO.jpg', 'img/espaciosocial_03_club.jpg'], Bienestar: ['img/Terraza-toldo.jpg', 'img/espaciosocial_TOLDO.jpg', 'img/06_terraza.jpg', 'img/Terraza-ria.jpg'] };
