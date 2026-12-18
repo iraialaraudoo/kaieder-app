@@ -24,7 +24,8 @@ const PDF = {
    cat: Aviso · Piscinas · Restaurante · Eventos · Campeonatos · Cursillos · Infantil · Club
    cartel: en la web original el contenido es un cartel en imagen */
 const NOTICIAS = [
-  { id: 'lunes-7-dic', fecha: '2026-12-01', cat: 'Aviso', fija: true, t: 'Lunes 7 de diciembre', d: 'El lunes 7 de diciembre, el Club permanecerá abierto por ser festivo el día 8 y se cerrará los días 14 y 15 de diciembre, lunes y martes.' },
+  { id: 'navidad-2026', fecha: '2026-12-17', cat: 'Aviso', t: 'Fiestas navideñas', d: 'Con motivo de las fiestas navideñas, los días 24 y 31 de diciembre, el Club se cerrará a las 14:00 horas.\nEl día 25 de diciembre el club permanecerá cerrado excepto el servicio de hostelería.\nEl día 1 de enero el Club permanecerá cerrado en su totalidad.' },
+  { id: 'lunes-7-dic', fecha: '2026-12-01', cat: 'Aviso', t: 'Lunes 7 de diciembre', d: 'El lunes 7 de diciembre, el Club permanecerá abierto por ser festivo el día 8 y se cerrará los días 14 y 15 de diciembre, lunes y martes.' },
   { id: 'txoko-zaharra', fecha: '2026-11-11', cat: 'Club', img: 'img/serviciosclub_txokos_Txoko_bielo.jpg', t: 'Apertura del Txoko Zaharra', d: 'A partir del viernes 20 de noviembre ya estará disponible la reserva del Txoko Zaharra para comida o cena, cerrándose el asador hasta la nueva temporada de verano.' },
   { id: 'piscinas-cierre', fecha: '2026-10-20', cat: 'Piscinas', img: 'img/deportes_pista_pasarela.jpg', t: 'Cierre de las piscinas', d: 'A partir del lunes día 26 de octubre las piscinas del Club se cerrarán hasta la próxima temporada.\nLa Junta Directiva' },
   { id: 'lunes-12-oct', fecha: '2026-10-06', cat: 'Aviso', t: 'Lunes 12 de octubre', d: 'El lunes 12 de octubre, día del Pilar, el Club permanecerá abierto.' },
@@ -249,4 +250,16 @@ const CUOTAS = [
   { n: 'Individual', a: '45 €', per: 'al mes · entrada 600 €', l: ['Piscinas, pistas y frontones', 'Gimnasio, sauna y Kutxi', 'Torneos y campeonatos sociales', 'App del club para reservar'] },
   { n: 'Familiar', a: '85 €', per: 'al mes · entrada 900 €', hl: 1, l: ['Pareja e hijos menores de 18', 'Todo lo de la cuota individual', 'Precio de socio en cursillos', 'Guardería y sala infantil en verano', 'Cada adulto con su propia app'] },
   { n: 'Joven 18–25', a: '25 €', per: 'al mes · sin entrada', l: ['Todas las instalaciones', 'Torneos sociales', 'App del club', 'Pasa a individual a los 26'] }
+];
+
+/* ---------- lo que está por venir ----------
+   [día, último día, título, frase, tipo, noticia relacionada]
+   La web quita sola lo que ya ha pasado. Para añadir algo, una línea más.
+   Si solo se sabe el mes, el día se escribe 'AAAA-MM'. */
+const PROXIMAS = [
+  ['2026-12-24', '2026-12-24', 'Nochebuena: el club cierra a las 14:00', 'Horario especial de Navidad.', 'Aviso', 'navidad-2026'],
+  ['2026-12-25', '2026-12-25', 'Navidad: club cerrado', 'La hostelería sí abre.', 'Aviso', 'navidad-2026'],
+  ['2026-12-31', '2026-12-31', 'Nochevieja: el club cierra a las 14:00', 'Horario especial de Navidad.', 'Aviso', 'navidad-2026'],
+  ['2027-01-01', '2027-01-01', 'Año Nuevo: club cerrado', 'Cerrado en su totalidad, también la hostelería.', 'Aviso', 'navidad-2026'],
+  ['2027-01', '2027-01-31', 'Empieza el trimestre de tenis de enero a marzo', 'Niños y adultos, los fines de semana de 9:00 a 14:00. Inscripción en Administración.', 'Cursillos', 'tenis-invierno']
 ];
