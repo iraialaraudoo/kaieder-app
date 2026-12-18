@@ -34,7 +34,7 @@ const st = {
 
 /* ---------- cabecera y pie ---------- */
 const MENU = () => [
-  [L('Instalaciones', 'Instalazioak'), '#/instalaciones', ['instalaciones', 'espacios', 'horarios'], [['#/instalaciones', L('Deporte', 'Kirola')], ['#/espacios', L('Espacios', 'Guneak')], ['#/horarios', L('Horarios', 'Ordutegiak')]]],
+  [L('Instalaciones', 'Instalazioak'), '#/instalaciones', ['instalaciones', 'todas', 'espacios', 'horarios'], [['#/todas', L('Ver todas', 'Ikusi denak')], ['#/instalaciones', L('Deporte', 'Kirola')], ['#/espacios', L('Social', 'Soziala')], ['#/horarios', L('Horarios', 'Ordutegiak')]]],
   [L('Cursillos', 'Ikastaroak'), '#/cursillos', ['cursillos']],
   [L('Agenda', 'Agenda'), '#/calendario', ['calendario', 'noticias'], [['#/calendario', L('Calendario', 'Egutegia')], ['#/noticias', L('Noticias', 'Albisteak')]]],
   [L('El club', 'Kluba'), '#/club', ['club', 'contacto'], [['#/club', L('Historia y vida social', 'Historia eta bizitza soziala')], ['#/contacto', L('Contacto', 'Harremana')]]],
@@ -44,9 +44,9 @@ const idioma = () => '<div class="idi">' + ['es', 'eu'].map(x => '<button data-l
 const marca = '<a class="marca" href="#/inicio"><img src="img/logo.png" alt=""><span>Kai Eder</span></a>';
 const cabecera = p => '<header class="cab" id="cab">' + marca + '<nav>' + MENU().map(([n, u, ps, sub]) => '<div class="' + (sub ? 'dsp' : '') + '"><a href="' + u + '" class="' + (ps.includes(p) ? 'on' : '') + '">' + n + '</a>' + (sub ? '<div class="sub">' + sub.map(([a, b]) => '<a href="' + a + '">' + b + '</a>').join('') + '</div>' : '') + '</div>').join('') + '</nav>'
   + '<div class="cab-d"><a href="' + CLUB.app + '" target="_blank" rel="noopener">' + L('Acceso socios', 'Bazkideak') + '</a><a class="bt" href="#/socio">' + L('Hazte socio', 'Egin bazkide') + '</a>' + idioma() + '<button class="bm" data-menu aria-label="Abrir menú"><i></i><i></i></button></div></header>'
-  + '<div class="mm" id="mm"><div class="mm-c">' + marca + '<button data-menu>Cerrar</button></div><nav>' + MENU().map(([n, u, , sub]) => '<a href="' + u + '">' + n + '</a>' + (sub ? '<p>' + sub.slice(1).map(([a, b]) => '<a href="' + a + '">' + b + '</a>').join('') + '</p>' : '')).join('') + '</nav><div class="mm-p"><a href="#/socio">' + L('Hazte socio', 'Egin bazkide') + '</a><a href="' + CLUB.app + '" target="_blank" rel="noopener">' + L('Acceso socios', 'Bazkideak') + '</a>' + idioma() + '</div></div>';
+  + '<div class="mm" id="mm"><div class="mm-c">' + marca + '<button data-menu>Cerrar</button></div><nav>' + MENU().map(([n, u, , sub]) => '<a href="' + u + '">' + n + '</a>' + (sub ? '<p>' + sub.filter(([a]) => a !== u).map(([a, b]) => '<a href="' + a + '">' + b + '</a>').join('') + '</p>' : '')).join('') + '</nav><div class="mm-p"><a href="#/socio">' + L('Hazte socio', 'Egin bazkide') + '</a><a href="' + CLUB.app + '" target="_blank" rel="noopener">' + L('Acceso socios', 'Bazkideak') + '</a>' + idioma() + '</div></div>';
 const pie = () => '<footer class="pie"><div class="w pie-g"><div><p>' + CLUB.dir + '<br>' + CLUB.cp + ' ' + CLUB.pueblo + ', ' + CLUB.prov + '</p><p><a href="' + tel(CLUB.tel1) + '">' + CLUB.tel1 + '</a><br><a href="mailto:' + CLUB.email + '">' + CLUB.email + '</a></p></div>'
-  + '<div>' + [['#/instalaciones', 'Instalaciones'], ['#/espacios', 'Espacios'], ['#/horarios', 'Horarios'], ['#/cursillos', 'Cursillos'], ['#/calendario', 'Calendario'], ['#/noticias', 'Noticias']].map(([u, n]) => '<a href="' + u + '">' + n + '</a>').join('') + '</div>'
+  + '<div>' + [['#/instalaciones', 'Instalaciones'], ['#/todas', 'Todas las instalaciones'], ['#/horarios', 'Horarios'], ['#/cursillos', 'Cursillos'], ['#/calendario', 'Calendario'], ['#/noticias', 'Noticias']].map(([u, n]) => '<a href="' + u + '">' + n + '</a>').join('') + '</div>'
   + '<div>' + [['#/club', 'Historia'], ['#/restaurante', 'Restaurante'], ['#/contacto', 'Contacto'], ['#/socio', 'Hazte socio']].map(([u, n]) => '<a href="' + u + '">' + n + '</a>').join('') + '<a href="' + CLUB.app + '" target="_blank" rel="noopener">Acceso socios</a></div>'
   + '<div>' + [[PDF.calendario, 'Calendario 2026'], [PDF.horarios, 'Horarios del club'], [PDF.verano, 'Cursillos de verano'], [PDF.invierno, 'Cursillos de invierno']].map(([u, n]) => '<a href="' + u + '" target="_blank" rel="noopener">' + n + ' (PDF)</a>').join('') + '</div></div>'
   + '<div class="pie-n" aria-hidden="true">Kai Eder</div><p class="pie-l">Propuesta de web para el Club Kai Eder, 2026. Fotos de Plentzia: Zarateman (CC0) y Pmk58 (CC BY-SA 4.0), Wikimedia Commons. Fotos de cursillos: Unsplash.</p></footer>';
@@ -85,11 +85,12 @@ const punto = ([px, py]) => { const W = 512 * Math.pow(2, 18), rad = Math.PI / 1
   return [x / W * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * y / W))) / rad]; };
 const ESTAR = [['Terraza', 'Terraza-ria', 'Con la ría delante'], ['Restaurante', 'Comedor', 'Abierto a todo el público', '#/restaurante'], ['Cafetería', 'Barra', 'Barra, salones y terrazas'], ['Salón', 'serviciosclub_cafeteria_Sofa', 'Sofás y deporte en directo'], ['Juegos de mesa', 'mesas', 'Mus, cartas y tertulia'], ['Txokos y asador', 'Txoko_asador', 'Para comer en cuadrilla, con reserva'], ['Zona infantil', 'Guarderia_1', 'Hasta 7 años, en verano']];
 P.instalaciones = () => '<section class="ins" id="ins"><div id="mapa"></div><h1>Instalaciones</h1>'
-  + '<div class="ins-f" id="ins-f">' + INS.map(([n, f]) => '<img src="img/m/' + f + '.jpg" alt="' + n + '">').join('') + '</div>'
-  + '<div class="ins-x"><button data-in="-1">' + fl('i') + 'Volver al mapa</button><h2></h2><p></p><div><button data-inp="-1" aria-label="Anterior">' + fl('i') + '</button><button data-inp="1" aria-label="Siguiente">' + fl('d') + '</button></div></div>'
-  + '<div class="ins-b">' + INS.map(([n], i) => '<button data-in="' + i + '"><i>' + (i + 1) + '</i>' + n + '</button>').join('') + '</div><small class="atr">Ortofoto PNOA © IGN</small></section>';
+  + '<div class="ins-f" id="ins-f"><div>' + INS.map(([n, f]) => '<img src="img/m/' + f + '.jpg" alt="' + n + '">').join('') + '</div><div class="ins-x"><h2></h2><p></p></div><button data-in="-1">Cerrar</button></div>'
+  + '<div class="ins-b">' + INS.map(([n], i) => '<button data-in="' + i + '"><i>' + (i + 1) + '</i>' + n + '</button>').join('') + '<a class="lk" href="#/todas">Ver todas las instalaciones</a></div><small class="atr">Ortofoto PNOA © IGN</small></section>';
+const fila = u => ([n, f, d], i) => '<li class="ver"><a href="' + u + i + '"><img src="img/m/' + f + '.jpg" alt="" loading="lazy"><div><h3>' + n + '</h3><p>' + d + '</p></div></a></li>';
+P.todas = () => '<section class="w tod"><h1>Todas las instalaciones</h1><div class="tod-g"><div><h2>Deporte</h2><ul>' + INS.map(fila('#/instalaciones/')).join('') + '</ul><p>También gimnasio, tatami, sauna y vestuarios, también accesibles.</p><a class="lk" href="#/instalaciones">Verlas en el mapa</a></div><div><h2>Social</h2><ul>' + ESTAR.map(fila('#/espacios/')).join('') + '</ul><p>También bar de verano, biblioteca, sala para jóvenes, pimpón y la Boîte.</p><a class="lk" href="#/horarios">Ver los horarios</a></div></div></section>';
 P.espacios = () => '<section class="cur esp"><div class="cur-f">' + ESTAR.map(([n, f], i) => '<img data-k="' + i + '" class="' + (i ? '' : 'on') + '" src="img/m/' + f + '.jpg" alt="">').join('') + '</div><div class="w cur-w"><h1>¿Dónde quedamos?</h1><div class="cur-l">' + ESTAR.map(([n, f, d, u], i) => '<button data-cu="' + i + '" class="' + (i ? '' : 'on') + '"><b>' + n + '</b><em>' + d + '</em></button>').join('') + '</div>'
-  + '<p class="esp-p">También hay gimnasio, tatami, sauna, biblioteca, sala para jóvenes, pimpón, vestuarios accesibles y wifi. <a class="lk" href="#/horarios">Ver los horarios</a></p></div></section>';
+  + '<p class="esp-p">También hay gimnasio, tatami, sauna, biblioteca, sala para jóvenes, pimpón, vestuarios accesibles y wifi. <a class="lk" href="#/todas">Ver todas las instalaciones</a></p></div></section>';
 const VISTA = { center: XY, zoom: 17.4, pitch: 52, bearing: -28, padding: { left: 0, right: 0, top: 0, bottom: 0 } };
 let insN = -1;
 function mapaIns() {
@@ -98,22 +99,20 @@ function mapaIns() {
   try {
     const m = MAPA = new maplibregl.Map({ container: $('#mapa'), interactive: false, attributionControl: false, fadeDuration: 0, ...VISTA, zoom: innerWidth < 760 ? 16.6 : 17.4, style: { version: 8, sources: { pnoa: PNOA }, layers: CAPAS } });
     INS.forEach(([n, , , ps], i) => ps.forEach(p => { const b = document.createElement('button'); b.className = 'mk'; b.dataset.in = i; b.setAttribute('aria-label', n); b.innerHTML = '<i>' + (i + 1) + '</i><span>' + n + '</span>'; new maplibregl.Marker({ element: b }).setLngLat(punto(p)).addTo(m); }));
-    m.on('load', () => $('#ins')?.classList.add('viva'));
+    m.on('load', () => { $('#ins')?.classList.add('viva'); const [p, s] = ruta(); if (p === 'instalaciones' && INS[s]) insIr(+s); });
   } catch (e) { MAPA = null; }
 }
-let insT = 0, insZ = 2;
+let insT = 0;
 function insIr(i) {
-  const antes = insN, f = $('#ins-f'); if (!f) return; insN = i; clearTimeout(insT);
+  const f = $('#ins-f'); if (!f) return; insN = i; clearTimeout(insT);
   $$('[data-in]').forEach(b => b.classList.toggle('on', i >= 0 && +b.dataset.in === i));
-  const mov = innerWidth < 760, im = $$('img', f);
-  if (i < 0) { $('#ins').classList.remove('foto'); im.forEach(x => x.classList.remove('on')); MAPA?.easeTo({ ...VISTA, zoom: mov ? 16.6 : 17.4, duration: QUIETO ? 0 : 1800 }); return; }
-  MAPA?.easeTo({ center: punto(INS[i][3][0]), zoom: mov ? 18.2 : 18.8, pitch: 50, bearing: i * 22 - 40, duration: QUIETO || antes >= 0 ? 0 : 1700 });
-  /* la foto se abre desde el número, cuando el mapa ya ha llegado */
+  const mov = innerWidth < 760, t = QUIETO ? 0 : 1300; $('#ins').classList.remove('foto');
+  if (i < 0) { MAPA?.easeTo({ ...VISTA, zoom: mov ? 16.6 : 17.4, duration: t }); return; }
+  MAPA?.easeTo({ center: punto(INS[i][3][0]), offset: mov ? [0, -innerHeight * .2] : [-innerWidth * .22, 0], zoom: mov ? 17.4 : 18.2, duration: t });
   insT = setTimeout(() => {
-    $('.ins-x h2').textContent = INS[i][0]; $('.ins-x p').textContent = INS[i][2]; $('#ins').classList.add('foto');
-    const x = im[i]; x.classList.remove('on'); x.style.transition = 'none'; void x.offsetWidth; x.style.transition = ''; x.style.zIndex = ++insZ; x.classList.add('on');
-    insT = setTimeout(() => im.forEach((y, k) => k !== i && y.classList.remove('on')), 1000);
-  }, QUIETO || antes >= 0 || !MAPA ? 0 : 1500);
+    $$('img', f).forEach((x, k) => x.classList.toggle('on', k === i));
+    $('h2', f).textContent = INS[i][0]; $('p', f).textContent = INS[i][2]; $('#ins').classList.add('foto');
+  }, MAPA ? t * .75 : 0);
 }
 
 /* ---------- horarios ---------- */
@@ -147,7 +146,7 @@ P.cursillos = () => {
     + '<section class="w cu2">' + ks.map(k => { const n = g[k].length, e = new Set(g[k].map(c => c.edad)); return '<article id="cu-' + k + '" class="' + (st.cun === k ? 'on' : '') + '"><button data-cun="' + k + '" aria-expanded="' + (st.cun === k) + '"><img src="img/cur/' + CU[k][1] + '.jpg" alt="" loading="lazy"><h2>' + CU[k][0] + '</h2><span>' + n + (n === 1 ? ' cursillo' : ' cursillos') + ', ' + (e.size > 1 || e.has('Todos') ? 'niños y adultos' : [...e][0].toLowerCase()) + '</span>' + fl('b') + '</button><div class="cu2-b"><div><ul>' + g[k].map(curso).join('') + '</ul></div></div></article>'; }).join('')
     + '<div class="notas"><h3>Cómo apuntarse</h3>' + (inv ? '<p>' + NOTA_CURSILLOS + '</p>' : '<p>' + SOLICITUD[0] + ' ' + SOLICITUD[2] + '</p><p>' + SOLICITUD[4] + '</p>') + '<p>Los precios son de socio. Para no socios, consulta en Administración, ' + CLUB.tel1 + '.</p><a class="lk" href="' + (inv ? PDF.invierno : PDF.verano) + '" target="_blank" rel="noopener">Programa completo en PDF</a></div></section>';
 };
-function cuFoto(k) { st.cfoto = k; $$('.cur-f img').forEach(x => x.classList.toggle('on', x.dataset.k === k)); $$('.cur-l button').forEach(x => x.classList.toggle('on', x.dataset.cu === k)); }
+function cuFoto(k) { st.cfoto = k; $$('.cur-f img').forEach(x => x.classList.toggle('on', x.dataset.k === k)); $$('.cur-l [data-cu]').forEach(x => x.classList.toggle('on', x.dataset.cu === k)); }
 function cuAbre(k, baja) {
   st.cun = !baja && st.cun === k ? null : k;
   $$('.cu2 article').forEach(a => { const o = a.id === 'cu-' + st.cun; a.classList.toggle('on', o); $('button', a).setAttribute('aria-expanded', o); });
@@ -180,10 +179,20 @@ P.noticias = id => {
   const n = id && NOTICIAS.find(x => x.id === id);
   if (n) { const i = NOTICIAS.indexOf(n), a = NOTICIAS[i - 1], b = NOTICIAS[i + 1];
     return '<article class="w nota"><a class="lk" href="#/noticias">Noticias</a><p class="nota-f"><span' + RO(n.cat) + '>' + n.cat + '</span> ' + nfl(n) + '</p><h1>' + n.t + '</h1>' + n.d.split('\n').map(p => '<p>' + p + '</p>').join('') + '<nav>' + (a ? '<a href="#/noticias/' + a.id + '"><small>Más reciente</small>' + a.t + '</a>' : '<span></span>') + (b ? '<a href="#/noticias/' + b.id + '"><small>Anterior</small>' + b.t + '</a>' : '') + '</nav></article>'; }
-  const l = prox(), p = l[0], x = p && pf(p);
-  return '<section class="not-h"><img src="img/m/club_ria.jpg" alt="El club visto desde la ría"><div class="w">' + (p ? '<a href="#/noticias/' + p[5] + '"><p class="not-k"><span' + RO(p[4]) + '>' + p[4] + '</span>' + x.sem + (x.d ? ' ' + x.d : '') + ' de ' + x.m + (x.d ? ', ' + falta(x.en) : '') + '</p><h1>' + p[2] + '</h1><p>' + p[3] + '</p></a>' : '<h1>Noticias</h1><p>Ahora mismo no hay nada previsto. Lo próximo aparecerá aquí.</p>') + '</div></section>'
-    + (l.length > 1 ? '<section class="w pro"><h2>Lo siguiente</h2><ol>' + l.slice(1).map(p => { const x = pf(p); return '<li class="ver"><a href="#/noticias/' + p[5] + '"><time datetime="' + p[0] + '"><b>' + (x.d || cap(x.m.slice(0, 3))) + '</b><span>' + (x.d ? cap(x.m) + '<br>' + x.sem : x.y) + '</span></time><div><h3>' + p[2] + '</h3><p>' + p[3] + '</p></div><span' + RO(p[4]) + '>' + p[4] + '</span></a></li>'; }).join('') + '</ol></section>' : '')
-    + '<section class="w not"><button class="not-v" data-npas aria-expanded="' + !!st.pas + '"><h2>Noticias pasadas</h2>' + fl('b') + '</button><div id="pas"' + (st.pas ? '' : ' hidden') + '><div class="not-c"><div class="tb">' + ['Todas', ...new Set(NOTICIAS.map(x => x.cat))].map(c => '<button data-nc="' + c + '" class="' + (c === st.ncat ? 'on' : '') + '">' + c + '</button>').join('') + '</div><input id="nq" type="search" placeholder="Buscar" aria-label="Buscar noticias" value="' + esc(st.nq) + '"></div><div id="nres">' + nLista() + '</div></div></section>';
+  return (NOT[id] || NOT.c)();
+};
+const pasadas = () => '<section class="w not"><button class="not-v" data-npas aria-expanded="' + !!st.pas + '"><h2>Noticias pasadas</h2>' + fl('b') + '</button><div id="pas"' + (st.pas ? '' : ' hidden') + '><div class="not-c"><div class="tb">' + ['Todas', ...new Set(NOTICIAS.map(x => x.cat))].map(c => '<button data-nc="' + c + '" class="' + (c === st.ncat ? 'on' : '') + '">' + c + '</button>').join('') + '</div><input id="nq" type="search" placeholder="Buscar" aria-label="Buscar noticias" value="' + esc(st.nq) + '"></div><div id="nres">' + nLista() + '</div></div></section>';
+const cuando = x => x.sem + (x.d ? ' ' + x.d : '') + ' de ' + x.m;
+const PFOTO = { 'Navidad: club cerrado': 'm/Comedor', 'Nochevieja: el club cierra a las 14:00': 'm/plentzia_ria', 'Año Nuevo: club cerrado': 'm/Terraza-ria' };
+const pfoto = p => 'img/' + (PFOTO[p[2]] || (p[4] === 'Cursillos' ? 'm/tenis1' : 'm/entrada')) + '.jpg';
+const NADA = '<p class="vac">Ahora mismo no hay nada previsto. Lo próximo aparecerá aquí.</p>';
+const NOT = {
+  /* A · pantalla entera con la lista de fechas, como Cursillos */
+  a: () => { const l = prox(); return '<section class="cur na"><div class="cur-f">' + (l.length ? l : [['', '', '', '', '']]).map((p, i) => '<img data-k="' + i + '" class="' + (i ? '' : 'on') + '" src="' + pfoto(p) + '" alt="">').join('') + '</div><div class="w cur-w"><h1>¿Qué viene ahora?</h1><div class="cur-l">' + l.map((p, i) => { const x = pf(p); return '<a href="#/noticias/' + p[5] + '" data-cu="' + i + '" class="' + (i ? '' : 'on') + '"><time>' + (x.d ? x.d + ' ' : '') + x.m.slice(0, 3) + '</time><div><b>' + p[2] + '</b><em><span' + RO(p[4]) + '>' + p[4] + '</span>' + cuando(x) + (x.d ? ', ' + falta(x.en) : '') + '</em></div></a>'; }).join('') + (l.length ? '' : NADA) + '</div></div></section>' + pasadas(); },
+  /* B · foto fija a un lado, lista al otro */
+  b: () => { const [p, ...l] = prox(), x = p && pf(p); return '<section class="nb"><figure><img src="img/m/entrada.jpg" alt="Entrada del club"></figure><div><h1>Noticias</h1>' + (p ? '<a class="nb-1" href="#/noticias/' + p[5] + '"><p><span' + RO(p[4]) + '>' + p[4] + '</span> ' + cuando(x) + (x.d ? ', ' + falta(x.en) : '') + '</p><h2>' + p[2] + '</h2><p>' + p[3] + '</p></a><h3>Después</h3><ul>' + l.map(p => '<li class="ver"><a href="#/noticias/' + p[5] + '"><time>' + cuando(pf(p)) + '</time><b>' + p[2] + '</b></a></li>').join('') + '</ul>' : NADA) + '</div></section>' + pasadas(); },
+  /* C · panorámica del club y línea de fechas */
+  c: () => { const l = prox(); return '<section class="nc"><figure><img src="img/m/club_ria.jpg" alt="El club visto desde la ría"></figure><div class="w"><h1>Noticias</h1>' + (l.length ? '<div class="nc-l" style="--n:' + l.length + '"><span></span>' + l.map((p, i) => { const x = pf(p); return '<button data-nl="' + i + '" class="' + (i ? '' : 'on') + '"><b>' + (x.d || cap(x.m.slice(0, 3))) + '</b>' + (x.d ? cap(x.m) : x.y) + '</button>'; }).join('') + '</div><div class="nc-t">' + l.map((p, i) => { const x = pf(p); return '<a href="#/noticias/' + p[5] + '" class="' + (i ? '' : 'on') + '"><p><span' + RO(p[4]) + '>' + p[4] + '</span> ' + cuando(x) + (x.d ? ', ' + falta(x.en) : '') + '</p><h2>' + p[2] + '</h2><p>' + p[3] + '</p></a>'; }).join('') + '</div>' : NADA) + '</div></section>' + pasadas(); }
 };
 
 /* ---------- historia ---------- */
@@ -240,7 +249,7 @@ P.contacto = () => '<section class="pico"><img src="img/m/plentzia_ria.jpg" alt=
 /* =========================================================
    Pintado, cambio de página y eventos
    ========================================================= */
-const TIT = { inicio: '', instalaciones: 'Instalaciones', espacios: 'Espacios', horarios: 'Horarios', cursillos: 'Cursillos', calendario: 'Calendario', noticias: 'Noticias', club: 'Historia', restaurante: 'Restaurante', socio: 'Hazte socio', contacto: 'Contacto' };
+const TIT = { inicio: '', instalaciones: 'Instalaciones', espacios: 'Espacios sociales', todas: 'Todas las instalaciones', horarios: 'Horarios', cursillos: 'Cursillos', calendario: 'Calendario', noticias: 'Noticias', club: 'Historia', restaurante: 'Restaurante', socio: 'Hazte socio', contacto: 'Contacto' };
 const ruta = () => { let [, p = 'inicio', s] = (location.hash || '#/inicio').split('/'); return [P[p] ? p : 'inicio', s]; };
 let antes = '';
 function pinta() {
@@ -248,10 +257,10 @@ function pinta() {
   clearTimeout(MT); if (MAPA) { try { MAPA.remove(); } catch (e) { } MAPA = null; }
   document.documentElement.lang = LANG; document.title = (TIT[p] ? TIT[p] + ' · ' : '') + 'Club Kai Eder · Plentzia';
   document.body.dataset.p = p; document.body.classList.remove('menu');
-  document.body.classList.toggle('claro', ['inicio', 'cursillos', 'calendario', 'club', 'instalaciones', 'espacios'].includes(p) || (['restaurante', 'socio'].includes(p) && !s) || (p === 'noticias' && !s) || p === 'contacto');
+  document.body.classList.toggle('claro', ['inicio', 'cursillos', 'calendario', 'club', 'instalaciones', 'espacios'].includes(p) || (['restaurante', 'socio'].includes(p) && !s) || (p === 'noticias' && (!s || s === 'a' || s === 'c')) || p === 'contacto');
   root.innerHTML = cabecera(p) + '<main>' + P[p](s) + '</main>' + (p === 'inicio' ? '' : pie());
   scrollTo({ top: igual ? y : 0, behavior: 'instant' }); antes = clave; baja(); if (!QUIETO) $$('.ver').forEach(x => { x.classList.add('esp-v'); ojo.observe(x); });
-  if (p === 'inicio') vuelo(); if (p === 'instalaciones') mapaIns();
+  if (p === 'inicio') vuelo(); if (p === 'instalaciones') mapaIns(); if (p === 'espacios' && ESTAR[s]) cuFoto(s);
 }
 /* pantalla azul con el logo mientras carga la página siguiente */
 let enTelon = 0;
@@ -292,7 +301,8 @@ document.addEventListener('click', e => {
   if (e.target.closest('.mm a')) document.body.classList.remove('menu');
   if (b = q('lang')) { LANG = b.dataset.lang; localStorage.setItem('kaieder_web_lang', LANG); return pinta(); }
   if (b = q('inp')) return insIr((insN + +b.dataset.inp + INS.length) % INS.length);
-  if (b = q('in')) return insIr(+b.dataset.in);
+  if (b = q('in')) return insIr(+b.dataset.in === insN ? -1 : +b.dataset.in);
+  if (insN >= 0 && e.target.closest('#mapa')) return insIr(-1);
   if (b = q('hs')) { st.hs = b.dataset.hs; return pinta(); }
   if (b = q('hd')) { st.hd = +b.dataset.hd; return pinta(); }
   if (b = q('ct')) { st.ctemp = b.dataset.ct; st.cun = st.cfoto = null; return pinta(); }
@@ -302,6 +312,7 @@ document.addEventListener('click', e => {
   if (b = q('mes')) { st.mes += +b.dataset.mes; return pinta(); }
   if (b = q('ev')) { const l = $('#ev-' + b.dataset.ev); $$('.cal li').forEach(x => x.classList.toggle('on', x === l)); return l.scrollIntoView({ behavior: QUIETO ? 'auto' : 'smooth', block: 'center' }); }
   if (b = q('nc')) { st.ncat = b.dataset.nc; st.nmax = 10; $$('[data-nc]').forEach(x => x.classList.toggle('on', x === b)); return $('#nres').innerHTML = nLista(); }
+  if (b = q('nl')) { const i = +b.dataset.nl; $('.nc-l').style.setProperty('--i', i); $$('.nc-l button').forEach((x, k) => x.classList.toggle('on', k === i)); return $$('.nc-t a').forEach((x, k) => x.classList.toggle('on', k === i)); }
   if (b = q('npas')) { st.pas = !st.pas; b.setAttribute('aria-expanded', st.pas); $('#pas').hidden = !st.pas; return; }
   if (q('nmas')) { st.nmax += 12; return $('#nres').innerHTML = nLista(); }
   if (b = q('rp')) return recIr(st.rec + +b.dataset.rp);
