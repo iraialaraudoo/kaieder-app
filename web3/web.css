@@ -99,10 +99,10 @@ h1{font-size:clamp(34px,4vw,52px)}h2{font-size:clamp(23px,2.2vw,29px)}h3{font-si
 .tds-m{padding:64px 0 80px}.tds-m p{max-width:58ch;margin:12px 0 16px}
 
 /* noticias */
-.np{position:relative;background:var(--nd);color:#fff;padding:calc(var(--h) + 120px) 0 calc(var(--pi) + 56px);clip-path:polygon(0 0,100% 0,100% calc(100% - var(--pi)),50% 100%,0 calc(100% - var(--pi)))}
-.np>img{position:absolute;inset:0;object-position:72% 50%;animation:acerca 14s ease-out both}@keyframes acerca{from{transform:scale(1.07)}}.np::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(10,20,34,.6),rgba(10,20,34,.5) 34%,rgba(10,20,34,.8) 72%)}
+.np{position:relative;background:var(--nd);color:#fff;padding:calc(var(--h) + 120px) 0 calc(var(--pi) + clamp(90px,20vh,200px));clip-path:polygon(0 0,100% 0,100% calc(100% - var(--pi)),50% 100%,0 calc(100% - var(--pi)))}
+.np>img{position:absolute;inset:0;object-position:50% 45%;filter:saturate(.72) brightness(.86);animation:acerca 14s ease-out both}@keyframes acerca{from{transform:scale(1.07)}}.np::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,24,44,.72),rgba(8,24,44,.56) 50%,rgba(8,24,44,.2))}
 .np .w{position:relative;z-index:1}
-.np .w{display:grid;grid-template-columns:1fr 1.5fr;gap:60px;align-items:start}.np h1,.np h2{color:#fff}.np h2{font-size:clamp(25px,2.6vw,36px);margin:14px 0 10px}.np p{color:#D5E0EC;max-width:56ch}.np a:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.np .w{display:grid;grid-template-columns:1fr 1.5fr;gap:60px;align-items:start}.np h1,.np h2{color:#fff}.np h2{font-size:clamp(25px,2.6vw,36px);margin:14px 0 10px}.np p{color:#fff;max-width:56ch}.np a:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
 .np-k{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}.np .rojo{background:#D0201C;color:#fff!important;padding:3px 10px;border-radius:3px;font-size:13.5px}
 .npl{padding:40px 0 10px}.npl h2{font-size:21px;margin-bottom:16px}.npl .not-l a{grid-template-columns:150px 1fr 110px}
 .npl .esp-v{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .8s var(--e)}.npl .visto{opacity:1;transform:none}
