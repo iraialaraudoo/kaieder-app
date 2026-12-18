@@ -98,7 +98,7 @@ function mapaIns() {
   if (!window.maplibregl) return;
   try {
     const m = MAPA = new maplibregl.Map({ container: $('#mapa'), interactive: false, attributionControl: false, fadeDuration: 0, ...VISTA, zoom: innerWidth < 760 ? 16.9 : 17.9, style: { version: 8, sources: { pnoa: PNOA }, layers: CAPAS } });
-    INS.forEach(([n, , , ps], i) => ps.forEach(p => { const b = document.createElement('button'); b.className = 'mk'; b.dataset.in = i; b.setAttribute('aria-label', n); b.innerHTML = '<span><i>' + (i + 1) + '</i><em>' + n + '</em></span>'; new maplibregl.Marker({ element: b, anchor: 'bottom' }).setLngLat(punto(p)).addTo(m); }));
+    INS.forEach(([n, , , ps], i) => ps.forEach(p => { const b = document.createElement('button'); b.className = 'mk'; b.dataset.in = i; b.setAttribute('aria-label', n); b.innerHTML = '<span><i>' + (i + 1) + '</i><em>' + n + '</em></span>'; new maplibregl.Marker({ element: b }).setLngLat(punto(p)).addTo(m); }));
     m.on('load', () => { $('#ins')?.classList.add('viva'); const [p, s] = ruta(); if (p === 'instalaciones' && INS[s]) insIr(+s); });
   } catch (e) { MAPA = null; }
 }
@@ -108,7 +108,7 @@ function insIr(i) {
   $$('[data-in]').forEach(b => b.classList.toggle('on', i >= 0 && +b.dataset.in === i));
   const mov = innerWidth < 760, t = QUIETO ? 0 : 1300; $('#ins').classList.remove('foto');
   if (i < 0) { MAPA?.easeTo({ ...VISTA, zoom: mov ? 16.9 : 17.9, duration: t }); return; }
-  MAPA?.easeTo({ center: punto(INS[i][3][0]), offset: mov ? [0, -innerHeight * .16] : [-innerWidth * .22, 45], zoom: mov ? 17.5 : 18.4, duration: t });
+  MAPA?.easeTo({ center: punto(INS[i][3][0]), offset: mov ? [0, -innerHeight * .16] : [-innerWidth * .22, 0], zoom: mov ? 17.5 : 18.4, duration: t });
   insT = setTimeout(() => {
     $$('img', f).forEach((x, k) => x.classList.toggle('on', k === i));
     $('h2', f).textContent = INS[i][0]; $('p', f).textContent = INS[i][2]; $('#ins').classList.add('foto');
