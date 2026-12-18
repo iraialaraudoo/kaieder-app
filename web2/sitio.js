@@ -832,28 +832,33 @@ const semana = d => '<div class="cn-s" aria-label="Días: ' + [...d].join(' ') +
 const cnCurso = c => '<article><div class="cn-c"><h3>' + c.n + '</h3><small>' + c.ed + '</small></div><div class="cn-d">' + semana(c.dias) + '<p>' + c.h + '</p>' + (c.det ? '<details><summary>Ver grupos</summary>' + c.det.map(x => '<p>' + x + '</p>').join('') + '</details>' : '') + '</div><div class="cn-p"><b>' + c.p + '</b><small>' + c.pu + (c.p2 ? '<br>' + c.p2 : '') + '</small></div></article>';
 const CNF = { Agua: 'agua', Raqueta: 'raqueta', Pelota: 'pelota', Equipo: 'equipo', Baile: 'baile', Bienestar: 'bienestar' };
 const cnSrc = tp => 'img/cur/' + (CNF[tp] || 'agua') + '.jpg?v=94';
+const cnNom = tp => tp === 'Agua' ? 'Natación' : tp;
+const cnGen = () => st.ctemp.startsWith('Invierno') ? 'img/cur/invierno.jpg' : 'img/dron_1.png';
 function cnFoto(tp) {
+  tp = tp || '';
   const box = $('#cn-ph'), img = box && box.querySelector('img[data-t="' + tp + '"]');
   if (!img) return;
   box.querySelectorAll('img').forEach(i => i.classList.toggle('on', i === img));
-  $('#cn-nom').textContent = tp;
+  $('#cn-nom').textContent = cnNom(tp) || st.ctemp;
 }
 function curN(temps, grupos, inv) {
-  const tps = Object.keys(grupos), sel = tps.includes(st.cun) ? st.cun : tps[0];
-  return '<section class="cn"><aside class="cn-l" id="cn-ph">' + tps.map(tp => '<img class="' + (tp === sel ? 'on' : '') + '" data-t="' + tp + '" data-f="' + (CNF[tp] || '') + '" src="' + cnSrc(tp) + '" alt="">').join('') + '<b id="cn-nom">' + (sel || '') + '</b></aside><div class="cn-r"><header class="cn-h"><small>Escuela del club</small><h1>Cursillos</h1></header><div class="cn-f"><div>' + temps.map(x => '<button class="' + (st.ctemp === x ? 'on' : '') + '" data-ctemp="' + x + '">' + x + '</button>').join('') + '</div><div>' + ['Todos', 'Niños', 'Adultos'].map(x => '<button class="' + (st.cedad === x ? 'on' : '') + '" data-cedad="' + x + '">' + (x === 'Todos' ? 'Todas las edades' : x) + '</button>').join('') + '</div></div>'
-    + (tps.length ? tps.map((tp, i) => '<div class="cn-g ' + (tp === sel ? 'on' : '') + '"><button class="cn-t" data-cun="' + tp + '"><i>0' + (i + 1) + '</i><span>' + tp + '</span><em>' + grupos[tp].length + (grupos[tp].length === 1 ? ' cursillo' : ' cursillos') + '</em></button><div class="cn-b"><img class="cn-mi" data-f="' + (CNF[tp] || '') + '" src="' + cnSrc(tp) + '" alt="" loading="lazy">' + grupos[tp].map(cnCurso).join('') + '</div></div>').join('') : '<p>No hay cursillos con este filtro.</p>')
+  const tps = Object.keys(grupos), sel = tps.includes(st.cun) ? st.cun : '';
+  return '<section class="cn"><aside class="cn-l" id="cn-ph"><img class="' + (sel ? '' : 'on') + '" data-t="" data-f="gen" src="' + cnGen() + '" alt="">' + tps.map(tp => '<img class="' + (tp === sel ? 'on' : '') + '" data-t="' + tp + '" data-f="' + (CNF[tp] || '') + '" src="' + cnSrc(tp) + '" alt="">').join('') + '<b id="cn-nom">' + (cnNom(sel) || st.ctemp) + '</b></aside><div class="cn-r"><header class="cn-h"><small>Escuela del club</small><h1>Cursillos</h1></header><div class="cn-f"><div>' + temps.map(x => '<button class="' + (st.ctemp === x ? 'on' : '') + '" data-ctemp="' + x + '">' + x + '</button>').join('') + '</div><div>' + ['Todos', 'Niños', 'Adultos'].map(x => '<button class="' + (st.cedad === x ? 'on' : '') + '" data-cedad="' + x + '">' + (x === 'Todos' ? 'Todas las edades' : x) + '</button>').join('') + '</div></div>'
+    + (tps.length ? tps.map((tp, i) => '<div class="cn-g ' + (tp === sel ? 'on' : '') + '"><button class="cn-t" data-cun="' + tp + '"><i>0' + (i + 1) + '</i><span>' + cnNom(tp) + '</span><em>' + grupos[tp].length + (grupos[tp].length === 1 ? ' cursillo' : ' cursillos') + '</em></button><div class="cn-b"><img class="cn-mi" data-f="' + (CNF[tp] || '') + '" src="' + cnSrc(tp) + '" alt="" loading="lazy">' + grupos[tp].map(cnCurso).join('') + '</div></div>').join('') : '<p>No hay cursillos con este filtro.</p>')
     + '<div class="cn-fin"><p>Precios de socio. Para no socios, consulte en Administración.</p><button data-apu="x">Cómo apuntarse</button></div></div></section>' + curModal(inv);
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-cun]');
   if (!b) return;
-  st.cun = b.dataset.cun;
-  document.querySelectorAll('.cn-g').forEach(g => g.classList.toggle('on', g.contains(b)));
+  st.cun = st.cun === b.dataset.cun ? null : b.dataset.cun;
+  document.querySelectorAll('.cn-g').forEach(g => g.classList.toggle('on', !!st.cun && g.contains(b)));
   cnFoto(st.cun);
 });
 
+window.addEventListener('hashchange', () => { st.cun = null; }, true);
+document.addEventListener('click', e => { if (e.target.closest('[data-ctemp]')) st.cun = null; }, true);
 document.addEventListener('mouseover', e => { const b = e.target.closest('.cn-t'); if (b) cnFoto(b.dataset.cun); });
-document.addEventListener('mouseout', e => { const b = e.target.closest('.cn-t'); if (b && !b.contains(e.relatedTarget) && st.cun) cnFoto(st.cun); });
+document.addEventListener('mouseout', e => { const b = e.target.closest('.cn-t'); if (b && !b.contains(e.relatedTarget)) cnFoto(st.cun); });
 
 /* versión formal: sin fotos, en tabla */
 const curDias = d => [...d].join(' · ');
