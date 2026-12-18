@@ -87,8 +87,10 @@ const ESTAR = [['Terraza', 'Terraza-ria', 'Con la ría delante'], ['Restaurante'
 P.instalaciones = () => '<section class="ins" id="ins"><div id="mapa"></div><h1>Instalaciones</h1>'
   + '<div class="ins-f" id="ins-f"><div>' + INS.map(([n, f]) => '<img src="img/m/' + f + '.jpg" alt="' + n + '">').join('') + '</div><div class="ins-x"><h2></h2><p></p></div><button data-in="-1">Cerrar</button></div>'
   + '<div class="ins-b">' + INS.map(([n], i) => '<button data-in="' + i + '"><i>' + (i + 1) + '</i>' + n + '</button>').join('') + '<a class="lk" href="#/todas">Ver todas las instalaciones</a></div><small class="atr">Ortofoto PNOA © IGN</small></section>';
-const fila = u => ([n, f, d], i) => '<li class="ver"><a href="' + u + i + '"><img src="img/m/' + f + '.jpg" alt="" loading="lazy"><div><h3>' + n + '</h3><p>' + d + '</p></div></a></li>';
-P.todas = () => '<section class="w tod"><h1>Todas las instalaciones</h1><div class="tod-g"><div><h2>Deporte</h2><ul>' + INS.map(fila('#/instalaciones/')).join('') + '</ul><p>También gimnasio, tatami, sauna y vestuarios, también accesibles.</p><a class="lk" href="#/instalaciones">Verlas en el mapa</a></div><div><h2>Social</h2><ul>' + ESTAR.map(fila('#/espacios/')).join('') + '</ul><p>También bar de verano, biblioteca, sala para jóvenes, pimpón y la Boîte.</p><a class="lk" href="#/horarios">Ver los horarios</a></div></div></section>';
+const TODAS = [...INS.map(([n, f, d], i) => [n, f, d, '#/instalaciones/' + i, 'Ver en el mapa']), ...ESTAR.map(([n, f, d, u]) => [n, f, d, u, 'Ver el restaurante'])], NDEP = INS.length;
+P.todas = () => '<section class="tds" id="tds"><nav class="tds-n"><h1>Instalaciones</h1><div class="temp"><button data-td="0" class="on">Deporte</button><button data-td="' + NDEP + '">Social</button></div><ol>' + TODAS.map(([n], i) => '<li class="' + (i < NDEP ? 'dep' : 'soc') + '"><button data-td="' + i + '">' + n + '</button></li>').join('') + '</ol></nav>'
+  + TODAS.map(([n, f, d, u, t]) => '<article><img src="img/m/' + f + '.jpg" alt=""><div><h2>' + n + '</h2><p>' + d + '</p>' + (u ? '<a class="lk" href="' + u + '">' + t + '</a>' : '') + '</div></article>').join('') + '</section>'
+  + '<section class="w tds-m"><h2>Y además</h2><p>Gimnasio, tatami, sauna, biblioteca, sala para jóvenes, pimpón, bar de verano, la Boîte y vestuarios accesibles.</p><a class="lk" href="#/horarios">Ver los horarios</a></section>';
 P.espacios = () => '<section class="cur esp"><div class="cur-f">' + ESTAR.map(([n, f], i) => '<img data-k="' + i + '" class="' + (i ? '' : 'on') + '" src="img/m/' + f + '.jpg" alt="">').join('') + '</div><div class="w cur-w"><h1>¿Dónde quedamos?</h1><div class="cur-l">' + ESTAR.map(([n, f, d, u], i) => '<button data-cu="' + i + '" class="' + (i ? '' : 'on') + '"><b>' + n + '</b><em>' + d + '</em></button>').join('') + '</div>'
   + '<p class="esp-p">También hay gimnasio, tatami, sauna, biblioteca, sala para jóvenes, pimpón, vestuarios accesibles y wifi. <a class="lk" href="#/todas">Ver todas las instalaciones</a></p></div></section>';
 const VISTA = { center: XY, zoom: 17.9, pitch: 52, bearing: -28, padding: { left: 0, right: 0, top: 0, bottom: 0 } };
@@ -124,13 +126,10 @@ const HG = [['Deporte', [7, 8, 5, 9, 10]], ['Comer y estar', [2, 3, 4, 13, 11, 1
 P.horarios = () => {
   const s = st.hs, d = st.hd, actual = s === (esVerano(HOY) ? 'ver' : 'inv'), hoy = actual && d === HOY.getDay(), especial = hoy && CIERRA.includes(isoD(HOY)), corta = hoy && CORTA.includes(isoD(HOY)), host = hoy && HOSTEL.includes(isoD(HOY));
   const ab = k => especial || (host && ![2, 3].includes(k)) ? [] : abre(HORARIO_VIS[k], s, d).filter(([a]) => !corta || a < 14).map(([a, b]) => [a, corta ? Math.min(b, 14) : b]), t0 = ab(0);
-  const pc = x => (x - 9) / 17 * 100, h = NOW.getHours() + NOW.getMinutes() / 60, ahora = hoy && h > 9;
-  const frase = t0.length ? (hoy ? 'Hoy, ' + DIA[d] + ', el' : cap(DIA[d] === 'sábado' || DIA[d] === 'domingo' ? 'los ' + DIA[d] + 's' : 'los ' + DIA[d]) + ' el') + ' club abre de ' + hhmm(t0[0][0]) + ' a ' + hhmm(t0[0][1]) + '.' : (host ? 'Hoy el club está cerrado, salvo la hostelería.' : hoy ? 'Hoy el club está cerrado.' : 'Los lunes de invierno el club cierra, salvo festivos anunciados.');
-  return '<section class="w hor"><header class="hor-h"><h1>Horarios</h1><p>' + frase + '</p></header><div class="hor-c"><div class="tb">' + [['inv', 'Invierno'], ['ver', 'Verano']].map(([k, n]) => '<button data-hs="' + k + '" class="' + (s === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div><div class="tb">' + [1, 2, 3, 4, 5, 6, 0].map(x => '<button data-hd="' + x + '" class="' + (x === d ? 'on' : '') + '"><span>' + cap(DIA[x]) + '</span><span>' + cap(DIA[x]).slice(0, 3) + '</span></button>').join('') + '</div></div>'
-    + '<div class="hor-e" aria-hidden="true"><span></span><div>' + [9, 12, 15, 18, 21, 24].map(x => '<i style="left:' + pc(x) + '%">' + hhmm(x) + '</i>').join('') + '</div></div>'
-    + HG.map(([g, ids]) => '<div class="hor-g"><h2>' + g + '</h2>' + ids.map(k => { const r = HORARIO_VIS[k], t = ab(k), on = ahora && t.some(([a, b]) => h >= a && h < b);
-      return '<div class="hor-f ' + (t.length ? '' : 'no') + '"><b>' + r.n + (on ? '<em>abierto ahora</em>' : '') + '</b><div class="hor-b" aria-hidden="true">' + t.map(([a, b]) => '<i class="' + (on ? 'on' : '') + '" style="left:' + pc(a) + '%;width:' + (b - a) / 17 * 100 + '%"></i>').join('') + (ahora ? '<u style="left:' + pc(h) + '%"></u>' : '') + '</div><span>' + (t.map(([a, b]) => hhmm(a) + '–' + hhmm(b)).join(' y ') || (!r[s].length ? 'Solo en verano' : 'Cerrado')) + '</span></div>'; }).join('') + '</div>').join('')
-    + '<div class="notas"><p>' + NOTAS_HORARIO[1] + '</p><p>' + NOTAS_HORARIO[2] + '</p><a class="lk" href="' + PDF.horarios + '" target="_blank" rel="noopener">Horarios en PDF</a></div></section>';
+  const h = NOW.getHours() + NOW.getMinutes() / 60, nd = hoy ? 'Hoy, ' + DIA[d] : cap(DIA[d]);
+  const g = HG.map(([g, ids]) => [g, ids.map(k => [HORARIO_VIS[k].n, ab(k)]).filter(x => x[1].length)]).filter(x => x[1].length);
+  return '<section class="cal ho"><div class="cal-f"><img src="img/m/piscina3.jpg" alt=""></div><div class="w cal-w"><div class="cal-l"><h1>Horarios</h1>' + (g.length ? g.map(([g, l]) => '<h2>' + g + '</h2><ul>' + l.map(([n, t]) => '<li><b>' + n + (hoy && t.some(([a, b]) => h >= a && h < b) ? '<i>Abierto ahora</i>' : '') + '</b><span>' + t.map(([a, b]) => '<time>' + hhmm(a) + ' – ' + hhmm(b) + '</time>').join('') + '</span></li>').join('') + '</ul>').join('') : '<p class="ho-n">' + (hoy ? 'Hoy el club está cerrado.' : 'Los lunes de invierno el club cierra, salvo los festivos que se anuncian en Noticias.') + '</p>') + '</div>'
+    + '<aside class="cal-m ho-m"><div class="temp">' + [['inv', 'Invierno'], ['ver', 'Verano']].map(([k, n]) => '<button data-hs="' + k + '" class="' + (s === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div><p class="ho-d">' + nd + '</p><p class="ho-h">' + (t0.length ? hhmm(t0[0][0]) + '<span>a</span>' + hhmm(t0[0][1]) : host ? 'Solo hostelería' : 'Cerrado') + '</p><div class="ho-s">' + [1, 2, 3, 4, 5, 6, 0].map(x => '<button data-hd="' + x + '" class="' + (x === d ? 'on' : '') + '" aria-label="' + cap(DIA[x]) + '">' + cap(DIA[x]).slice(0, 3) + '</button>').join('') + '</div><p>' + NOTAS_HORARIO[1] + '</p><a class="lk" href="' + PDF.horarios + '" target="_blank" rel="noopener">Horarios en PDF</a></aside></div></section>';
 };
 
 /* ---------- cursillos ---------- */
@@ -180,7 +179,7 @@ P.noticias = id => {
   if (n) { const i = NOTICIAS.indexOf(n), a = NOTICIAS[i - 1], b = NOTICIAS[i + 1];
     return '<article class="w nota"><a class="lk" href="#/noticias">Noticias</a><p class="nota-f"><span' + RO(n.cat) + '>' + n.cat + '</span> ' + nfl(n) + '</p><h1>' + n.t + '</h1>' + n.d.split('\n').map(p => '<p>' + p + '</p>').join('') + '<nav>' + (a ? '<a href="#/noticias/' + a.id + '"><small>Más reciente</small>' + a.t + '</a>' : '<span></span>') + (b ? '<a href="#/noticias/' + b.id + '"><small>Anterior</small>' + b.t + '</a>' : '') + '</nav></article>'; }
   const [p, ...l] = prox(), x = p && pf(p);
-  return '<section class="np"><div class="w"><h1>Noticias</h1>' + (p ? '<a href="#/noticias/' + p[5] + '"><p class="np-k"><span' + RO(p[4]) + '>' + p[4] + '</span>' + cuando(x) + (x.d ? ', ' + falta(x.en) : '') + '</p><h2>' + p[2] + '</h2><p>' + p[3] + '</p></a>' : '<p>Ahora mismo no hay nada previsto. Lo próximo aparecerá aquí.</p>') + '</div></section>'
+  return '<section class="np"><img src="img/m/club_ria.jpg" alt="El club visto desde la ría"><div class="w"><h1>Noticias</h1>' + (p ? '<a href="#/noticias/' + p[5] + '"><p class="np-k"><span' + RO(p[4]) + '>' + p[4] + '</span>' + cuando(x) + (x.d ? ', ' + falta(x.en) : '') + '</p><h2>' + p[2] + '</h2><p>' + p[3] + '</p></a>' : '<p>Ahora mismo no hay nada previsto. Lo próximo aparecerá aquí.</p>') + '</div></section>'
     + (l.length ? '<section class="w npl"><h2>Próximamente</h2><ol class="not-l">' + l.map(p => { const x = pf(p); return '<li class="ver"><a href="#/noticias/' + p[5] + '"><time datetime="' + p[0] + '">' + (x.d ? x.sem + ' ' + x.d + ' ' + x.m.slice(0, 3) : cap(x.m) + ' ' + x.y) + '</time><div><h3>' + p[2] + '</h3><p>' + p[3] + '</p></div><span' + RO(p[4]) + '>' + p[4] + '</span></a></li>'; }).join('') + '</ol></section>' : '') + pasadas();
 };
 const pasadas = () => '<section class="w not"><button class="not-v" data-npas aria-expanded="' + !!st.pas + '"><h2>Noticias pasadas</h2>' + fl('b') + '</button><div id="pas"' + (st.pas ? '' : ' hidden') + '><div class="not-c"><div class="tb">' + ['Todas', ...new Set(NOTICIAS.map(x => x.cat))].map(c => '<button data-nc="' + c + '" class="' + (c === st.ncat ? 'on' : '') + '">' + c + '</button>').join('') + '</div><input id="nq" type="search" placeholder="Buscar" aria-label="Buscar noticias" value="' + esc(st.nq) + '"></div><div id="nres">' + nLista() + '</div></div></section>';
@@ -248,7 +247,7 @@ function pinta() {
   clearTimeout(MT); if (MAPA) { try { MAPA.remove(); } catch (e) { } MAPA = null; }
   document.documentElement.lang = LANG; document.title = (TIT[p] ? TIT[p] + ' · ' : '') + 'Club Kai Eder · Plentzia';
   document.body.dataset.p = p; document.body.classList.remove('menu');
-  document.body.classList.toggle('claro', ['inicio', 'cursillos', 'calendario', 'club', 'instalaciones', 'espacios'].includes(p) || (['restaurante', 'socio'].includes(p) && !s) || (p === 'noticias' && !s) || p === 'contacto');
+  document.body.classList.toggle('claro', ['inicio', 'cursillos', 'calendario', 'club', 'instalaciones', 'espacios', 'todas', 'horarios'].includes(p) || (['restaurante', 'socio'].includes(p) && !s) || (p === 'noticias' && !s) || p === 'contacto');
   root.innerHTML = cabecera(p) + '<main>' + P[p](s) + '</main>' + (p === 'inicio' ? '' : pie());
   scrollTo({ top: igual ? y : 0, behavior: 'instant' }); antes = clave; baja(); if (!QUIETO) $$('.ver').forEach(x => { x.classList.add('esp-v'); ojo.observe(x); });
   if (p === 'inicio') vuelo(); if (p === 'instalaciones') mapaIns(); if (p === 'espacios' && ESTAR[s]) cuFoto(s);
@@ -265,6 +264,11 @@ function navega() {
 }
 function baja() {
   $('#cab')?.classList.toggle('fijo', scrollY > 30);
+  const T = $('#tds'); if (T) {
+    const y = (scrollY - T.offsetTop) / innerHeight, k = Math.max(0, Math.min(TODAS.length - 1, Math.round(y)));
+    $$('article', T).forEach((a, i) => { a.style.setProperty('--v', Math.max(0, Math.min(1, y - i + 1)).toFixed(3)); a.style.setProperty('--s', Math.max(0, Math.min(1, y - i)).toFixed(3)); });
+    $('.tds-n').classList.toggle('s', k >= NDEP); $$('.tds-n .temp button').forEach((b, i) => b.classList.toggle('on', !!i === k >= NDEP)); $$('.tds-n li button').forEach((b, i) => b.classList.toggle('on', i === k));
+  }
   const t = $('#his-t'); if (!t || QUIETO) return;
   const r = t.getBoundingClientRect(), y = Math.max(0, Math.min(r.height, innerHeight * .55 - r.top));
   t.style.setProperty('--y', y + 'px');
@@ -291,7 +295,7 @@ document.addEventListener('click', e => {
   if (q('menu')) return document.body.classList.toggle('menu');
   if (e.target.closest('.mm a')) document.body.classList.remove('menu');
   if (b = q('lang')) { LANG = b.dataset.lang; localStorage.setItem('kaieder_web_lang', LANG); return pinta(); }
-  if (b = q('inp')) return insIr((insN + +b.dataset.inp + INS.length) % INS.length);
+  if (b = q('td')) return scrollTo({ top: $('#tds').offsetTop + +b.dataset.td * innerHeight, behavior: QUIETO ? 'auto' : 'smooth' });
   if (b = q('in')) return insIr(+b.dataset.in === insN ? -1 : +b.dataset.in);
   if (insN >= 0 && e.target.closest('#mapa')) return insIr(-1);
   if (b = q('hs')) { st.hs = b.dataset.hs; return pinta(); }
