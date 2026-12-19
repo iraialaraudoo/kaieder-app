@@ -74,8 +74,8 @@ function vuelo() {
 /* ---------- instalaciones ---------- */
 /* puntos en píxeles sobre la ortofoto centrada en el club (1200x800, zoom 18) */
 const INS = [
-  ['Piscinas', 'piscina3', 'Adultos e infantil, abiertas en verano', [[550, 395], [600, 605]]],
-  ['Tenis', 'tenis2', 'Dos pistas junto a la ría, con escuela y torneo social', [[363, 523], [457, 484]]],
+  ['Piscinas', 'piscina1', 'Adultos e infantil, abiertas en verano', [[550, 395], [600, 605]]],
+  ['Tenis', 'tenis3', 'Dos pistas junto a la ría, con escuela y torneo social', [[363, 523], [457, 484]]],
   ['Pádel', 'padel', 'Pista de cristal, al lado de la piscina', [[318, 415]]],
   ['Polideportiva', 'deportes_pista_10_pista', 'Futbito, baloncesto y patines', [[425, 632]]],
   ['Frontón cubierto', 'frontenis1', 'Para jugar llueva o no', [[690, 355]]],
@@ -231,7 +231,7 @@ P.socio = sub => {
 };
 
 /* ---------- contacto ---------- */
-P.contacto = () => '<section class="pico"><img src="img/m/plentzia_ria.jpg" alt="La ría de Plentzia"><div class="w"><h1>Contacto</h1></div></section>'
+P.contacto = () => '<section class="pico byn"><img src="img/m/perspectiva.jpg" alt="El club y la ría desde arriba, en una foto antigua"><div class="w"><h1>Contacto</h1></div></section>'
   + '<section class="w con"><dl><dt>Oficina del club</dt><dd><a href="' + tel(CLUB.tel1) + '">' + CLUB.tel1 + '</a><a href="' + tel(CLUB.tel2) + '">' + CLUB.tel2 + '</a></dd><dt>Restaurante</dt><dd><a href="' + tel(CLUB.telRest) + '">' + CLUB.telRest + '</a></dd><dt>Correo</dt><dd><a href="mailto:' + CLUB.email + '">' + CLUB.email + '</a></dd><dt>Horario de oficina</dt><dd>' + (esVerano(HOY) ? 'Lunes a viernes, 10:00–13:30 y 15:30–18:30<br>Sábados, 10:00–13:00' : 'Martes a viernes, 10:00–13:30 y 15:30–18:30<br>Sábados, 10:00–13:30 y 15:30–18:00') + '</dd></dl>'
   + (st.ok.mensaje ? aviso(st.ok.mensaje) : '<form data-form="mensaje" novalidate><h2>Escríbenos</h2>' + campo('mn', 'Nombre', 'name') + campo('mc', 'Email o teléfono', 'email') + '<label for="mt">Mensaje<textarea id="mt" rows="4"></textarea></label><p class="err" role="alert"></p><button class="bt">Enviar mensaje</button></form>') + '</section>'
   + '<section class="w don"><div><h2>Dónde estamos</h2><p>' + CLUB.dir + ', ' + CLUB.cp + ' ' + CLUB.pueblo + '</p><dl><dt>Metro</dt><dd>Estación de Plentzia, final de la línea 1</dd><dt>Autobús</dt><dd>Bizkaibus A3451, Areeta–Armintza</dd><dt>Coche</dt><dd>A unos 25 km de Bilbao</dd></dl><a class="lk" href="' + CLUB.mapsLink + '" target="_blank" rel="noopener">Cómo llegar</a></div><iframe src="' + CLUB.mapa + '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa del Club Kai Eder"></iframe></section>';
