@@ -27,7 +27,7 @@ const fl = k => '<svg viewBox="0 0 24 24" width="20" fill="none" stroke="current
 /* ---------- estado ---------- */
 const st = {
   ctemp: esVerano(HOY) ? 'Verano 2026' : 'Invierno 2026–27', cedad: 'Todos', cun: null, cfoto: null,
-  hs: esVerano(HOY) ? 'ver' : 'inv', hd: HOY.getDay(), mes: 1, ncat: 'Todas', nq: '', nmax: 10, rec: 0, cuota: 'Familiar', ok: {},
+  hs: esVerano(HOY) ? 'ver' : 'inv', hd: HOY.getDay(), mes: 1, ncat: 'Todas', nq: '', nmax: 10, rec: 0, tg: 0, ti: 2, cuota: 'Familiar', ok: {},
   res: { day: cerrado(HOY) ? 1 : 0, hora: null, pax: 2, zona: 'Comedor' }
 };
 { const k = Object.keys(CALENDARIO).indexOf(cap(MES[HOY.getMonth()])); if (k >= 0) st.mes = k; }
@@ -43,13 +43,13 @@ const MENU = () => [
 const idioma = () => '<div class="idi">' + ['es', 'eu'].map(x => '<button data-lang="' + x + '" class="' + (LANG === x ? 'on' : '') + '">' + x.toUpperCase() + '</button>').join('') + '</div>';
 const marca = '<a class="marca" href="#/inicio"><img src="img/logo.png" alt=""><span>Kai Eder</span></a>';
 const cabecera = p => '<header class="cab" id="cab">' + marca + '<nav>' + MENU().map(([n, u, ps, sub]) => '<div class="' + (sub ? 'dsp' : '') + '"><a href="' + u + '" class="' + (ps.includes(p) ? 'on' : '') + '">' + n + '</a>' + (sub ? '<div class="sub">' + sub.map(([a, b]) => '<a href="' + a + '">' + b + '</a>').join('') + '</div>' : '') + '</div>').join('') + '</nav>'
-  + '<div class="cab-d"><a href="' + CLUB.app + '" target="_blank" rel="noopener">' + L('Acceso socios', 'Bazkideak') + '</a><a class="bt" href="#/socio">' + L('Hazte socio', 'Egin bazkide') + '</a>' + idioma() + '<button class="bm" data-menu aria-label="Abrir menú"><i></i><i></i></button></div></header>'
+  + '<div class="cab-d"><a href="' + CLUB.app + '" target="_blank" rel="noopener">' + L('Acceso socios', 'Bazkideak') + '</a><a class="hs" href="#/socio">' + L('Hazte socio', 'Egin bazkide') + BOLA + '</a>' + idioma() + '<button class="bm" data-menu aria-label="Abrir menú"><i></i><i></i></button></div></header>'
   + '<div class="mm" id="mm"><div class="mm-c">' + marca + '<button data-menu>Cerrar</button></div><nav>' + MENU().map(([n, u, , sub]) => '<a href="' + u + '">' + n + '</a>' + (sub ? '<p>' + sub.filter(([a]) => a !== u).map(([a, b]) => '<a href="' + a + '">' + b + '</a>').join('') + '</p>' : '')).join('') + '</nav><div class="mm-p"><a href="#/socio">' + L('Hazte socio', 'Egin bazkide') + '</a><a href="' + CLUB.app + '" target="_blank" rel="noopener">' + L('Acceso socios', 'Bazkideak') + '</a>' + idioma() + '</div></div>';
 const pie = () => '<footer class="pie"><div class="w pie-g"><div><p>' + CLUB.dir + '<br>' + CLUB.cp + ' ' + CLUB.pueblo + ', ' + CLUB.prov + '</p><p><a href="' + tel(CLUB.tel1) + '">' + CLUB.tel1 + '</a><br><a href="mailto:' + CLUB.email + '">' + CLUB.email + '</a></p></div>'
   + '<div>' + [['#/instalaciones', 'Instalaciones'], ['#/todas', 'Todas las instalaciones'], ['#/horarios', 'Horarios'], ['#/cursillos', 'Cursillos'], ['#/calendario', 'Calendario'], ['#/noticias', 'Noticias']].map(([u, n]) => '<a href="' + u + '">' + n + '</a>').join('') + '</div>'
   + '<div>' + [['#/club', 'Historia'], ['#/restaurante', 'Restaurante'], ['#/contacto', 'Contacto'], ['#/socio', 'Hazte socio']].map(([u, n]) => '<a href="' + u + '">' + n + '</a>').join('') + '<a href="' + CLUB.app + '" target="_blank" rel="noopener">Acceso socios</a></div>'
   + '<div>' + [[PDF.calendario, 'Calendario 2026'], [PDF.horarios, 'Horarios del club'], [PDF.verano, 'Cursillos de verano'], [PDF.invierno, 'Cursillos de invierno']].map(([u, n]) => '<a href="' + u + '" target="_blank" rel="noopener">' + n + ' (PDF)</a>').join('') + '</div></div>'
-  + '<div class="pie-n" aria-hidden="true">Kai Eder</div><p class="pie-l">Propuesta de web para el Club Kai Eder, 2026. Fotos de Plentzia: Zarateman (CC0) y Pmk58 (CC BY-SA 4.0), Wikimedia Commons. Fotos de cursillos: Unsplash.</p></footer>';
+  + '<div class="w pie-n" aria-hidden="true"><img src="img/logo.png" alt="">Kai Eder</div><p class="pie-l">Propuesta de web para el Club Kai Eder, 2026. Fotos de Plentzia: Zarateman (CC0) y Pmk58 (CC BY-SA 4.0), Wikimedia Commons. Fotos de cursillos: Unsplash. Vista aérea: PNOA © Instituto Geográfico Nacional.</p></footer>';
 
 const P = {};
 
@@ -58,7 +58,7 @@ const XY = [-2.9450, 43.40955];
 const PNOA = { type: 'raster', tileSize: 256, maxzoom: 19, tiles: ['https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&Format=image/jpeg&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}'] };
 const CAPAS = [{ id: 'bg', type: 'background', paint: { 'background-color': '#1f5574' } }, { id: 'pnoa', type: 'raster', source: 'pnoa', paint: { 'raster-saturation': .12, 'raster-contrast': .1 } }];
 let MAPA = null, MT = 0;
-P.inicio = () => '<section class="ini" id="ini"><div id="mapa"></div><div class="ini-t"><h1>Frente a la ría,<br>desde 1963</h1><p><a class="bt" href="#/instalaciones">Conocer el club</a><a class="lk" href="#/restaurante/reservar">Reservar mesa</a></p></div><small class="atr">Ortofoto PNOA © Instituto Geográfico Nacional</small></section>';
+P.inicio = () => '<section class="ini" id="ini"><div id="mapa"></div><div class="ini-t"><h1>Frente a la ría,<br>desde 1963</h1><p><a class="bt" href="#/instalaciones">Conocer el club</a><a class="lk" href="#/restaurante/reservar">Reservar mesa</a></p></div></section>';
 function vuelo() {
   const el = $('#mapa'), fija = () => $('#ini')?.classList.add('fija');
   if (!window.maplibregl || QUIETO) return fija();
@@ -74,24 +74,34 @@ function vuelo() {
 /* ---------- instalaciones ---------- */
 /* puntos en píxeles sobre la ortofoto centrada en el club (1200x800, zoom 18) */
 const INS = [
-  ['Piscinas', 'piscina3', 'Adultos e infantil, abiertas en verano', [[550, 395], [600, 605]]],
-  ['Tenis', 'tenis2', 'Dos pistas junto a la ría, con escuela y torneo social', [[363, 523], [457, 484]]],
+  ['Piscinas', 'piscina', 'Adultos e infantil, abiertas en verano', [[550, 395], [600, 605]]],
+  ['Tenis', 'tenis', 'Dos pistas junto a la ría, con escuela y torneo social', [[363, 523], [457, 484]]],
   ['Pádel', 'padel', 'Pista de cristal, al lado de la piscina', [[318, 415]]],
-  ['Polideportiva', 'deportes_pista_10_pista', 'Futbito, baloncesto y patines', [[425, 632]]],
-  ['Frontón cubierto', 'frontenis1', 'Para jugar llueva o no', [[690, 355]]],
-  ['Frontón descubierto', 'deportes_frontenis_frontenis2', 'Paleta, pelota y frontenis al aire libre', [[650, 455]]]
+  ['Polideportiva', 'poli', 'Futbito, baloncesto y patines', [[425, 632]]],
+  ['Frontón cubierto', 'cubierto', 'Para jugar llueva o no', [[690, 355]]],
+  ['Frontón descubierto', 'fronton', 'Paleta, pelota y frontenis al aire libre', [[650, 455]]]
 ];
 const punto = ([px, py]) => { const W = 512 * Math.pow(2, 18), rad = Math.PI / 180, x = (XY[0] + 180) / 360 * W + (px - 600), y = (1 - Math.log(Math.tan(XY[1] * rad) + 1 / Math.cos(XY[1] * rad)) / Math.PI) / 2 * W + (py - 400);
   return [x / W * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * y / W))) / rad]; };
-const ESTAR = [['Terraza', 'Terraza-ria', 'Con la ría delante'], ['Restaurante', 'Comedor', 'Abierto a todo el público', '#/restaurante'], ['Cafetería', 'Barra', 'Barra, salones y terrazas'], ['Salón', 'serviciosclub_cafeteria_Sofa', 'Sofás y deporte en directo'], ['Juegos de mesa', 'mesas', 'Mus, cartas y tertulia'], ['Txokos y asador', 'Txoko_asador', 'Para comer en cuadrilla, con reserva'], ['Zona infantil', 'Guarderia_1', 'Hasta 7 años, en verano']];
+const ESTAR = [['Terraza', 'terraza', 'Con la ría delante'], ['Restaurante', 'comedor', 'Abierto a todo el público', '#/restaurante'], ['Cafetería', 'cafeteria', 'Barra, salones y terrazas'], ['Salón', 'salon', 'Sofás y deporte en directo'], ['Juegos de mesa', 'mesas', 'Mus, cartas y tertulia'], ['Txokos y asador', 'txoko', 'Para comer en cuadrilla, con reserva'], ['Zona infantil', 'guarde', 'Jardín y piscina pequeña, hasta 7 años']];
 P.instalaciones = () => '<section class="ins" id="ins"><div id="mapa"></div><h1>Instalaciones</h1>'
-  + '<div class="ins-f" id="ins-f"><div>' + INS.map(([n, f]) => '<img src="img/m/' + f + '.jpg" alt="' + n + '">').join('') + '</div><div class="ins-x"><h2></h2><p></p></div><button data-in="-1">Cerrar</button></div>'
-  + '<div class="ins-b">' + INS.map(([n], i) => '<button data-in="' + i + '"><i>' + (i + 1) + '</i>' + n + '</button>').join('') + '<a class="lk" href="#/todas">Ver todas las instalaciones</a></div><small class="atr">Ortofoto PNOA © IGN</small></section>';
-const TODAS = [...INS.map(([n, f, d], i) => [n, f, d, '#/instalaciones/' + i, 'Ver en el mapa']), ...ESTAR.map(([n, f, d, u]) => [n, f, d, u, 'Ver el restaurante'])], NDEP = INS.length;
-P.todas = () => '<section class="tds" id="tds"><nav class="tds-n"><h1>Instalaciones</h1><div class="temp"><button data-td="0" class="on">Deporte</button><button data-td="' + NDEP + '">Social</button></div><ol>' + TODAS.map(([n], i) => '<li class="' + (i < NDEP ? 'dep' : 'soc') + '"><button data-td="' + i + '">' + n + '</button></li>').join('') + '</ol></nav>'
-  + TODAS.map(([n, f, d, u, t]) => '<article><img src="img/m/' + f + '.jpg" alt=""><div><h2>' + n + '</h2><p>' + d + '</p>' + (u ? '<a class="lk" href="' + u + '">' + t + '</a>' : '') + '</div></article>').join('') + '</section>'
-  + '<section class="w tds-m"><h2>Y además</h2><p>Gimnasio, tatami, sauna, biblioteca, sala para jóvenes, pimpón, bar de verano, la Boîte y vestuarios accesibles.</p><a class="lk" href="#/horarios">Ver los horarios</a></section>';
-P.espacios = () => '<section class="cur esp"><div class="cur-f">' + ESTAR.map(([n, f], i) => '<img data-k="' + i + '" class="' + (i ? '' : 'on') + '" src="img/m/' + f + '.jpg" alt="">').join('') + '</div><div class="w cur-w"><h1>¿Dónde quedamos?</h1><div class="cur-l">' + ESTAR.map(([n, f, d, u], i) => '<button data-cu="' + i + '" class="' + (i ? '' : 'on') + '"><b>' + n + '</b><em>' + d + '</em></button>').join('') + '</div>'
+  + '<div class="ins-f" id="ins-f"><div>' + INS.map(([n, f]) => '<img src="img/o/' + f + '.jpg" alt="' + n + '">').join('') + '</div><div class="ins-x"><h2></h2><p></p></div><button data-in="-1">Cerrar</button></div>'
+  + '<div class="ins-b">' + INS.map(([n], i) => '<button data-in="' + i + '"><i>' + (i + 1) + '</i>' + n + '</button>').join('') + '<a class="lk" href="#/todas">Ver todas las instalaciones</a></div></section>';
+const TODAS = [INS.map(([n, f, d], i) => [n, f, d, '#/instalaciones/' + i, 'Ver en el mapa']), ESTAR.map(([n, f, d, u]) => [n, f, d, u, 'Ver el restaurante'])];
+const toTx = ([n, , d, u, t]) => '<h2>' + n + '</h2><p>' + d + '</p>' + (u ? '<a class="lk" href="' + u + '">' + t + '</a>' : '');
+P.todas = () => { const l = TODAS[st.tg];
+  return '<section class="to"><header class="to-h"><img src="img/o/tenis.jpg" alt=""><div><h1>Instalaciones</h1><p>Deporte y vida social frente a la ría</p></div></header>'
+    + '<div class="to-o" id="to-o"><div class="to-i"><div class="temp">' + ['Deporte', 'Social'].map((n, i) => '<button data-tg="' + i + '" class="' + (i === st.tg ? 'on' : '') + '">' + n + '</button>').join('') + '</div><div id="to-t" aria-live="polite">' + toTx(l[st.ti]) + '</div><div class="to-f"><button data-tp="-1" aria-label="Anterior">' + fl('i') + '</button><button data-tp="1" aria-label="Siguiente">' + fl('d') + '</button><span id="to-n">' + (st.ti + 1) + ' de ' + l.length + '</span></div></div><div class="to-p">' + l.map(([n, f], i) => '<img src="img/o/' + f + '.jpg" alt="' + n + '" class="' + (i === st.ti ? 'on' : '') + '">').join('') + '</div></div>'
+    + '<div class="to-g g' + st.tg + '">' + l.map(([n, f, d], i) => '<button data-ti="' + i + '" class="ver"><span><img src="img/o/' + f + '.jpg" alt=""><i>' + fl('d') + '</i></span><b>' + n + '</b><small>' + d + '</small></button>').join('') + '</div>'
+    + '<div class="to-b"><img src="img/cur/raqueta.jpg" alt=""><div><h2>Reserva tu pista<br>desde el móvil</h2><a class="bola" href="#/socio">Hazte socio' + BOLA + '</a></div></div>'
+    + '<div class="to-m"><h2>Y además</h2><p>Gimnasio, tatami, sauna, biblioteca, sala para jóvenes, pimpón, bar de verano, la Boîte y vestuarios accesibles.</p><a class="lk" href="#/horarios">Ver los horarios</a></div></section>'; };
+function toIr(i, sube) {
+  const l = TODAS[st.tg], t = $('#to-t'); st.ti = (i + l.length) % l.length;
+  $$('.to-p img').forEach((x, k) => x.classList.toggle('on', k === st.ti)); t.classList.add('sale');
+  setTimeout(() => { t.innerHTML = toTx(l[st.ti]); t.classList.remove('sale'); }, QUIETO ? 0 : 200); $('#to-n').textContent = (st.ti + 1) + ' de ' + l.length;
+  if (sube) scrollTo({ top: $('#to-o').getBoundingClientRect().top + scrollY - 92, behavior: QUIETO ? 'auto' : 'smooth' });
+}
+P.espacios = () => '<section class="cur esp"><div class="cur-f">' + ESTAR.map(([n, f], i) => '<img data-k="' + i + '" class="' + (i ? '' : 'on') + '" src="img/o/' + f + '.jpg" alt="">').join('') + '</div><div class="w cur-w"><h1>¿Dónde quedamos?</h1><div class="cur-l">' + ESTAR.map(([n, f, d, u], i) => '<button data-cu="' + i + '" class="' + (i ? '' : 'on') + '"><b>' + n + '</b><em>' + d + '</em></button>').join('') + '</div>'
   + '<p class="esp-p">También hay gimnasio, tatami, sauna, biblioteca, sala para jóvenes, pimpón, vestuarios accesibles y wifi. <a class="lk" href="#/todas">Ver todas las instalaciones</a></p></div></section>';
 const VISTA = { center: XY, zoom: 17.9, pitch: 52, bearing: -28, padding: { left: 0, right: 0, top: 0, bottom: 0 } };
 let insN = -1;
@@ -128,7 +138,7 @@ P.horarios = () => {
   const ab = k => especial || (host && ![2, 3].includes(k)) ? [] : abre(HORARIO_VIS[k], s, d).filter(([a]) => !corta || a < 14).map(([a, b]) => [a, corta ? Math.min(b, 14) : b]), t0 = ab(0);
   const h = NOW.getHours() + NOW.getMinutes() / 60, nd = hoy ? 'Hoy, ' + DIA[d] : cap(DIA[d]);
   const g = HG.map(([g, ids]) => [g, ids.map(k => [HORARIO_VIS[k].n, ab(k)]).filter(x => x[1].length)]).filter(x => x[1].length);
-  return '<section class="cal ho"><div class="cal-f"><img src="img/m/piscina3.jpg" alt=""></div><div class="w cal-w"><div class="cal-l"><h1>Horarios</h1>' + (g.length ? g.map(([g, l]) => '<h2>' + g + '</h2><ul>' + l.map(([n, t]) => '<li><b>' + n + (hoy && t.some(([a, b]) => h >= a && h < b) ? '<i>Abierto ahora</i>' : '') + '</b><span>' + t.map(([a, b]) => '<time>' + hhmm(a) + ' – ' + hhmm(b) + '</time>').join('') + '</span></li>').join('') + '</ul>').join('') : '<p class="ho-n">' + (hoy ? 'Hoy el club está cerrado.' : 'Los lunes de invierno el club cierra, salvo los festivos que se anuncian en Noticias.') + '</p>') + '</div>'
+  return '<section class="cal ho"><div class="cal-f"><img src="img/o/piscina.jpg" alt=""></div><div class="w cal-w"><div class="cal-l"><h1>Horarios</h1>' + (g.length ? g.map(([g, l]) => '<h2>' + g + '</h2><ul>' + l.map(([n, t]) => '<li><b>' + n + (hoy && t.some(([a, b]) => h >= a && h < b) ? '<i>Abierto ahora</i>' : '') + '</b><span>' + t.map(([a, b]) => '<time>' + hhmm(a) + ' – ' + hhmm(b) + '</time>').join('') + '</span></li>').join('') + '</ul>').join('') : '<p class="ho-n">' + (hoy ? 'Hoy el club está cerrado.' : 'Los lunes de invierno el club cierra, salvo los festivos que se anuncian en Noticias.') + '</p>') + '</div>'
     + '<aside class="cal-m ho-m"><div class="temp">' + [['inv', 'Invierno'], ['ver', 'Verano']].map(([k, n]) => '<button data-hs="' + k + '" class="' + (s === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div><p class="ho-d">' + nd + '</p><p class="ho-h">' + (t0.length ? hhmm(t0[0][0]) + '<span>a</span>' + hhmm(t0[0][1]) : host ? 'Solo hostelería' : 'Cerrado') + '</p><div class="ho-s">' + [1, 2, 3, 4, 5, 6, 0].map(x => '<button data-hd="' + x + '" class="' + (x === d ? 'on' : '') + '" aria-label="' + cap(DIA[x]) + '">' + cap(DIA[x]).slice(0, 3) + '</button>').join('') + '</div><p>' + NOTAS_HORARIO[1] + '</p><a class="lk" href="' + PDF.horarios + '" target="_blank" rel="noopener">Horarios en PDF</a></aside></div></section>';
 };
 
@@ -159,7 +169,7 @@ P.calendario = () => {
   const m = MESN[st.mes], mn = MESNUM[m], ev = CALENDARIO[m].map(([d, n, ty, x]) => ({ r: rango(d), n, ty, x })), off = (new Date(2026, mn - 1, 1).getDay() + 6) % 7, N = new Date(2026, mn, 0).getDate();
   let c = '<span></span>'.repeat(off);
   for (let d = 1; d <= N; d++) { const i = ev.findIndex(e => e.r && e.r[0] === d), dentro = ev.some(e => e.r && e.r[0] < d && d <= e.r[1]); c += i >= 0 ? '<button data-ev="' + i + '">' + d + '</button>' : '<span class="' + (dentro ? 'en' : '') + '">' + d + '</span>'; }
-  return '<section class="cal"><div class="cal-f"><img src="img/m/tenis1.jpg" alt=""></div><div class="w cal-w"><div class="cal-l"><h1>Calendario 2026</h1><ol>' + ev.map((e, i) => '<li id="ev-' + i + '"><time>' + (e.r ? (e.r[0] === e.r[1] ? e.r[0] : e.r[0] + '–' + e.r[1]) + ' ' + m.slice(0, 3).toLowerCase() : 'Por fijar') + '</time><div><h3>' + e.n + '</h3><p>' + e.ty + (e.x ? ', ' + e.x : '') + '</p></div></li>').join('') + '</ol></div>'
+  return '<section class="cal"><div class="cal-f"><img src="img/o/paseo.jpg" alt=""></div><div class="w cal-w"><div class="cal-l"><h1>Calendario 2026</h1><ol>' + ev.map((e, i) => '<li id="ev-' + i + '"><time>' + (e.r ? (e.r[0] === e.r[1] ? e.r[0] : e.r[0] + '–' + e.r[1]) + ' ' + m.slice(0, 3).toLowerCase() : 'Por fijar') + '</time><div><h3>' + e.n + '</h3><p>' + e.ty + (e.x ? ', ' + e.x : '') + '</p></div></li>').join('') + '</ol></div>'
     + '<aside class="cal-m"><div><button data-mes="-1" ' + (st.mes ? '' : 'disabled') + ' aria-label="Mes anterior">' + fl('i') + '</button><h2>' + m + '</h2><button data-mes="1" ' + (st.mes < MESN.length - 1 ? '' : 'disabled') + ' aria-label="Mes siguiente">' + fl('d') + '</button></div><div class="cal-g">' + ['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(x => '<b>' + x + '</b>').join('') + c + '</div><a class="lk" href="' + PDF.calendario + '" target="_blank" rel="noopener">Calendario anual en PDF</a><p>El programa puede sufrir variaciones. Se anunciarán con la antelación posible.</p></aside></div></section>';
 };
 
@@ -179,20 +189,21 @@ P.noticias = id => {
   if (n) { const i = NOTICIAS.indexOf(n), a = NOTICIAS[i - 1], b = NOTICIAS[i + 1];
     return '<article class="w nota"><a class="lk" href="#/noticias">Noticias</a><p class="nota-f"><span' + RO(n.cat) + '>' + n.cat + '</span> ' + nfl(n) + '</p><h1>' + n.t + '</h1>' + n.d.split('\n').map(p => '<p>' + p + '</p>').join('') + '<nav>' + (a ? '<a href="#/noticias/' + a.id + '"><small>Más reciente</small>' + a.t + '</a>' : '<span></span>') + (b ? '<a href="#/noticias/' + b.id + '"><small>Anterior</small>' + b.t + '</a>' : '') + '</nav></article>'; }
   const [p, ...l] = prox(), x = p && pf(p);
-  return '<section class="np"><img src="img/m/club_atardecer.jpg" alt="El edificio del club junto a la ría"><div class="w"><h1>Noticias</h1>' + (p ? '<a href="#/noticias/' + p[5] + '"><p class="np-k"><span' + RO(p[4]) + '>' + p[4] + '</span>' + cuando(x) + (x.d ? ', ' + falta(x.en) : '') + '</p><h2>' + p[2] + '</h2><p>' + p[3] + '</p></a>' : '<p>Ahora mismo no hay nada previsto. Lo próximo aparecerá aquí.</p>') + '</div></section>'
-    + (l.length ? '<section class="w npl"><h2>Próximamente</h2><ol class="not-l">' + l.map(p => { const x = pf(p); return '<li class="ver"><a href="#/noticias/' + p[5] + '"><time datetime="' + p[0] + '">' + (x.d ? x.sem + ' ' + x.d + ' ' + x.m.slice(0, 3) : cap(x.m) + ' ' + x.y) + '</time><div><h3>' + p[2] + '</h3><p>' + p[3] + '</p></div><span' + RO(p[4]) + '>' + p[4] + '</span></a></li>'; }).join('') + '</ol></section>' : '') + pasadas();
+  return '<section class="np"><img src="img/o/ria.jpg" alt="La ría de Plentzia"><div class="w"><h1>Noticias</h1>' + (p ? '<a href="#/noticias/' + p[5] + '"><p class="np-k"><span' + RO(p[4]) + '>' + p[4] + '</span>' + cuando(x) + (x.d ? ', ' + falta(x.en) : '') + '</p><h2>' + p[2] + '</h2><p>' + p[3] + '</p></a>' : '<p>Ahora mismo no hay nada previsto. Lo próximo aparecerá aquí.</p>') + '</div></section>'
+    + (l.length ? '<section class="npl"><div class="w"><h2>Próximamente</h2><ol class="not-l">' + l.map(p => { const x = pf(p); return '<li class="ver"><a href="#/noticias/' + p[5] + '"><time datetime="' + p[0] + '">' + (x.d ? '<b>' + x.d + ' ' + x.m.slice(0, 3) + '</b>' + x.sem : '<b>' + cap(x.m) + '</b>' + x.y) + '</time><div><h3>' + p[2] + '</h3><p>' + p[3] + '</p></div><span' + RO(p[4]) + '>' + p[4] + '</span></a></li>'; }).join('') + '</ol></div></section>' : '') + pasadas();
 };
-const pasadas = () => '<section class="w not"><button class="not-v" data-npas aria-expanded="' + !!st.pas + '"><h2>Noticias pasadas</h2>' + fl('b') + '</button><div id="pas"' + (st.pas ? '' : ' hidden') + '><div class="not-c"><div class="tb">' + ['Todas', ...new Set(NOTICIAS.map(x => x.cat))].map(c => '<button data-nc="' + c + '" class="' + (c === st.ncat ? 'on' : '') + '">' + c + '</button>').join('') + '</div><input id="nq" type="search" placeholder="Buscar" aria-label="Buscar noticias" value="' + esc(st.nq) + '"></div><div id="nres">' + nLista() + '</div></div></section>';
+const pasadas = () => '<section class="w not"><button class="not-v" data-npas aria-expanded="' + !!st.pas + '"><h2>Noticias pasadas</h2>' + fl('b') + '</button><div id="pas"' + (st.pas ? '' : ' hidden') + '><div class="not-c"><select id="nsel" aria-label="Tipo de noticia">' + ['Todas', ...new Set(NOTICIAS.map(x => x.cat))].map(c => '<option value="' + c + '"' + (c === st.ncat ? ' selected' : '') + '>' + (c === 'Todas' ? 'Todas las noticias' : c) + '</option>').join('') + '</select><input id="nq" type="search" placeholder="Buscar" aria-label="Buscar noticias" value="' + esc(st.nq) + '"></div><div id="nres">' + nLista() + '</div></div></section>';
 const cuando = x => x.sem + (x.d ? ' ' + x.d : '') + ' de ' + x.m;
 
 /* ---------- historia ---------- */
+const PERSONA = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32"/><circle cx="32" cy="25" r="10.5"/><path d="M11.5 54.5C13 43 21.5 39.5 32 39.5S51 43 52.5 54.500A32 32 0 0 1 11.500 54.500z"/></svg>';
 const HI = ['01_primer_club', '02_txurrua', '03_apertura', '05_piscina', '50-ANIVERSARIO-CLUB', '11_club_aire'];
 const REC = HISTORIA.fotos.slice(3).map(([s, c]) => ['img/h/' + s.replace(/^img\/(historiaclub_)?/, ''), c]);
 P.club = () => '<section class="his-h"><img src="img/club1963.jpg" alt="El Club Kai Eder en 1963"><h1>Historia y vida social</h1></section>'
   + '<section class="w his-i"><p>En 1961, 275 personas pusieron en marcha un club frente a la ría. Abrió en agosto de 1963 y sigue siendo de sus socios.</p></section>'
   + '<section class="w his-t" id="his-t"><span class="his-r"></span><img class="his-b" src="img/logo.png" alt="">' + HISTORIA.hitos.map((h, i) => '<article class="ver"><i></i><figure><img src="img/h/' + HI[i] + '.jpg" alt="' + h.t + '" loading="lazy"></figure><div><b>' + h.a + '</b><h3>' + h.t + '</h3><p>' + h.d + '</p></div></article>').join('') + '</section>'
   + '<section class="rec" id="rec"><div class="w"><h2>Recuerdos</h2><div class="rec-g"><button class="rec-f" data-rp="1" aria-label="Siguiente foto"><img src="' + REC[st.rec][0] + '" alt="' + REC[st.rec][1] + '"></button><div class="rec-d"><p id="rec-t">' + REC[st.rec][1] + '</p><span id="rec-n">' + (st.rec + 1) + ' de ' + REC.length + '</span><div><button data-rp="-1" aria-label="Foto anterior">' + fl('i') + '</button><button data-rp="1" aria-label="Foto siguiente">' + fl('d') + '</button></div></div></div><div class="rec-m">' + REC.map(([s, c], i) => '<button data-re="' + i + '" class="' + (i === st.rec ? 'on' : '') + '" aria-label="' + c + '"><img src="' + s + '" alt="" loading="lazy"></button>').join('') + '</div></div></section>'
-  + '<section class="w his-p"><h2>Presidentes</h2><ol>' + HISTORIA.presidentes.map(([a, b]) => '<li><span>' + a + '</span>' + b + '</li>').join('') + '</ol><details><summary>La historia del club, texto íntegro</summary><p>' + HISTORIA.texto + '</p></details><details><summary>Primer consejo de administración, 1962</summary>' + HISTORIA.consejo.map(x => '<p>' + x + '</p>').join('') + '</details><details><summary>Primera junta directiva</summary>' + HISTORIA.junta.map(x => '<p>' + x + '</p>').join('') + '</details></section>';
+  + '<section class="w his-p"><h2>Presidentes</h2><ol>' + HISTORIA.presidentes.map(([a, b]) => '<li class="ver">' + PERSONA + '<b>' + b + '</b><span>' + a.replace(/–\s*$/, '– hoy') + '</span></li>').join('') + '</ol><details><summary>La historia del club, texto íntegro</summary><p>' + HISTORIA.texto + '</p></details><details><summary>Primer consejo de administración, 1962</summary>' + HISTORIA.consejo.map(x => '<p>' + x + '</p>').join('') + '</details><details><summary>Primera junta directiva</summary>' + HISTORIA.junta.map(x => '<p>' + x + '</p>').join('') + '</details></section>';
 function recIr(i) {
   st.rec = (i + REC.length) % REC.length; const im = $('.rec-f img'), [s, c] = REC[st.rec]; im.style.opacity = 0;
   setTimeout(() => { im.onload = () => im.style.opacity = 1; im.src = s; im.alt = c; if (im.complete) im.style.opacity = 1; }, 160);
@@ -205,11 +216,51 @@ const plato = x => '<li>' + (Array.isArray(x) ? x[0] + ' <small>infantil</small>
 P.restaurante = sub => {
   if (sub === 'carta') return '<section class="w carta"><a class="lk" href="#/restaurante">Restaurante</a><h1>Carta</h1>' + CARTA.map(([s, l]) => '<div><h2>' + s + '</h2><ul>' + l.map(([n, p, k, x]) => '<li><span>' + n + (x ? ' ' + x : '') + (k ? ' <small>infantil</small>' : '') + '</span><b>' + p + '</b></li>').join('') + '</ul></div>').join('') + '<p class="vac">Carta de ejemplo. Consulta los alérgenos a nuestro personal.</p><a class="bt" href="#/restaurante/reservar">Reservar mesa</a></section>';
   if (sub === 'reservar') return reserva();
-  const m = MENUS[HOY.getDay()];
-  return '<section class="pico alto"><img src="img/m/Terraza-ria.jpg" alt="Terraza sobre la ría"><div class="w"><h1>Restaurante</h1><p>Comidas y cenas frente a la ría. Abierto a todo el público.</p><p><a class="bt" href="#/restaurante/reservar">Reservar mesa</a><a class="lk" href="#/restaurante/carta">Ver la carta</a></p></div></section>'
-    + '<section class="w menu"><header><h2>Menú del ' + DIA[HOY.getDay()] + '</h2><small>Menú de ejemplo</small></header><div><h3>Primeros</h3><ul>' + m.p.map(plato).join('') + '</ul></div><div><h3>Segundos</h3><ul>' + m.s.map(plato).join('') + '</ul></div><div><h3>Postre</h3><ul>' + plato(m.d) + '</ul></div></section>'
-    + '<section class="w res-d"><img src="img/m/Comedor.jpg" alt="Comedor" loading="lazy"><div><h2>Horario</h2><dl><dt>Comidas</dt><dd>' + (esVerano(HOY) ? 'Lunes' : 'Martes') + ' a viernes, 13:30–16:00<br>Fines de semana y festivos, 14:00–16:00</dd><dt>Cenas</dt><dd>21:00–23:00, con reserva</dd><dt>Teléfono</dt><dd><a href="' + tel(CLUB.telRest) + '">' + CLUB.telRest + '</a></dd></dl></div></section>';
+  const h = NOW.getHours() + NOW.getMinutes() / 60, d = HOY.getDay(), fs = d === 0 || d === 6, pc = x => ((x - 13) * 10) + '%', abierto = !cerrado(HOY) || HOSTEL.includes(isoD(HOY));
+  const tr = (a, b, n, hoy) => '<span class="' + (hoy && h >= a && h < b ? 'ya' : '') + '" style="left:' + pc(a) + ';width:' + ((b - a) * 10) + '%"><b>' + hhmm(a) + '–' + hhmm(b) + '</b>' + n + '</span>';
+  const fila = (n, a, hoy) => '<div class="rh-f' + (hoy ? ' hoy' : '') + '"><h3>' + n + (hoy ? '<i>Hoy</i>' : '') + '</h3><div>' + tr(a, 16, 'Comidas', hoy) + tr(21, 23, 'Cenas', hoy) + '</div></div>';
+  const hoja = (k, n) => '<figure class="ver"><img id="hoja-' + k + '" alt="' + n + ' del restaurante"><figcaption><button class="bt" data-baja="' + k + '">Descargar</button><button class="lk" data-envia="' + k + '">Enviar</button></figcaption></figure>';
+  return '<section class="pico alto"><img src="img/o/terraza.jpg" alt="Terraza del restaurante"><div class="w"><h1>Restaurante</h1><p>Comidas y cenas frente a la ría. Abierto a todo el público.</p><p><a class="bt" href="#/restaurante/reservar">Reservar mesa</a><a class="lk" href="#/restaurante/carta">Ver la carta</a></p></div></section>'
+    + '<section class="hojas"><div class="w">' + hoja('menu', 'Menú del ' + DIA[d]) + hoja('carta', 'Carta') + '</div></section>'
+    + '<section class="rh"><img src="img/o/comedor.jpg" alt="Comedor" loading="lazy"><div class="w"><h2>Cuándo venir</h2>' + fila((esVerano(HOY) ? 'Lunes' : 'Martes') + ' a viernes', 13.5, abierto && !fs) + fila('Fines de semana y festivos', 14, abierto && fs) + '<p>Las cenas, con reserva.</p><p><a class="bt" href="#/restaurante/reservar">Reservar mesa</a><a class="rh-t" href="' + tel(CLUB.telRest) + '">' + CLUB.telRest + '</a></p></div></section>';
 };
+/* el menú y la carta como imagen, para verlos, descargarlos o enviarlos */
+const HOJA = {}, HURL = {};
+async function papel(k) {
+  const W = 1080, H = 1527, c = document.createElement('canvas'), x = c.getContext('2d'), n = '#0C3A6D', o = '#F05A28', g = '#5A6B7F'; c.width = W; c.height = H;
+  const lg = new Image(); lg.src = 'img/logo.png';
+  await Promise.all([lg.decode(), document.fonts.load('600 40px "Inter Tight"'), document.fonts.load('400 30px Inter'), document.fonts.load('500 30px Inter')]);
+  const t = (s, X, y, f, col, al = 'center') => { x.font = f; x.fillStyle = col; x.textAlign = al; x.fillText(s, X, y); };
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.strokeStyle = n; x.lineWidth = 3; x.strokeRect(42, 42, W - 84, H - 84); x.lineWidth = 1; x.strokeRect(54, 54, W - 108, H - 108);
+  x.drawImage(lg, W / 2 - 62, 96, 124, 124); let y = 300;
+  if (k === 'menu') {
+    const d = HOY.getDay(), m = MENUS[d]; t('Menú del ' + DIA[d], W / 2, y + 8, '600 72px "Inter Tight"', n); y += 118;
+    for (const [s, l] of [['Primeros', m.p], ['Segundos', m.s], ['Postre', [m.d]]]) {
+      t(s, W / 2, y, '600 34px "Inter Tight"', o); y += 62;
+      for (const v of l) { const inf = Array.isArray(v); t(inf ? v[0] : v, W / 2, y, '400 36px Inter', n); if (inf) t('infantil', W / 2, y + 38, '400 23px Inter', g); y += inf ? 92 : 60; }
+      y += 40;
+    }
+  } else {
+    t('Carta', W / 2, y + 8, '600 72px "Inter Tight"', n); y += 100;
+    for (const [s, l] of CARTA) {
+      t(s, 130, y, '600 34px "Inter Tight"', o, 'left'); y += 50;
+      for (const [v, p, inf, ex] of l) { const T = v + (ex ? ' ' + ex : ''); t(T, 130, y, '400 30px Inter', n, 'left'); if (inf) { const w = x.measureText(T).width; t('infantil', 144 + w, y, '400 21px Inter', g, 'left'); } t(p, W - 130, y, '500 30px Inter', n, 'right'); y += 51; }
+      y += 28;
+    }
+  }
+  t(k === 'menu' ? 'Menú de ejemplo' : 'Carta de ejemplo. Consulta los alérgenos a nuestro personal.', W / 2, H - 150, '400 22px Inter', g);
+  t('Restaurante Kai Eder, Plentzia · ' + CLUB.telRest, W / 2, H - 106, '500 26px Inter', n);
+  return new Promise(ok => c.toBlob(ok, 'image/png'));
+}
+async function hojas() {
+  $$('[data-envia]').forEach(b => { b.hidden = !navigator.canShare?.({ files: [new File(['x'], 'a.png', { type: 'image/png' })] }); });
+  for (const k of ['menu', 'carta']) { HOJA[k] = HOJA[k] || await papel(k); HURL[k] = HURL[k] || URL.createObjectURL(HOJA[k]); const i = $('#hoja-' + k); if (i) i.src = HURL[k]; }
+}
+function papelA(k, envia) {
+  const b = HOJA[k], n = (k === 'menu' ? 'menu-' + plano(DIA[HOY.getDay()]) : 'carta') + '-kai-eder.png'; if (!b) return hojas().then(() => HOJA[k] && papelA(k, envia));
+  if (envia) return navigator.share({ files: [new File([b], n, { type: 'image/png' })], title: 'Restaurante Kai Eder' }).catch(() => { });
+  const a = document.createElement('a'); a.href = HURL[k]; a.download = n; a.click();
+}
 function reserva() {
   const R = st.res, ds = [...Array(8)].map((_, i) => addD(HOY, i)), d = ds[R.day], fs = d.getDay() === 0 || d.getDay() === 6;
   const hs = [...(fs ? ['14:00', '14:30', '15:00'] : ['13:30', '14:00', '14:30', '15:00']), '21:00', '21:30', '22:00'], pas = h => R.day === 0 && +h.slice(0, 2) <= NOW.getHours();
@@ -222,10 +273,28 @@ const aviso = t => '<div class="aviso"><h2>Todo correcto</h2><p>' + t + '</p></d
 
 /* ---------- socio ---------- */
 const BOLA = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#F05A28"/><path d="M6 8c9 5 9 19 0 24M34 8c-9 5-9 19 0 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const ESCENAS = [['tenis', 'Juega', 'Tenis, pádel, frontón y polideportiva'], ['piscina', 'Báñate', 'Piscina de adultos e infantil, todo el verano'], ['terraza', 'Quédate', 'Terraza, restaurante y txokos frente a la ría']];
+/* el avance sigue al scroll con un poco de inercia */
+let soP = 0, soR = 0;
+function soPinta() {
+  const T = $('#so'); soR = 0; if (!T || QUIETO) return;
+  const meta = Math.max(0, Math.min(1, (scrollY - T.offsetTop) / (T.offsetHeight - innerHeight))), c = (a, b) => Math.max(0, Math.min(1, (soP - a) / (b - a))), su = x => x * x * (3 - 2 * x);
+  soP += (meta - soP) * .14; if (Math.abs(meta - soP) < .0004) soP = meta;
+  const S = $('.so-s', T), a = su(c(0, .26)); S.style.setProperty('--a', a.toFixed(4));
+  $('.so-t', T).style.visibility = a > .7 ? 'hidden' : '';
+  $$('article', S).forEach((e, i) => {
+    const en = i ? su(c(.2 + i * .25, .36 + i * .25)) : a, sig = i < 2 ? su(c(.45 + i * .25, .61 + i * .25)) : 0, tx = su(i ? c(.29 + i * .25, .4 + i * .25) : c(.22, .32));
+    e.style.clipPath = i ? 'inset(' + ((1 - en) * 100).toFixed(2) + '% 0 0 0)' : 'inset(' + ((1 - en) * 80).toFixed(2) + '% ' + ((1 - en) * 33).toFixed(2) + '% 0 round ' + ((1 - en) * 22).toFixed(1) + 'px)';
+    e.style.setProperty('--z', ((i ? 1.16 - .16 * en : .4 + .6 * en) + .06 * sig).toFixed(4)); e.style.setProperty('--ty', i ? '0' : ((1 - en) * 17).toFixed(2) + '%'); e.style.setProperty('--b', (1 - .55 * sig).toFixed(3)); e.style.setProperty('--x', tx.toFixed(3)); e.style.setProperty('--s', sig.toFixed(3));
+    $$('.so-n i', S)[i].style.transform = 'scaleY(' + c(.2 + i * .25, .45 + i * .25).toFixed(3) + ')';
+  });
+  if (soP !== meta) soR = requestAnimationFrame(soPinta);
+}
 const PARA = { Individual: 'Para disfrutar del club por tu cuenta, todo el año.', Familiar: 'Para parejas y familias con hijos menores de 18.', 'Joven 18–25': 'Sin cuota de entrada. A los 26 pasas a la individual.' };
 P.socio = sub => {
-  if (sub !== 'planes') return '<section class="pico alto"><img src="img/m/tenis1.jpg" alt="Pista de tenis del club"><div class="w"><h1>Aquí empieza<br>tu club</h1><p>Deporte, piscina y mesa frente a la ría de Plentzia. Un club de sus socios desde 1963.</p><a class="bola" href="#/socio/planes">Elige tu plan' + BOLA + '</a></div></section>'
-    + '<section class="w pasos"><h2>Cómo funciona</h2><ol><li><b>Elige una cuota</b>Individual, familiar o joven, y mándanos tus datos.</li><li><b>Te llamamos</b>La oficina resuelve tus dudas y te enseña el club.</li><li><b>Ya eres socio</b>Activas la app y reservas tu primera pista.</li></ol></section>';
+  if (sub !== 'planes') return '<section class="so' + (QUIETO ? ' q' : '') + '" id="so"><div class="so-s"><div class="so-v">' + ['padel', 'comedor', 'poli', 'terraza', 'cubierto', 'mesas'].map((f, i) => '<img class="v' + i + '" src="img/o/' + f + '.jpg" alt="">').join('') + '</div><div class="so-t"><h1>Aquí empieza<br>tu club</h1><a class="bola" href="#/socio/planes">Elige tu plan' + BOLA + '</a></div>'
+    + ESCENAS.map(([f, t, d]) => '<article><img src="img/o/' + f + '.jpg" alt=""><div><h2>' + t + '</h2><p>' + d + '</p></div></article>').join('') + '<ol class="so-n">' + ESCENAS.map(() => '<li><i></i></li>').join('') + '</ol></div></section>'
+    + '<section class="w pasos"><h2>Cómo funciona</h2><ol><li><b>Elige una cuota</b>Individual, familiar o joven, y mándanos tus datos.</li><li><b>Te llamamos</b>La oficina resuelve tus dudas y te enseña el club.</li><li><b>Ya eres socio</b>Activas la app y reservas tu primera pista.</li></ol><a class="bola az" href="#/socio/planes">Elige tu plan' + BOLA + '</a></section>';
   return '<section class="w planes"><h1>Elige tu plan</h1><div class="pl-g">' + CUOTAS.map(c => '<article class="' + (st.cuota === c.n ? 'on' : '') + '"><h2>' + c.n + '</h2><p>' + PARA[c.n] + '</p><div><b>' + c.a + '</b> al mes<small>' + cap(c.per.replace('al mes · ', '')) + '</small></div><ul>' + c.l.map(x => '<li>' + x + '</li>').join('') + '</ul><button class="bt" data-plan="' + c.n + '">' + (st.cuota === c.n ? 'Plan elegido' : 'Elegir') + '</button></article>').join('') + '</div><p class="vac">Cuotas de ejemplo para la propuesta. El club pondría las suyas.</p></section>'
     + '<section class="w form-p" id="datos"><div><h2>Tus datos</h2><p>Plan ' + st.cuota.toLowerCase() + '. La oficina te llama en 2 o 3 días laborables. También puedes llamar tú al <a href="' + tel(CLUB.tel1) + '">' + CLUB.tel1 + '</a>.</p></div>' + (st.ok.socio ? aviso(st.ok.socio) : '<form data-form="socio" novalidate>' + campo('sn', 'Nombre y apellidos', 'name') + campo('st', 'Móvil', 'tel') + campo('se', 'Email', 'email', 'email') + '<label class="chk"><input type="checkbox" id="sp">Acepto la política de privacidad del club</label><p class="err" role="alert"></p><button class="bt">Enviar solicitud</button></form>') + '</section>';
 };
@@ -247,10 +316,10 @@ function pinta() {
   clearTimeout(MT); if (MAPA) { try { MAPA.remove(); } catch (e) { } MAPA = null; }
   document.documentElement.lang = LANG; document.title = (TIT[p] ? TIT[p] + ' · ' : '') + 'Club Kai Eder · Plentzia';
   document.body.dataset.p = p; document.body.classList.remove('menu');
-  document.body.classList.toggle('claro', ['inicio', 'cursillos', 'calendario', 'club', 'instalaciones', 'espacios', 'todas', 'horarios'].includes(p) || (['restaurante', 'socio'].includes(p) && !s) || (p === 'noticias' && !s) || p === 'contacto');
+  document.body.classList.toggle('claro', ['inicio', 'cursillos', 'calendario', 'club', 'instalaciones', 'espacios', 'horarios'].includes(p) || (['restaurante', 'socio'].includes(p) && !s) || (p === 'noticias' && !s) || p === 'contacto');
   root.innerHTML = cabecera(p) + '<main>' + P[p](s) + '</main>' + (p === 'inicio' ? '' : pie());
   scrollTo({ top: igual ? y : 0, behavior: 'instant' }); antes = clave; baja(); if (!QUIETO) $$('.ver').forEach(x => { x.classList.add('esp-v'); ojo.observe(x); });
-  if (p === 'inicio') vuelo(); if (p === 'instalaciones') mapaIns(); if (p === 'espacios' && ESTAR[s]) cuFoto(s);
+  if (p === 'restaurante' && !s) hojas(); if (p === 'inicio') vuelo(); if (p === 'instalaciones') mapaIns(); if (p === 'espacios' && ESTAR[s]) cuFoto(s);
 }
 /* pantalla azul con el logo mientras carga la página siguiente */
 let enTelon = 0;
@@ -263,12 +332,8 @@ function navega() {
   enTelon = setTimeout(async () => { pinta(); await Promise.all([espera(), new Promise(r => setTimeout(r, QUIETO ? 0 : 450))]); if (t.className === 'sube') t.className = ''; }, QUIETO ? 0 : 320);
 }
 function baja() {
-  $('#cab')?.classList.toggle('fijo', scrollY > 30);
-  const T = $('#tds'); if (T) {
-    const y = (scrollY - T.offsetTop) / innerHeight, k = Math.max(0, Math.min(TODAS.length - 1, Math.round(y)));
-    $$('article', T).forEach((a, i) => { a.style.setProperty('--v', Math.max(0, Math.min(1, y - i + 1)).toFixed(3)); a.style.setProperty('--s', Math.max(0, Math.min(1, y - i)).toFixed(3)); });
-    $('.tds-n').classList.toggle('s', k >= NDEP); $$('.tds-n .temp button').forEach((b, i) => b.classList.toggle('on', !!i === k >= NDEP)); $$('.tds-n li button').forEach((b, i) => b.classList.toggle('on', i === k));
-  }
+  const so = !QUIETO && $('#so'); $('#cab')?.classList.toggle('fijo', scrollY > 30 && !(so && scrollY < so.offsetHeight - 70));
+  if (so && !soR) soR = requestAnimationFrame(soPinta);
   const t = $('#his-t'); if (!t || QUIETO) return;
   const r = t.getBoundingClientRect(), y = Math.max(0, Math.min(r.height, innerHeight * .55 - r.top));
   t.style.setProperty('--y', y + 'px');
@@ -289,13 +354,18 @@ addEventListener('keydown', e => {
   const r = $('#rec')?.getBoundingClientRect(); if (r && r.top < innerHeight / 2 && r.bottom > innerHeight / 2) recIr(st.rec + k);
   if ($('#ins') && insN >= 0) insIr((insN + k + INS.length) % INS.length);
 });
+document.addEventListener('change', e => { if (e.target.id === 'nsel') { st.ncat = e.target.value; st.nmax = 10; $('#nres').innerHTML = nLista(); } });
 document.addEventListener('input', e => { if (e.target.id === 'nq') { st.nq = e.target.value; st.nmax = 10; $('#nres').innerHTML = nLista(); } });
 document.addEventListener('click', e => {
   const q = a => e.target.closest('[data-' + a + ']'); let b;
   if (q('menu')) return document.body.classList.toggle('menu');
   if (e.target.closest('.mm a')) document.body.classList.remove('menu');
   if (b = q('lang')) { LANG = b.dataset.lang; localStorage.setItem('kaieder_web_lang', LANG); return pinta(); }
-  if (b = q('td')) return scrollTo({ top: $('#tds').offsetTop + +b.dataset.td * innerHeight, behavior: QUIETO ? 'auto' : 'smooth' });
+  if (b = q('tg')) { st.tg = +b.dataset.tg; st.ti = 2; return pinta(); }
+  if (b = q('tp')) return toIr(st.ti + +b.dataset.tp);
+  if (b = q('ti')) return toIr(+b.dataset.ti, true);
+  if (b = q('baja')) return papelA(b.dataset.baja, false);
+  if (b = q('envia')) return papelA(b.dataset.envia, true);
   if (b = q('in')) return insIr(+b.dataset.in === insN ? -1 : +b.dataset.in);
   if (insN >= 0 && e.target.closest('#mapa')) return insIr(-1);
   if (b = q('hs')) { st.hs = b.dataset.hs; return pinta(); }
@@ -306,7 +376,6 @@ document.addEventListener('click', e => {
   if (b = q('cun')) return cuAbre(b.dataset.cun);
   if (b = q('mes')) { st.mes += +b.dataset.mes; return pinta(); }
   if (b = q('ev')) { const l = $('#ev-' + b.dataset.ev); $$('.cal li').forEach(x => x.classList.toggle('on', x === l)); return l.scrollIntoView({ behavior: QUIETO ? 'auto' : 'smooth', block: 'center' }); }
-  if (b = q('nc')) { st.ncat = b.dataset.nc; st.nmax = 10; $$('[data-nc]').forEach(x => x.classList.toggle('on', x === b)); return $('#nres').innerHTML = nLista(); }
   if (b = q('npas')) { st.pas = !st.pas; b.setAttribute('aria-expanded', st.pas); $('#pas').hidden = !st.pas; return; }
   if (q('nmas')) { st.nmax += 12; return $('#nres').innerHTML = nLista(); }
   if (b = q('rp')) return recIr(st.rec + +b.dataset.rp);
