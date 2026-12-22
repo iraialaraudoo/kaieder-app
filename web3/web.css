@@ -311,3 +311,4 @@ body{overflow-x:clip}
  .his-p ol{grid-template-columns:1fr 1fr;gap:30px 14px}.his-p li svg{width:68px}
  .hojas .w{grid-template-columns:1fr;gap:50px}.hojas{padding:48px 0}.rh{padding:64px 0}.rh-f span b{font-size:11.5px;letter-spacing:-.03em}.rh-f span{font-size:12px;border-radius:9px}
 }
+.mk{transition:opacity .4s}.mk span{transition:opacity .4s,background .25s,box-shadow .25s}.foto .mk:not(.on) span{opacity:0}.foto .mk:not(.on){pointer-events:none}
