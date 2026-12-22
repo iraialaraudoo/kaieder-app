@@ -84,7 +84,8 @@ const INS = [
 const punto = ([px, py]) => { const W = 512 * Math.pow(2, 18), rad = Math.PI / 180, x = (XY[0] + 180) / 360 * W + (px - 600), y = (1 - Math.log(Math.tan(XY[1] * rad) + 1 / Math.cos(XY[1] * rad)) / Math.PI) / 2 * W + (py - 400);
   return [x / W * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * y / W))) / rad]; };
 const ESTAR = [['Terraza', 'terraza', 'Con la ría delante'], ['Restaurante', 'comedor', 'Abierto a todo el público', '#/restaurante'], ['Cafetería', 'cafeteria', 'Barra, salones y terrazas'], ['Salón', 'salon', 'Sofás y deporte en directo'], ['Juegos de mesa', 'mesas', 'Mus, cartas y tertulia'], ['Txokos y asador', 'txoko', 'Para comer en cuadrilla, con reserva'], ['Zona infantil', 'guarde', 'Jardín y piscina pequeña, hasta 7 años']];
-P.instalaciones = () => '<section class="ins" id="ins"><div id="mapa"></div><h1>Instalaciones</h1>'
+const MAPAV = (v => v ? ' sl sl' + v[1] : '')(location.search.match(/[?&]mapa=([123])/)); /* versiones de prueba */
+P.instalaciones = () => '<section class="ins' + MAPAV + '" id="ins"><div id="mapa"></div><h1>Instalaciones</h1>'
   + '<div class="ins-f" id="ins-f"><div>' + INS.map(([n, f]) => '<img src="img/o/' + f + '.jpg" alt="' + n + '">').join('') + '</div><div class="ins-x"><h2></h2><p></p></div><button data-in="-1">Cerrar</button></div>'
   + '<div class="ins-b">' + INS.map(([n], i) => '<button data-in="' + i + '"><i>' + (i + 1) + '</i>' + n + '</button>').join('') + '<a class="lk" href="#/todas">Ver todas las instalaciones</a></div></section>';
 const TODAS = [INS.map(([n, f, d], i) => [n, f, d, '#/instalaciones/' + i, 'Ver en el mapa']), ESTAR.map(([n, f, d, u]) => [n, f, d, u, 'Ver el restaurante'])];

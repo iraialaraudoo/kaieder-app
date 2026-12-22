@@ -312,3 +312,30 @@ body{overflow-x:clip}
  .hojas .w{grid-template-columns:1fr;gap:50px}.hojas{padding:48px 0}.rh{padding:64px 0}.rh-f span b{font-size:11.5px;letter-spacing:-.03em}.rh-f span{font-size:12px;border-radius:9px}
 }
 .mk{transition:opacity .4s}.mk span{transition:opacity .4s,background .25s,box-shadow .25s}.foto .mk:not(.on) span{opacity:0}.foto .mk:not(.on){pointer-events:none}
+
+/* pruebas del mapa: ?mapa=1, 2 o 3. La foto entra por la derecha, difuminada y sin marco */
+.sl .ins-f{inset:0;translate:none;display:block;z-index:3;overflow:hidden;pointer-events:none;transition:visibility 0s .8s}.sl.foto .ins-f{transition:none}.sl .ins-f>button{pointer-events:auto}
+.sl .ins-f>div:first-child,.sl.foto .ins-f>div:first-child{position:absolute;inset:0 0 0 auto;width:68%;aspect-ratio:auto;border-radius:0;clip-path:none;overflow:hidden}
+.sl .ins-f>div:first-child::after{border:0;border-radius:0;background:linear-gradient(transparent 45%,rgba(8,30,56,.82))}
+.sl .ins-x{position:absolute;left:45%;right:auto;bottom:128px;max-width:none}.sl .ins-x h2{font-size:clamp(44px,6.4vw,96px);letter-spacing:-.045em;line-height:1}.sl .ins-x p{font-size:18px;margin-top:10px}
+.sl .ins-f>button{left:auto;right:clamp(24px,5vw,76px);bottom:132px;font-size:15px}
+.sl .ins-x h2,.sl .ins-x p{transform:translateX(90px);transition:transform .5s}.sl.foto .ins-x h2{transform:none;transition:transform 1.1s .3s cubic-bezier(.16,1,.3,1)}.sl.foto .ins-x p{transform:none;transition:transform 1.1s .42s cubic-bezier(.16,1,.3,1)}.sl.foto .ins-x{transition:opacity .6s .4s}
+/* 1: panel que se funde con el mapa */
+.sl1 .ins-f>div:first-child{-webkit-mask-image:linear-gradient(90deg,transparent,#000 42%);mask-image:linear-gradient(90deg,transparent,#000 42%);transform:translateX(100%);transition:transform .75s cubic-bezier(.6,0,.8,.3)}
+.sl1.foto .ins-f>div:first-child{transform:none;transition:transform 1.25s cubic-bezier(.16,1,.3,1)}.sl1 .ins-f img{transform:translateX(-14%) scale(1.3);transition:transform 1.9s cubic-bezier(.16,1,.3,1)}.sl1.foto .ins-f img.on{transform:scale(1.02)}
+/* 2: la foto barre toda la pantalla y el mapa queda asomando */
+.sl2 .ins-f>div:first-child,.sl2.foto .ins-f>div:first-child{width:100%;-webkit-mask:linear-gradient(100deg,transparent 33.3%,#000 50%) 0 0/300% 100% no-repeat;mask:linear-gradient(100deg,transparent 33.3%,#000 50%) 0 0/300% 100% no-repeat}
+.sl2 .ins-f>div:first-child{-webkit-mask-position:0 0;mask-position:0 0;transition:mask-position .8s ease-in,-webkit-mask-position .8s ease-in}.sl2.foto .ins-f>div:first-child{-webkit-mask-position:43% 0;mask-position:43% 0;transition:mask-position 1.5s cubic-bezier(.3,.7,.1,1),-webkit-mask-position 1.5s cubic-bezier(.3,.7,.1,1)}
+.sl2 .ins-f img{transform:translateX(9%) scale(1.2);transition:transform 2.4s cubic-bezier(.16,1,.3,1)}.sl2.foto .ins-f img.on{transform:translateX(3%) scale(1.07)}
+/* 3: mancha suave que llega flotando */
+.sl3 .ins-f>div:first-child,.sl3.foto .ins-f>div:first-child{width:64%;top:3%;bottom:6%;right:-3%;-webkit-mask-image:radial-gradient(closest-side,#000 58%,transparent);mask-image:radial-gradient(closest-side,#000 58%,transparent)}
+.sl3 .ins-f>div:first-child{transform:translateX(105%) rotate(7deg) scale(.8);transition:transform .75s cubic-bezier(.6,0,.8,.3)}.sl3.foto .ins-f>div:first-child{transform:none;transition:transform 1.5s cubic-bezier(.16,1,.3,1)}
+.sl3 .ins-f>div:first-child::after{background:linear-gradient(transparent 50%,rgba(8,30,56,.6))}.sl3.foto .ins-f img.on{animation:flota 9s ease-in-out infinite alternate}@keyframes flota{from{transform:scale(1.04)}to{transform:scale(1.13) translateX(-2%)}}
+@media(max-width:760px){
+ .sl .ins-f{inset:0;height:auto}.sl .ins-f>div:first-child,.sl.foto .ins-f>div:first-child{width:100%;top:40%}
+ .sl .ins-x{left:20px;right:80px;bottom:214px;padding:0}.sl .ins-x h2{font-size:38px}.sl .ins-x p{font-size:15px;margin-top:6px}.sl .ins-f>button{left:auto;right:20px;bottom:216px}
+ .sl1 .ins-f>div:first-child{-webkit-mask-image:linear-gradient(transparent,#000 34%);mask-image:linear-gradient(transparent,#000 34%)}
+ .sl2 .ins-f>div:first-child,.sl2.foto .ins-f>div:first-child{top:0}.sl2 .ins-f>div:first-child,.sl2.foto .ins-f>div:first-child{-webkit-mask-image:linear-gradient(118deg,transparent 33.3%,#000 50%);mask-image:linear-gradient(118deg,transparent 33.3%,#000 50%)}
+ .sl3 .ins-f>div:first-child,.sl3.foto .ins-f>div:first-child{width:124%;right:-12%;top:38%;bottom:12%}
+}
+.sl h1{z-index:4}
