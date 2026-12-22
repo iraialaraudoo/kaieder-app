@@ -317,7 +317,7 @@ body{overflow-x:clip}
 .sl .ins-f{inset:0;translate:none;display:block;z-index:3;overflow:hidden;pointer-events:none;transition:visibility 0s .8s}.sl.foto .ins-f{transition:none}.sl .ins-f>button{pointer-events:auto}
 .sl .ins-f>div:first-child,.sl.foto .ins-f>div:first-child{position:absolute;inset:0 0 0 auto;width:68%;aspect-ratio:auto;border-radius:0;clip-path:none;overflow:hidden}
 .sl .ins-f>div:first-child::after{border:0;border-radius:0;background:linear-gradient(transparent 45%,rgba(8,30,56,.82))}
-.sl .ins-x{position:absolute;left:45%;right:auto;bottom:128px;max-width:none}.sl .ins-x h2{font-size:clamp(44px,6.4vw,96px);letter-spacing:-.045em;line-height:1}.sl .ins-x p{font-size:18px;margin-top:10px}
+.sl .ins-x{position:absolute;left:45%;right:auto;bottom:128px;max-width:none}.sl .ins-x h2{font-size:clamp(44px,5.3vw,84px);letter-spacing:-.045em;line-height:1}.sl .ins-x p{font-size:18px;margin-top:10px}
 .sl .ins-f>button{left:auto;right:clamp(24px,5vw,76px);bottom:132px;font-size:15px}
 .sl .ins-x h2,.sl .ins-x p{transform:translateX(90px);transition:transform .5s}.sl.foto .ins-x h2{transform:none;transition:transform 1.1s .3s cubic-bezier(.16,1,.3,1)}.sl.foto .ins-x p{transform:none;transition:transform 1.1s .42s cubic-bezier(.16,1,.3,1)}.sl.foto .ins-x{transition:opacity .6s .4s}
 /* 1: panel que se funde con el mapa */
