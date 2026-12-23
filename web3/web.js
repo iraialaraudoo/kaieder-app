@@ -84,7 +84,7 @@ const INS = [
 const punto = ([px, py]) => { const W = 512 * Math.pow(2, 18), rad = Math.PI / 180, x = (XY[0] + 180) / 360 * W + (px - 600), y = (1 - Math.log(Math.tan(XY[1] * rad) + 1 / Math.cos(XY[1] * rad)) / Math.PI) / 2 * W + (py - 400);
   return [x / W * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * y / W))) / rad]; };
 const ESTAR = [['Terraza', 'terraza', 'Con la ría delante'], ['Restaurante', 'comedor', 'Abierto a todo el público', '#/restaurante'], ['Cafetería', 'cafeteria', 'Barra, salones y terrazas'], ['Salón', 'salon', 'Sofás y deporte en directo'], ['Juegos de mesa', 'mesas', 'Mus, cartas y tertulia'], ['Txokos y asador', 'txoko', 'Para comer en cuadrilla, con reserva'], ['Zona infantil', 'guarde', 'Jardín y piscina pequeña, hasta 7 años']];
-const LADO = (location.search.match(/[?&]mapa=([abc])/) || [])[1]; /* versiones de prueba: la foto en un lateral */
+const LADO = window.NUEVA ? 'c' : (location.search.match(/[?&]mapa=([abc])/) || [])[1]; /* versiones de prueba: la foto en un lateral */
 P.instalaciones = () => '<section class="ins' + (LADO === 'c' ? ' la lc' : LADO ? ' la la-' + LADO : '') + '" id="ins"><div id="mapa"></div><h1>Instalaciones</h1>'
   + '<div class="ins-f" id="ins-f"><div>' + INS.map(([n, f], i) => (LADO === 'c' ? '<div class="fo" data-in="' + i + '">' : '') + '<img src="img/o/' + f + '.jpg" alt="' + n + '">' + (LADO === 'c' ? '</div>' : '')).join('') + '</div><div class="ins-x"><h2></h2><p></p></div><button data-in="-1">Cerrar</button></div>' + (LADO === 'c' ? '<div class="lc-g">' + INS.map(([n], i) => '<button data-in="' + i + '" aria-label="' + n + '"></button>').join('') + '</div>' : '')
   + '<div class="ins-b">' + INS.map(([n], i) => '<button data-in="' + i + '"><i>' + (i + 1) + '</i>' + n + '</button>').join('') + '<a class="lk" href="#/todas">Ver todas las instalaciones</a></div></section>';
@@ -347,9 +347,10 @@ function pinta() {
   document.documentElement.lang = LANG; document.title = (TIT[p] ? TIT[p] + ' · ' : '') + 'Club Kai Eder · Plentzia';
   document.body.dataset.p = p; document.body.classList.remove('menu');
   document.body.classList.toggle('claro', ['inicio', 'cursillos', 'calendario', 'club', 'instalaciones', 'espacios', 'horarios'].includes(p) || (['restaurante', 'socio'].includes(p) && !s) || (p === 'noticias' && !s) || p === 'contacto');
-  root.innerHTML = cabecera(p) + '<main>' + P[p](s) + '</main>' + (p === 'inicio' ? '' : pie());
+  const FT = window.FOTO || (h => h); root.innerHTML = (window.CAB || cabecera)(p) + '<main>' + FT(P[p](s), p) + '</main>' + (p === 'inicio' ? '' : (window.PIE || pie)());
   scrollTo({ top: igual ? y : 0, behavior: 'instant' }); antes = clave; baja(); if (!QUIETO) $$('.ver').forEach(x => { x.classList.add('esp-v'); ojo.observe(x); });
   if (p === 'restaurante' && !s) hojas(); if (p === 'inicio') vuelo(); if (p === 'instalaciones') mapaIns(); if (p === 'espacios' && ESTAR[s]) cuFoto(s);
+  window.TRAS?.(p, s);
 }
 /* pantalla azul con el logo mientras carga la página siguiente */
 let enTelon = 0;
@@ -359,7 +360,7 @@ function navega() {
   document.body.classList.remove('menu');
   if (document.hidden) return pinta();
   const t = $('#telon'); clearTimeout(enTelon); t.className = 'sube';
-  enTelon = setTimeout(async () => { pinta(); await Promise.all([espera(), new Promise(r => setTimeout(r, QUIETO ? 0 : 450))]); if (t.className === 'sube') t.className = ''; }, QUIETO ? 0 : 320);
+  enTelon = setTimeout(async () => { pinta(); await Promise.all([espera(), new Promise(r => setTimeout(r, QUIETO ? 0 : 450))]); if (t.className === 'sube') t.className = ''; }, QUIETO ? 0 : window.NUEVA ? 600 : 320);
 }
 function baja() {
   const so = !QUIETO && $('#so'); $('#cab')?.classList.toggle('fijo', scrollY > 30 && !(so && scrollY < so.offsetHeight - 70));
@@ -424,5 +425,6 @@ document.addEventListener('submit', e => {
   if (k === 'mensaje') { if (!v('mn')) return mal('Escribe tu nombre.'); if (!MAIL(v('mc')) && !/^[6789]\d{8}$/.test(v('mc').replace(/\s/g, ''))) return mal('Escribe un email o un teléfono válido.'); if (!v('mt')) return mal('Escribe tu mensaje.'); st.ok.mensaje = 'Así se vería al enviar el mensaje.' + dem; }
   pinta();
 });
+if (window.NUEVA) NUEVA();
 pinta();
 espera().then(() => setTimeout(() => $('#telon').className = '', 350));
