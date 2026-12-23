@@ -349,7 +349,7 @@ function pinta() {
   document.body.classList.toggle('claro', ['inicio', 'cursillos', 'calendario', 'club', 'instalaciones', 'espacios', 'horarios'].includes(p) || (['restaurante', 'socio'].includes(p) && !s) || (p === 'noticias' && !s) || p === 'contacto');
   const FT = window.FOTO || (h => h); root.innerHTML = (window.CAB || cabecera)(p) + '<main>' + FT(P[p](s), p) + '</main>' + (p === 'inicio' ? '' : (window.PIE || pie)());
   scrollTo({ top: igual ? y : 0, behavior: 'instant' }); antes = clave; baja(); if (!QUIETO) $$('.ver').forEach(x => { x.classList.add('esp-v'); ojo.observe(x); });
-  if (p === 'restaurante' && !s) hojas(); if (p === 'inicio') vuelo(); if (p === 'instalaciones') mapaIns(); if (p === 'espacios' && ESTAR[s]) cuFoto(s);
+  if (p === 'restaurante' && !s) hojas(); if (p === 'inicio') (window.VUELO || vuelo)(); if (p === 'instalaciones') mapaIns(); if (p === 'espacios' && ESTAR[s]) cuFoto(s);
   window.TRAS?.(p, s);
 }
 /* pantalla azul con el logo mientras carga la página siguiente */
