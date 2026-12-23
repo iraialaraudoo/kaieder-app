@@ -371,3 +371,5 @@ body{overflow-x:clip}
 }
 .lc .ins-f::after{content:"";position:absolute;z-index:3;top:0;left:0;right:0;height:120px;pointer-events:none;background:linear-gradient(rgba(8,38,74,.92),rgba(8,38,74,.7) 45%,transparent);opacity:0;transition:opacity .6s}.lc.foto .ins-f::after{opacity:1}
 @media(min-width:761px){.lc.foto .ins-b{right:calc(var(--p) + 5.5vw);column-gap:22px}}
+
+.to-b{height:auto;min-height:min(60vh,470px);padding-top:44px;padding-bottom:44px}.to-b p{color:#fff;max-width:430px;margin-top:14px;font-size:17px;line-height:1.5}.to-b .to-s{font-size:15px;margin-top:20px}.to-s a{border-bottom:1px solid var(--o)}
