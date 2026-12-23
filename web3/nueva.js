@@ -3,7 +3,7 @@
    Se carga antes que web.js, que llama a NUEVA() antes de pintar
    ========================================================= */
 window.NUEVA = () => {
-  document.body.classList.add('nv');
+  document.body.classList.add('nv'); history.scrollRestoration = 'manual'; /* al recargar se empieza arriba */
   const FINO = matchMedia('(hover: hover) and (pointer: fine)').matches, movil = () => innerWidth <= 820;
   const lim = x => Math.max(0, Math.min(1, x)), NOMBRE = 'Kai Eder';
 
