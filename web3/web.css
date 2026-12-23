@@ -313,29 +313,31 @@ body{overflow-x:clip}
 }
 .mk{transition:opacity .4s}.mk span{transition:opacity .4s,background .25s,box-shadow .25s}.foto .mk:not(.on) span{opacity:0}.foto .mk:not(.on){pointer-events:none}
 
-/* pruebas del mapa: ?mapa=1, 2 o 3. La foto entra por la derecha, difuminada y sin marco */
-.sl .ins-f{inset:0;translate:none;display:block;z-index:3;overflow:hidden;pointer-events:none;transition:visibility 0s .8s}.sl.foto .ins-f{transition:none}.sl .ins-f>button{pointer-events:auto}
-.sl .ins-f>div:first-child,.sl.foto .ins-f>div:first-child{position:absolute;inset:0 0 0 auto;width:68%;aspect-ratio:auto;border-radius:0;clip-path:none;overflow:hidden}
-.sl .ins-f>div:first-child::after{border:0;border-radius:0;background:linear-gradient(transparent 45%,rgba(8,30,56,.82))}
-.sl .ins-x{position:absolute;left:45%;right:auto;bottom:128px;max-width:none}.sl .ins-x h2{font-size:clamp(44px,5.3vw,84px);letter-spacing:-.045em;line-height:1}.sl .ins-x p{font-size:18px;margin-top:10px}
-.sl .ins-f>button{left:auto;right:clamp(24px,5vw,76px);bottom:132px;font-size:15px}
-.sl .ins-x h2,.sl .ins-x p{transform:translateX(90px);transition:transform .5s}.sl.foto .ins-x h2{transform:none;transition:transform 1.1s .3s cubic-bezier(.16,1,.3,1)}.sl.foto .ins-x p{transform:none;transition:transform 1.1s .42s cubic-bezier(.16,1,.3,1)}.sl.foto .ins-x{transition:opacity .6s .4s}
-/* 1: panel que se funde con el mapa */
-.sl1 .ins-f>div:first-child{-webkit-mask-image:linear-gradient(90deg,transparent,#000 42%);mask-image:linear-gradient(90deg,transparent,#000 42%);transform:translateX(100%);transition:transform .75s cubic-bezier(.6,0,.8,.3)}
-.sl1.foto .ins-f>div:first-child{transform:none;transition:transform 1.25s cubic-bezier(.16,1,.3,1)}.sl1 .ins-f img{transform:translateX(-14%) scale(1.3);transition:transform 1.9s cubic-bezier(.16,1,.3,1)}.sl1.foto .ins-f img.on{transform:scale(1.02)}
-/* 2: la foto barre toda la pantalla y el mapa queda asomando */
-.sl2 .ins-f>div:first-child,.sl2.foto .ins-f>div:first-child{width:100%;-webkit-mask:linear-gradient(100deg,transparent 33.3%,#000 50%) 0 0/300% 100% no-repeat;mask:linear-gradient(100deg,transparent 33.3%,#000 50%) 0 0/300% 100% no-repeat}
-.sl2 .ins-f>div:first-child{-webkit-mask-position:0 0;mask-position:0 0;transition:mask-position .8s ease-in,-webkit-mask-position .8s ease-in}.sl2.foto .ins-f>div:first-child{-webkit-mask-position:43% 0;mask-position:43% 0;transition:mask-position 1.5s cubic-bezier(.3,.7,.1,1),-webkit-mask-position 1.5s cubic-bezier(.3,.7,.1,1)}
-.sl2 .ins-f img{transform:translateX(9%) scale(1.2);transition:transform 2.4s cubic-bezier(.16,1,.3,1)}.sl2.foto .ins-f img.on{transform:translateX(3%) scale(1.07)}
-/* 3: mancha suave que llega flotando */
-.sl3 .ins-f>div:first-child,.sl3.foto .ins-f>div:first-child{width:64%;top:3%;bottom:6%;right:-3%;-webkit-mask-image:radial-gradient(closest-side,#000 58%,transparent);mask-image:radial-gradient(closest-side,#000 58%,transparent)}
-.sl3 .ins-f>div:first-child{transform:translateX(105%) rotate(7deg) scale(.8);transition:transform .75s cubic-bezier(.6,0,.8,.3)}.sl3.foto .ins-f>div:first-child{transform:none;transition:transform 1.5s cubic-bezier(.16,1,.3,1)}
-.sl3 .ins-f>div:first-child::after{background:linear-gradient(transparent 50%,rgba(8,30,56,.6))}.sl3.foto .ins-f img.on{animation:flota 9s ease-in-out infinite alternate}@keyframes flota{from{transform:scale(1.04)}to{transform:scale(1.13) translateX(-2%)}}
+/* pruebas del mapa: ?mapa=a, b o c. La foto va solo en el lateral derecho y el mapa se ve entero */
+.la{--p:37vw;--s:cubic-bezier(.16,1,.3,1)}
+.la.foto #mapa canvas{filter:none}.la.foto .mk:not(.on) span{opacity:1}.la.foto .mk:not(.on){pointer-events:auto}
+.la .ins-f,.la.foto .ins-f{left:auto;right:0;top:0;bottom:0;width:var(--p);height:auto;margin:0;translate:none;display:block;z-index:3;overflow:hidden;transition:visibility 0s .6s}.la.foto .ins-f{transition:none}
+.la .ins-f>div:first-child,.la.foto .ins-f>div:first-child{position:absolute;inset:0;width:auto;aspect-ratio:auto;border-radius:0;clip-path:none;overflow:hidden;transform:translateX(100%);transition:transform .6s cubic-bezier(.6,0,.8,.3)}.la.foto .ins-f>div:first-child{transform:none;transition:none}
+.la .ins-f>div:first-child::after{z-index:3;border:0;border-radius:0;background:linear-gradient(rgba(8,30,56,.5),transparent 18%,transparent 52%,rgba(8,30,56,.88))}
+.la .ins-f img,.la.foto .ins-f img{opacity:1;width:100%;height:100%;object-fit:cover;transform:translateX(100%);transition:none}
+.la.foto .ins-f img.antes{z-index:1;transform:translateX(-22%);transition:transform 1.1s var(--s)}.la.foto .ins-f img.on{z-index:2;transform:none;transition:transform 1.1s var(--s)}
+.la .ins-x{position:absolute;left:36px;right:28px;bottom:84px;max-width:none;opacity:0;transform:translateX(50px);transition:opacity .2s,transform 0s .2s}.la.foto .ins-x{opacity:0;transition:opacity .2s,transform 0s .2s}.la.foto.tx .ins-x{opacity:1;transform:none;transition:opacity .5s,transform .9s var(--s)}
+.la .ins-x h2{font-size:clamp(30px,3.7vw,58px);letter-spacing:-.04em;line-height:1.02}.la .ins-x p{font-size:17px;margin-top:8px}.la .ins-f>button{left:36px;right:auto;bottom:40px;font-size:15px}
+.la .ins-b{transition:none}.la.foto .ins-b{right:calc(var(--p) + 32px)}
+/* b: el borde se difumina con el mapa */
+.la-b{--p:46vw}.la-b .ins-f{-webkit-mask-image:linear-gradient(90deg,transparent,#000 38%);mask-image:linear-gradient(90deg,transparent,#000 38%)}.la-b .ins-x{left:36%}.la-b .ins-f>button{left:36%}.la-b.foto .ins-b{right:calc(var(--p) - 40px)}
+/* c: columna de fotos que sube y baja hasta la elegida */
+.la-c{--p:35vw;--a:58vh}.la-c .ins-f>div:first-child,.la-c.foto .ins-f>div:first-child{overflow:visible;right:28px;transition:transform .6s cubic-bezier(.6,0,.8,.3)}.la-c.foto .ins-f>div:first-child{transition:transform 1.1s var(--s)}.la-c .ins-f>div:first-child::after{display:none}
+.la-c .ins-f img,.la-c.foto .ins-f img,.la-c.foto .ins-f img.on,.la-c.foto .ins-f img.antes{inset:auto 0 auto 0;top:calc(50% - var(--a)/2 + 20px);height:var(--a);border-radius:22px;z-index:1;transform:translateY(calc((var(--k) - var(--i,0))*(var(--a) + 18px)));transition:transform 1.2s var(--s),filter .8s;filter:brightness(.5)}.la-c.foto .ins-f img.on{filter:none}
+.la-c .ins-f>div:first-child::before{content:"";position:absolute;z-index:3;left:0;right:0;top:calc(50% + 20px);height:calc(var(--a)/2);border-radius:0 0 22px 22px;background:linear-gradient(transparent,rgba(8,30,56,.85))}
+.la-c .ins-x{left:28px;right:52px;bottom:calc(50% - var(--a)/2 + 48px)}.la-c .ins-f>button{left:28px;bottom:calc(50% - var(--a)/2 + 6px)}
 @media(max-width:760px){
- .sl .ins-f{inset:0;height:auto}.sl .ins-f>div:first-child,.sl.foto .ins-f>div:first-child{width:100%;top:40%}
- .sl .ins-x{left:20px;right:80px;bottom:214px;padding:0}.sl .ins-x h2{font-size:38px}.sl .ins-x p{font-size:15px;margin-top:6px}.sl .ins-f>button{left:auto;right:20px;bottom:216px}
- .sl1 .ins-f>div:first-child{-webkit-mask-image:linear-gradient(transparent,#000 34%);mask-image:linear-gradient(transparent,#000 34%)}
- .sl2 .ins-f>div:first-child,.sl2.foto .ins-f>div:first-child{top:0}.sl2 .ins-f>div:first-child,.sl2.foto .ins-f>div:first-child{-webkit-mask-image:linear-gradient(118deg,transparent 33.3%,#000 50%);mask-image:linear-gradient(118deg,transparent 33.3%,#000 50%)}
- .sl3 .ins-f>div:first-child,.sl3.foto .ins-f>div:first-child{width:124%;right:-12%;top:38%;bottom:12%}
+ .la,.la-b,.la-c{--p:52vw}.la-b{--p:60vw}.la .ins-b{right:20px}.la.foto .ins-b{right:calc(var(--p) + 6px);flex-direction:column;gap:0}.la.foto .ins-b button{font-size:14px;padding:6px 0;text-align:left}.la.foto .ins-b .lk{margin:12px 0 0;font-size:14px}.la-b.foto .ins-b{right:calc(var(--p) - 14px)}
+ .la .ins-x{left:18px;right:14px;padding:0;bottom:70px}.la .ins-x h2{font-size:27px}.la .ins-x p{font-size:14px}.la .ins-f>button{left:18px;bottom:30px}
+ .la-b .ins-x,.la-b .ins-f>button{left:26%}.la-c .ins-f>div:first-child,.la-c.foto .ins-f>div:first-child{right:14px}.la-c .ins-x{left:16px;right:26px;bottom:calc(50% - var(--a)/2 + 34px)}.la-c .ins-f>button{left:16px;bottom:calc(50% - var(--a)/2 - 4px)}
 }
-.sl h1{z-index:4}
+.la .ins-f>div:first-child{isolation:isolate}.la .ins-x,.la .ins-f>button{z-index:4}.la h1{z-index:4}
+@media(max-width:760px){
+ .la.foto .ins-b{right:calc(var(--p) + 6px)}.la.foto .ins-b button{display:none}.la-c{--p:50vw;--a:52vh}
+ .la.foto .mk span{height:24px;border-radius:12px;box-shadow:0 0 0 3px rgba(255,255,255,.5)}.la.foto .mk i{width:24px;font-size:12px;line-height:24px}
+}

@@ -84,8 +84,8 @@ const INS = [
 const punto = ([px, py]) => { const W = 512 * Math.pow(2, 18), rad = Math.PI / 180, x = (XY[0] + 180) / 360 * W + (px - 600), y = (1 - Math.log(Math.tan(XY[1] * rad) + 1 / Math.cos(XY[1] * rad)) / Math.PI) / 2 * W + (py - 400);
   return [x / W * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * y / W))) / rad]; };
 const ESTAR = [['Terraza', 'terraza', 'Con la ría delante'], ['Restaurante', 'comedor', 'Abierto a todo el público', '#/restaurante'], ['Cafetería', 'cafeteria', 'Barra, salones y terrazas'], ['Salón', 'salon', 'Sofás y deporte en directo'], ['Juegos de mesa', 'mesas', 'Mus, cartas y tertulia'], ['Txokos y asador', 'txoko', 'Para comer en cuadrilla, con reserva'], ['Zona infantil', 'guarde', 'Jardín y piscina pequeña, hasta 7 años']];
-const MAPAV = (v => v ? ' sl sl' + v[1] : '')(location.search.match(/[?&]mapa=([123])/)); /* versiones de prueba */
-P.instalaciones = () => '<section class="ins' + MAPAV + '" id="ins"><div id="mapa"></div><h1>Instalaciones</h1>'
+const LADO = (location.search.match(/[?&]mapa=([abc])/) || [])[1]; /* versiones de prueba: la foto en un lateral */
+P.instalaciones = () => '<section class="ins' + (LADO ? ' la la-' + LADO : '') + '" id="ins"><div id="mapa"></div><h1>Instalaciones</h1>'
   + '<div class="ins-f" id="ins-f"><div>' + INS.map(([n, f]) => '<img src="img/o/' + f + '.jpg" alt="' + n + '">').join('') + '</div><div class="ins-x"><h2></h2><p></p></div><button data-in="-1">Cerrar</button></div>'
   + '<div class="ins-b">' + INS.map(([n], i) => '<button data-in="' + i + '"><i>' + (i + 1) + '</i>' + n + '</button>').join('') + '<a class="lk" href="#/todas">Ver todas las instalaciones</a></div></section>';
 const TODAS = [INS.map(([n, f, d], i) => [n, f, d, '#/instalaciones/' + i, 'Ver en el mapa']), ESTAR.map(([n, f, d, u]) => [n, f, d, u, 'Ver el restaurante'])];
@@ -116,7 +116,20 @@ function mapaIns() {
   } catch (e) { MAPA = null; }
 }
 let insT = 0;
+function insLado(i) {
+  const f = $('#ins-f'), s = $('#ins'); if (!f) return; const ya = s.classList.contains('foto'), im = $$('img', f), mov = innerWidth < 760, t = QUIETO ? 0 : 1300;
+  if (ya && i === insN) return; clearTimeout(insT); s.classList.remove('tx');
+  $$('[data-in]').forEach(b => b.classList.toggle('on', i >= 0 && +b.dataset.in === i));
+  if (i < 0) { insN = i; s.classList.remove('foto'); MAPA?.easeTo({ ...VISTA, zoom: mov ? 16.9 : 17.9, duration: t }); return; }
+  const ps = INS.map(x => punto(x[3][0])), q = ps[i], c = [0, 1].map(k => ps.reduce((a, p) => a + p[k], 0) / ps.length * .7 + q[k] * .3);
+  MAPA?.easeTo({ center: c, offset: mov ? [-innerWidth * .25, -innerHeight * .12] : [-innerWidth * .2, 0], zoom: mov ? 16.7 : 17.85, duration: t });
+  if (!ya) { im.forEach(x => x.classList.remove('on', 'antes')); f.offsetWidth; }
+  im.forEach((x, k) => { x.style.setProperty('--k', k); x.classList.toggle('antes', ya && k === insN); x.classList.toggle('on', k === i); });
+  f.style.setProperty('--i', i); s.classList.add('foto'); insN = i;
+  insT = setTimeout(() => { $('h2', f).textContent = INS[i][0]; $('p', f).textContent = INS[i][2]; s.classList.add('tx'); }, QUIETO ? 0 : ya ? 260 : 450);
+}
 function insIr(i) {
+  if (LADO) return insLado(i);
   const f = $('#ins-f'); if (!f) return; insN = i; clearTimeout(insT);
   $$('[data-in]').forEach(b => b.classList.toggle('on', i >= 0 && +b.dataset.in === i));
   const mov = innerWidth < 760, t = QUIETO ? 0 : 1300; $('#ins').classList.remove('foto');
