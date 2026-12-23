@@ -85,8 +85,8 @@ const punto = ([px, py]) => { const W = 512 * Math.pow(2, 18), rad = Math.PI / 1
   return [x / W * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * y / W))) / rad]; };
 const ESTAR = [['Terraza', 'terraza', 'Con la ría delante'], ['Restaurante', 'comedor', 'Abierto a todo el público', '#/restaurante'], ['Cafetería', 'cafeteria', 'Barra, salones y terrazas'], ['Salón', 'salon', 'Sofás y deporte en directo'], ['Juegos de mesa', 'mesas', 'Mus, cartas y tertulia'], ['Txokos y asador', 'txoko', 'Para comer en cuadrilla, con reserva'], ['Zona infantil', 'guarde', 'Jardín y piscina pequeña, hasta 7 años']];
 const LADO = (location.search.match(/[?&]mapa=([abc])/) || [])[1]; /* versiones de prueba: la foto en un lateral */
-P.instalaciones = () => '<section class="ins' + (LADO ? ' la la-' + LADO : '') + '" id="ins"><div id="mapa"></div><h1>Instalaciones</h1>'
-  + '<div class="ins-f" id="ins-f"><div>' + INS.map(([n, f]) => '<img src="img/o/' + f + '.jpg" alt="' + n + '">').join('') + '</div><div class="ins-x"><h2></h2><p></p></div><button data-in="-1">Cerrar</button></div>'
+P.instalaciones = () => '<section class="ins' + (LADO === 'c' ? ' la lc' : LADO ? ' la la-' + LADO : '') + '" id="ins"><div id="mapa"></div><h1>Instalaciones</h1>'
+  + '<div class="ins-f" id="ins-f"><div>' + INS.map(([n, f], i) => (LADO === 'c' ? '<div class="fo" data-in="' + i + '">' : '') + '<img src="img/o/' + f + '.jpg" alt="' + n + '">' + (LADO === 'c' ? '</div>' : '')).join('') + '</div><div class="ins-x"><h2></h2><p></p></div><button data-in="-1">Cerrar</button></div>' + (LADO === 'c' ? '<div class="lc-g">' + INS.map(([n], i) => '<button data-in="' + i + '" aria-label="' + n + '"></button>').join('') + '</div>' : '')
   + '<div class="ins-b">' + INS.map(([n], i) => '<button data-in="' + i + '"><i>' + (i + 1) + '</i>' + n + '</button>').join('') + '<a class="lk" href="#/todas">Ver todas las instalaciones</a></div></section>';
 const TODAS = [INS.map(([n, f, d], i) => [n, f, d, '#/instalaciones/' + i, 'Ver en el mapa']), ESTAR.map(([n, f, d, u]) => [n, f, d, u, 'Ver el restaurante'])];
 const toTx = ([n, , d, u, t]) => '<h2>' + n + '</h2><p>' + d + '</p>' + (u ? '<a class="lk" href="' + u + '">' + t + '</a>' : '');
@@ -116,16 +116,32 @@ function mapaIns() {
   } catch (e) { MAPA = null; }
 }
 let insT = 0;
+/* columna sin fin: cada foto se coloca a -3..2 pasos de la elegida; la que da la vuelta salta antes, fuera de la vista */
+const vuelta = x => ((x + 3) % 6 + 6) % 6 - 3;
+function insColumna(i, ya) {
+  const s = $('#ins'), l = $$('.fo'), p = ya ? vuelta(i - insN) : 0, pon = (x, d) => x.style.setProperty('--d', d);
+  l.forEach((x, k) => { const d = vuelta(k - i); if (!ya || +x.style.getPropertyValue('--d') !== d + p) { x.classList.add('ya'); pon(x, d + p); } });
+  s.offsetWidth; l.forEach(x => x.classList.remove('ya')); s.classList.toggle('nace', !ya); s.offsetWidth;
+  l.forEach((x, k) => { pon(x, vuelta(k - i)); x.classList.toggle('on', k === i); });
+}
+let insR = 0, insY = null;
+const insPaso = d => { if (LADO !== 'c' || insN < 0 || !$('#ins') || Date.now() - insR < 650) return; insR = Date.now(); insIr((insN + d + INS.length) % INS.length); };
+if (LADO === 'c') {
+  document.addEventListener('wheel', e => { if (insN < 0 || !e.target.closest('.lc .ins-f')) return; e.preventDefault(); if (Math.abs(e.deltaY) > 8) insPaso(Math.sign(e.deltaY)); }, { passive: false });
+  document.addEventListener('touchstart', e => { insY = e.target.closest('.lc .ins-f') ? e.touches[0].clientY : null; }, { passive: true });
+  document.addEventListener('touchend', e => { if (insY === null) return; const d = insY - e.changedTouches[0].clientY; insY = null; if (Math.abs(d) > 40) insPaso(Math.sign(d)); });
+  document.addEventListener('keydown', e => { if (insN < 0 || !$('#ins')) return; if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); insPaso(e.key === 'ArrowDown' ? 1 : -1); } if (e.key === 'Escape') insIr(-1); });
+}
 function insLado(i) {
   const f = $('#ins-f'), s = $('#ins'); if (!f) return; const ya = s.classList.contains('foto'), im = $$('img', f), mov = innerWidth < 760, t = QUIETO ? 0 : 1300;
   if (ya && i === insN) return; clearTimeout(insT); s.classList.remove('tx');
   $$('[data-in]').forEach(b => b.classList.toggle('on', i >= 0 && +b.dataset.in === i));
   if (i < 0) { insN = i; s.classList.remove('foto'); MAPA?.easeTo({ ...VISTA, zoom: mov ? 16.9 : 17.9, duration: t }); return; }
   const ps = INS.map(x => punto(x[3][0])), q = ps[i], c = [0, 1].map(k => ps.reduce((a, p) => a + p[k], 0) / ps.length * .7 + q[k] * .3);
-  MAPA?.easeTo({ center: c, offset: mov ? [-innerWidth * .25, -innerHeight * .12] : [-innerWidth * .2, 0], zoom: mov ? 16.7 : 17.85, duration: t });
+  MAPA?.easeTo({ center: c, offset: mov ? [-innerWidth * .25, -innerHeight * .12] : [-innerWidth * .2, 0], zoom: mov ? 16.7 : 17.85, bearing: VISTA.bearing + (LADO === 'c' ? (i - 2.5) * 2.2 : 0), duration: LADO === 'c' && t ? 1700 : t });
+  if (LADO === 'c') insColumna(i, ya); else {
   if (!ya) { im.forEach(x => x.classList.remove('on', 'antes')); f.offsetWidth; }
-  im.forEach((x, k) => { x.style.setProperty('--k', k); x.classList.toggle('antes', ya && k === insN); x.classList.toggle('on', k === i); });
-  f.style.setProperty('--i', i); s.classList.add('foto'); insN = i;
+  im.forEach((x, k) => { x.style.setProperty('--k', k); x.classList.toggle('antes', ya && k === insN); x.classList.toggle('on', k === i); }); } s.classList.add('foto'); insN = i;
   insT = setTimeout(() => { $('h2', f).textContent = INS[i][0]; $('p', f).textContent = INS[i][2]; s.classList.add('tx'); }, QUIETO ? 0 : ya ? 260 : 450);
 }
 function insIr(i) {
