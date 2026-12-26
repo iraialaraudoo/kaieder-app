@@ -74,7 +74,8 @@ function vuelo() {
 /* ---------- instalaciones ---------- */
 /* puntos en píxeles sobre la ortofoto centrada en el club (1200x800, zoom 18) */
 const INS = [
-  ['Piscinas', 'piscina', 'Adultos e infantil, abiertas en verano', [[550, 395], [600, 605]]],
+  ['Piscina de adultos', 'piscina', 'Para nadar, abierta en verano', [[550, 395]]],
+  ['Piscina infantil', 'infantil', 'Para los pequeños, abierta en verano', [[600, 605]]],
   ['Tenis', 'tenis', 'Dos pistas junto a la ría, con escuela y torneo social', [[363, 523], [457, 484]]],
   ['Pádel', 'padel', 'Pista de cristal, al lado de la piscina', [[318, 415]]],
   ['Polideportiva', 'poli', 'Futbito, baloncesto y patines', [[425, 632]]],
