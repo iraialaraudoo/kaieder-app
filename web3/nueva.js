@@ -20,6 +20,21 @@ window.NUEVA = () => {
 
   /* ---------- portada: el mapa se acerca despacio al club (vuelo() en web.js) ---------- */
   P.inicio = () => '<section class="ini" id="ini"><div id="mapa"></div><div class="ini-t"><h1>Frente a la ría,<br>desde 1963</h1><a class="ini-h" href="#/horarios">' + hoyTxt() + '</a><p><a class="bt" href="#/instalaciones">Conocer el club</a><a class="lk" href="#/restaurante/reservar">Reservar mesa</a></p></div></section>';
+  /* la foto aérea editada (img/dron.jpg) va dentro del mapa, en su sitio real: es la vista de 1920x1080 a zoom 14.5.
+     El vuelo empieza con ella y se funde con la ortofoto al acercarse. */
+  const esquinas = () => { const W = 512 * 2 ** 14.5, r = Math.PI / 180, x = (XY[0] + 180) / 360 * W, y = (1 - Math.asinh(Math.tan(XY[1] * r)) / Math.PI) / 2 * W;
+    return [[-960, -540], [960, -540], [960, 540], [-960, 540]].map(([a, b]) => [(x + a) / W * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + b) / W))) / r]); };
+  window.VUELO = () => {
+    if (!window.maplibregl || QUIETO) return; const caja = $('#ini');
+    try {
+      const m = MAPA = new maplibregl.Map({ container: $('#mapa'), interactive: false, attributionControl: false, fadeDuration: 0, center: XY, zoom: 14.5 + Math.log2(Math.max(caja.offsetWidth / 1920, caja.offsetHeight / 1080)),
+        style: { version: 8, sources: { pnoa: PNOA, dron: { type: 'image', url: 'img/dron.jpg', coordinates: esquinas() } }, layers: [...CAPAS.slice(0, 1), { ...CAPAS[1], paint: { 'raster-saturation': .22, 'raster-contrast': .16 } },
+          { id: 'dron', type: 'raster', source: 'dron', paint: { 'raster-fade-duration': 0, 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 15, 1, 16.2, 0] } }] } });
+      const pin = document.createElement('div'); pin.className = 'pin'; pin.innerHTML = '<img src="img/logo.png" alt="Club Kai Eder">';
+      new maplibregl.Marker({ element: pin }).setLngLat([-2.9451, 43.4097]).addTo(m);
+      m.on('load', () => { caja.classList.add('viva'); MT = setTimeout(() => m.easeTo({ zoom: 17.9, duration: 26000, easing: x => -(Math.cos(Math.PI * x) - 1) / 2 }), 1200); });
+    } catch (e) { MAPA = null; }
+  };
 
   /* ---------- cabecera, menú y pie ---------- */
   const mm = () => { const p = typeof prox === 'function' ? prox()[0] : null, v = esVerano(HOY); return [
