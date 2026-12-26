@@ -1,4 +1,4 @@
-/* «Baja al club»: el vuelo de la portada, la cabecera, el menú y el pie */
+/* Portada, cabecera, menú, pie y cambio de página */
 .nv{--g1:clamp(20px,3vw,48px);--s:cubic-bezier(.22,1,.36,1);--c:cubic-bezier(.76,0,.24,1);--bo:cubic-bezier(.34,1.5,.5,1);--h:72px}
 html.lenis{scroll-behavior:auto}.lenis.lenis-stopped{overflow:hidden}
 .nv main h1{font-size:clamp(42px,5.6vw,92px);letter-spacing:-.045em;line-height:1}.nv main h2{letter-spacing:-.03em}
@@ -28,35 +28,10 @@ html.lenis{scroll-behavior:auto}.lenis.lenis-stopped{overflow:hidden}
 .nm nav b{font:600 clamp(30px,min(6.6vh,5vw),64px)/1.1 "Inter Tight";letter-spacing:-.035em;transition:transform .5s var(--s)}.nm nav small{font-size:15.5px;color:#BCD0E6;text-align:right}.nm nav a:hover b{transform:translateX(16px)}.nm nav a:hover small{color:#fff}
 .nm-p{flex:none;padding:0 var(--g1) 26px;display:flex;gap:28px;align-items:center;font-weight:500}.nm-p .idi{margin-left:auto}
 
-/* ---------- el vuelo ---------- */
-.ve-v{position:relative;background:var(--nd)}.vs{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:#fff;background:#1f5574 url(img/vuelo-a.jpg) 50%/cover}
-.vs #mapa{position:absolute;inset:0;opacity:0;transition:opacity 1s}.viva .vs #mapa{opacity:1}
-.vs::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(rgba(6,26,52,.55),transparent 22%,transparent 72%,rgba(6,26,52,.6))}
-.vh{position:absolute;z-index:3;left:var(--g1);right:var(--g1);top:50%;margin-top:clamp(-250px,-14.5vw,-110px)}
-.vh::before{content:"";position:absolute;z-index:-1;left:-20vw;top:-24vh;width:90vw;height:calc(100% + 48vh);background:radial-gradient(closest-side,rgba(6,26,52,.62),transparent)}
-.nv .vh h1{color:#fff;font-size:clamp(76px,13.2vw,250px);letter-spacing:-.06em;line-height:.88;font-weight:600}#punto{display:inline-block;width:.2em;height:.2em;margin-left:.07em}
-.vh p{margin-top:clamp(22px,3vw,40px);font-size:17px}.vh a{display:inline-block;margin-top:6px;font-size:17px;font-weight:600;border-bottom:2px solid var(--o);padding-bottom:2px}
-.vpel{position:absolute;z-index:4;left:0;top:0;will-change:transform;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(6,26,52,.35))}.vpel svg{display:block;width:100%;height:100%}
-.vsom{position:absolute;z-index:2;left:0;top:0;width:52px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(4,18,38,.95),transparent);opacity:0;pointer-events:none}
-.ves{position:absolute;z-index:3;left:0;top:0;width:9px;height:9px;border-radius:50%;background:#fff;opacity:0;pointer-events:none}
-
-.vf{position:absolute;inset:0;z-index:5;visibility:hidden;overflow:hidden;background:var(--nd)}.vf>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.vf::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(6,26,52,.5),transparent 20%,transparent 78%,rgba(6,26,52,.5)),linear-gradient(90deg,rgba(6,26,52,.72),rgba(6,26,52,.34) 40%,transparent 68%)}
-.vf>div{position:absolute;z-index:2;left:var(--g1);top:50%;transform:translateY(-50%);max-width:92vw}
-.nv .vf h2{color:#fff;font-size:clamp(58px,10.4vw,200px);letter-spacing:-.055em;line-height:1;font-weight:600}
-.vt{display:block;white-space:nowrap;overflow:hidden;padding:.06em .08em .12em 0}.vt i{display:inline-block;font-style:normal;transform:translateY(130%);transition:transform .3s}.on .vt i{transform:none;transition:transform .75s calc(var(--i)*.028s) var(--bo)}
-.vf p{margin-top:14px;max-width:30em;font-size:19px;line-height:1.45;opacity:0;transform:translateY(24px);transition:opacity .2s,transform .2s}.vf.on p{opacity:1;transform:none;transition:opacity .6s .22s,transform .8s .22s var(--s)}.vf.on .ve{transition-delay:.32s}
-.ve{display:flex;align-items:center;gap:26px}.vf .ve{margin-top:30px}.vb{background:#fff;color:var(--n);font:600 16.5px/1 "Inter Tight",Inter;padding:18px 26px;border-radius:99px;transition:background .3s,color .3s}.vb:hover{background:var(--o);color:#fff}.vl{font-size:16px;font-weight:500;border-bottom:2px solid var(--o);padding-bottom:3px}
-.vfin{background:var(--o)}.vfin::after{display:none}.vfin>svg{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax;opacity:.5}.vfin .vb:hover{background:var(--n)}.vfin .vl{border-color:#fff}
-.vfin>div{left:0;right:0;max-width:none;text-align:center}.vfin p{margin-inline:auto;max-width:38em}.nv .vfin h2{letter-spacing:-.025em}.vfin .ve{justify-content:center}.vfin .vt{padding-right:0}
-
-/* recorrido */
-.vr{position:absolute;z-index:6;left:var(--g1);right:var(--g1);bottom:26px;display:flex;justify-content:space-between;opacity:0;transform:translateY(20px);transition:opacity .5s,transform .7s var(--s);pointer-events:none}.vr.on{opacity:1;transform:none;pointer-events:auto}
-.vr::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;border-radius:2px;background:rgba(255,255,255,.34)}.vr>i{position:absolute;top:-6px;width:14px;height:14px;border-radius:50%;background:var(--o);box-shadow:0 0 0 3px #fff;left:-7px;transform:translateX(var(--v,7px))}.vr.nar>i{background:var(--n)}
-.vr button{padding:18px 0 6px;font-size:14.5px;font-weight:500;opacity:.72;transition:opacity .3s}.vr button:hover,.vr button.on{opacity:1}.vr button.on{font-weight:600}
-
-/* sin movimiento */
-.vq{position:relative;min-height:80vh;display:flex;flex-direction:column;justify-content:flex-end;padding:110px var(--g1) 60px;background:var(--nd);color:#fff}.vq>*{position:relative;z-index:1}.vq>img{position:absolute;inset:0;z-index:0;filter:brightness(.7)}.nv .vq h1,.nv .vq h2{color:#fff;font-size:clamp(50px,9vw,140px)}.vq p{margin-top:14px;font-size:18px}
+/* portada */
+.nv .ini{background:#1f5574 url(img/vuelo-a.jpg) 50%/cover}
+.nv .ini h1{font-size:clamp(40px,5.4vw,84px);letter-spacing:-.04em;line-height:1.02}
+.ini-h{display:inline-block;margin-top:20px;color:var(--nd);font-size:18px;font-weight:600;border-bottom:2px solid var(--o);padding-bottom:3px}
 
 /* pie */
 .nf{position:relative;z-index:1;background:var(--n);color:#fff;padding:64px var(--g1) 18px}
@@ -66,11 +41,7 @@ html.lenis{scroll-behavior:auto}.lenis.lenis-stopped{overflow:hidden}
 
 @media(max-width:1060px){.nv .nc nav,.nc-a{display:none}.nv .nc{grid-template-columns:1fr auto}}
 @media(max-width:820px){
- .vs{background-image:url(img/vuelo-b.jpg)}.nv{--h:64px}.nc-d{gap:10px}.nc-m{margin-right:-10px}
+ .nv{--h:64px}.nc-d{gap:10px}.nc-m{margin-right:-10px}
  .nv .nm nav a{padding:min(1.5vh,13px) 0;gap:14px}.nm nav b{font-size:min(4.6vh,33px);flex:none}.nm nav small{font-size:13.5px;line-height:1.3}.nm-p{flex-wrap:wrap;gap:12px 22px}
- .nv .vh h1{font-size:min(25.5vw,120px)}.vh{top:46%;margin-top:-26vw}.vh::before{width:150vw;left:-40vw}
- .vf::after{background:linear-gradient(rgba(6,26,52,.5),transparent 20%,transparent 34%,rgba(6,26,52,.82) 84%)}
- .vf:not(.vfin)>div{top:auto;bottom:88px;transform:none;right:var(--g1);max-width:none}.nv .vf h2{font-size:min(16.6vw,84px)}.vf p{font-size:17px;margin-top:8px}.vf .ve{margin-top:22px;gap:22px}.vb{padding:17px 23px}.vfin p{padding-inline:26px}.vfin .ve{padding:0}
- .vr{bottom:34px}.vr button{position:relative;width:22px;height:34px;margin-top:-16px;padding:0}.vr button span{display:none}.vr button::after{content:"";position:absolute;left:7px;top:13px;width:8px;height:8px;border-radius:50%;background:#fff}.vr button:nth-of-type(1)::after{left:3px}.vr button:last-child::after{left:auto;right:3px}
  .nf-g{grid-template-columns:1fr 1fr;gap:30px 20px}.nf-m{grid-column:1/-1}
 }
