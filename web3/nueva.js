@@ -36,6 +36,38 @@ window.NUEVA = () => {
     } catch (e) { MAPA = null; }
   };
 
+  /* ---------- instalaciones: vista desde arriba que gira hacia lo que pulsas ---------- */
+  const movil = () => innerWidth < 761;
+  /* recto con las pistas (-22,5°) y un cuarto de vuelta entre un número y el siguiente */
+  const GIRO = i => ((-22.5 + 90 * i + 180) % 360 + 360) % 360 - 180;
+  const ARRIBA = () => ({ center: punto([505, 495]), zoom: movil() ? 17.75 : Math.min(18.7, 18.35 + Math.log2(Math.max(1, innerWidth / 1440))), bearing: 0, pitch: 0, offset: [0, movil() ? -innerHeight * .06 : 0] });
+  P.instalaciones = () => '<section class="ins vg" id="ins"><div id="mapa"></div><h1>Instalaciones</h1>'
+    + '<div class="vg-t" id="vg-t" aria-live="polite"><h2></h2><p></p><div><button class="vg-v" data-foto>Ver foto</button><button class="vg-a" data-in="-1">Ver todo el club</button></div></div>'
+    + '<div class="ins-b">' + INS.map(([n], i) => '<button data-in="' + i + '"><i>' + (i + 1) + '</i>' + n + '</button>').join('') + '<a class="lk" href="#/todas">Ver todas las instalaciones</a></div>'
+    + '<div class="vg-f" id="vg-f" data-foto><img alt=""><button>Cerrar</button></div></section>';
+  mapaIns = () => {
+    insN = -1; if (!window.maplibregl) return;
+    try {
+      const { offset, ...v } = ARRIBA(), m = MAPA = new maplibregl.Map({ container: $('#mapa'), interactive: false, attributionControl: false, fadeDuration: 0, ...v, style: { version: 8, sources: { pnoa: PNOA }, layers: CAPAS } }); m.jumpTo(v); m.panBy([-offset[0], -offset[1]], { duration: 0 });
+      INS.forEach(([n, , , ps], i) => ps.forEach(p => { const b = document.createElement('button'); b.className = 'mk'; b.dataset.in = i; b.setAttribute('aria-label', n); b.innerHTML = '<span><i>' + (i + 1) + '</i><em>' + n + '</em></span>'; new maplibregl.Marker({ element: b }).setLngLat(punto(p)).addTo(m); }));
+      m.on('load', () => { $('#ins')?.classList.add('viva'); const [p, k] = ruta(); if (p === 'instalaciones' && INS[k]) insIr(+k); });
+    } catch (e) { MAPA = null; }
+  };
+  const centro = i => { const l = INS[i][3]; return punto([0, 1].map(k => l.reduce((a, p) => a + p[k], 0) / l.length)); };
+  let cerro = 0;
+  insIr = i => {
+    const sec = $('#ins'), t = $('#vg-t'); if (!t) return; if (sec.classList.contains('abre')) { foto(false); if (i < 0) { cerro = Date.now(); return; } } if (i < 0 && Date.now() - cerro < 200) return;
+    if (i === insN) return; clearTimeout(insT); insN = i; $$('[data-in]').forEach(b => b.classList.toggle('on', i >= 0 && +b.dataset.in === i)); sec.classList.remove('tx');
+    const easing = x => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2, d = QUIETO ? 0 : 1;
+    if (i < 0) { sec.classList.remove('ve'); MAPA?.easeTo({ ...ARRIBA(), duration: 1500 * d, easing }); return; }
+    sec.classList.add('ve'); MAPA?.easeTo({ center: centro(i), zoom: movil() ? 18.3 : 18.9, bearing: GIRO(i), pitch: 24, offset: movil() ? [0, -innerHeight * .14] : [innerWidth * .12, -innerHeight * .03], duration: 1900 * d, easing });
+    const im = $('#vg-f img'); im.src = 'img/c/' + INS[i][1] + '.jpg'; im.alt = INS[i][0];
+    insT = setTimeout(() => { $('h2', t).textContent = INS[i][0]; $('p', t).textContent = INS[i][2]; sec.classList.add('tx'); }, 750 * d);
+  };
+  /* la foto se abre en círculo desde su número */
+  const foto = ver => { const f = $('#vg-f'); if (!f || insN < 0) return; const p = MAPA ? MAPA.project(centro(insN)) : { x: innerWidth / 2, y: innerHeight / 2 }; f.style.setProperty('--x', p.x + 'px'); f.style.setProperty('--y', p.y + 'px'); f.offsetWidth; $('#ins').classList.toggle('abre', ver); };
+  document.addEventListener('click', e => { if (e.target.closest('[data-foto]')) foto(!$('#ins').classList.contains('abre')); });
+
   /* ---------- cabecera, menú y pie ---------- */
   const mm = () => { const p = typeof prox === 'function' ? prox()[0] : null, v = esVerano(HOY); return [
     ['Instalaciones', '#/instalaciones', 'Todo el club en el mapa'], ['Horarios', '#/horarios', hoyTxt()], ['Cursillos', '#/cursillos', v ? 'Programa de verano' : 'Programa de invierno'],
