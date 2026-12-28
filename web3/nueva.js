@@ -44,7 +44,7 @@ window.NUEVA = () => {
   P.instalaciones = () => '<section class="ins vg" id="ins"><div id="mapa"></div><h1>Instalaciones</h1>'
     + '<div class="vg-t" id="vg-t" aria-live="polite"><h2></h2><p></p><div><button class="vg-v" data-foto>Ver foto</button><button class="vg-a" data-in="-1">Ver todo el club</button></div></div>'
     + '<div class="ins-b">' + INS.map(([n], i) => '<button data-in="' + i + '"><i>' + (i + 1) + '</i>' + n + '</button>').join('') + '<a class="lk" href="#/todas">Ver todas las instalaciones</a></div>'
-    + '<div class="vg-f" id="vg-f" data-foto><img alt=""><button>Cerrar</button></div></section>';
+    + '<div class="vg-f" id="vg-f" data-foto><img alt=""><div><button data-otra hidden>Otra foto</button><button>Cerrar</button></div></div></section>';
   mapaIns = () => {
     insN = -1; if (!window.maplibregl) return;
     try {
@@ -61,12 +61,16 @@ window.NUEVA = () => {
     const easing = x => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2, d = QUIETO ? 0 : 1;
     if (i < 0) { sec.classList.remove('ve'); MAPA?.easeTo({ ...ARRIBA(), duration: 1500 * d, easing }); return; }
     sec.classList.add('ve'); MAPA?.easeTo({ center: centro(i), zoom: movil() ? 18.3 : 18.9, bearing: GIRO(i), pitch: 24, offset: movil() ? [0, -innerHeight * .14] : [innerWidth * .12, -innerHeight * .03], duration: 1900 * d, easing });
-    const im = $('#vg-f img'); im.src = 'img/c/' + INS[i][1] + '.jpg'; im.alt = INS[i][0];
+    const im = $('#vg-f img'); im.src = 'img/c/' + INS[i][1] + '.jpg'; im.alt = INS[i][0]; const fs = INS[i][4] || []; $('[data-otra]').hidden = fs.length < 2; $('.vg-v').textContent = fs.length > 1 ? 'Ver fotos' : 'Ver foto'; fs.forEach(f => { new Image().src = 'img/c/' + f + '.jpg'; });
     insT = setTimeout(() => { $('h2', t).textContent = INS[i][0]; $('p', t).textContent = INS[i][2]; sec.classList.add('tx'); }, 750 * d);
   };
   /* la foto se abre en círculo desde su número */
   const foto = ver => { const f = $('#vg-f'); if (!f || insN < 0) return; const p = MAPA ? MAPA.project(centro(insN)) : { x: innerWidth / 2, y: innerHeight / 2 }; f.style.setProperty('--x', p.x + 'px'); f.style.setProperty('--y', p.y + 'px'); f.offsetWidth; $('#ins').classList.toggle('abre', ver); };
-  document.addEventListener('click', e => { if (e.target.closest('[data-foto]')) foto(!$('#ins').classList.contains('abre')); });
+  /* pasa a la foto siguiente fundiendo con la anterior, que se queda de fondo */
+  const otra = im => { const l = (INS.find(x => x[0] === im.alt) || [])[4]; if (!l) return; const f = (im.src.match(/([^/]+)\.jpg/) || [])[1], g = 'img/c/' + l[(l.indexOf(f) + 1) % l.length] + '.jpg', b = new Image();
+    b.onload = () => { im.parentNode.style.background = 'url(' + im.src + ') center/cover'; im.src = g; if (!QUIETO) im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease' }); }; b.src = g; };
+  setInterval(() => { const im = $('.to-p img.on'); if (im && !document.hidden && !QUIETO) otra(im); }, 3500);
+  document.addEventListener('click', e => { if (e.target.closest('[data-otra]')) return otra($('#vg-f img')); if (e.target.closest('[data-foto]')) foto(!$('#ins').classList.contains('abre')); });
 
   /* ---------- cabecera, menú y pie ---------- */
   const mm = () => { const p = typeof prox === 'function' ? prox()[0] : null, v = esVerano(HOY); return [

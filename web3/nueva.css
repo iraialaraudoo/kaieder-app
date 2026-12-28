@@ -43,7 +43,7 @@ html.lenis{scroll-behavior:auto}.lenis.lenis-stopped{overflow:hidden}
 .vg .mk.on span{animation:late 2s ease-out infinite}
 .vg-f{position:absolute;inset:0;z-index:6;cursor:pointer;visibility:hidden;clip-path:circle(0 at var(--x,50%) var(--y,50%));transition:clip-path .6s var(--c),visibility 0s .6s}.abre .vg-f{visibility:visible;clip-path:circle(150vmax at var(--x,50%) var(--y,50%));transition:clip-path 1s var(--c)}
 .vg-f img{width:100%;height:100%;object-fit:cover;transform:scale(1.18);transition:transform 1.3s var(--s)}.abre .vg-f img{transform:none}.vg-f::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(6,26,52,.55),transparent 20%)}
-.vg-f button{position:absolute;z-index:1;left:50%;bottom:36px;transform:translateX(-50%);background:#fff;color:var(--n);font:600 16px/1 "Inter Tight",Inter;padding:16px 26px;border-radius:99px}
+.vg-f>div{position:absolute;z-index:1;left:0;right:0;bottom:36px;display:flex;justify-content:center;gap:12px}.vg-f button{background:#fff;color:var(--n);font:600 16px/1 "Inter Tight",Inter;padding:16px 26px;border-radius:99px}
 @media(max-width:760px){.nv .vg{background-image:url(img/club-b.jpg)}.vg-t{left:20px;right:20px;bottom:40px}.vg.ve .ins-b{opacity:0;pointer-events:none}.vg .ins-b{transition:opacity .4s}.vg::before{background:linear-gradient(transparent 45%,rgba(6,26,52,.88) 80%)}.vg-t p{font-size:16.5px;margin-top:8px}.vg-t div{margin-top:18px}}
 
 /* pie */

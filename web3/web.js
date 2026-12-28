@@ -80,7 +80,8 @@ const INS = [
   ['Pádel', 'padel', 'Pista de cristal, al lado de la piscina', [[318, 415]]],
   ['Polideportiva', 'poli', 'Futbito, baloncesto y patines', [[425, 632]]],
   ['Frontón cubierto', 'cubierto', 'Para jugar llueva o no', [[690, 355]]],
-  ['Frontón descubierto', 'fronton', 'Paleta, pelota y frontenis al aire libre', [[650, 455]]]
+  ['Frontón descubierto', 'fronton', 'Paleta, pelota y frontenis al aire libre', [[650, 455]]],
+  ['Gimnasio', 'gimnasio', 'Musculación, abierto todo el año', [[492, 572]], ['gimnasio', 'gimnasio2', 'gimnasio3']] /* el último dato, si está, son todas sus fotos */
 ];
 const punto = ([px, py]) => { const W = 512 * Math.pow(2, 18), rad = Math.PI / 180, x = (XY[0] + 180) / 360 * W + (px - 600), y = (1 - Math.log(Math.tan(XY[1] * rad) + 1 / Math.cos(XY[1] * rad)) / Math.PI) / 2 * W + (py - 400);
   return [x / W * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * y / W))) / rad]; };
@@ -89,7 +90,7 @@ const LADO = window.NUEVA ? 'c' : (location.search.match(/[?&]mapa=([abc])/) || 
 P.instalaciones = () => '<section class="ins' + (LADO === 'c' ? ' la lc' : LADO ? ' la la-' + LADO : '') + '" id="ins"><div id="mapa"></div><h1>Instalaciones</h1>'
   + '<div class="ins-f" id="ins-f"><div>' + INS.map(([n, f], i) => (LADO === 'c' ? '<div class="fo" data-in="' + i + '">' : '') + '<img src="img/o/' + f + '.jpg" alt="' + n + '">' + (LADO === 'c' ? '</div>' : '')).join('') + '</div><div class="ins-x"><h2></h2><p></p></div><button data-in="-1">Cerrar</button></div>' + (LADO === 'c' ? '<div class="lc-g">' + INS.map(([n], i) => '<button data-in="' + i + '" aria-label="' + n + '"></button>').join('') + '</div>' : '')
   + '<div class="ins-b">' + INS.map(([n], i) => '<button data-in="' + i + '"><i>' + (i + 1) + '</i>' + n + '</button>').join('') + '<a class="lk" href="#/todas">Ver todas las instalaciones</a></div></section>';
-const TODAS = [[...INS.map(([n, f, d], i) => [n, f, d, '#/instalaciones/' + i, 'Ver en el mapa']), ['Gimnasio', 'gimnasio', 'Musculación, abierto todo el año', '#/horarios', 'Ver el horario'], ['Zona de hamacas', 'hamacas', 'Para tomar el sol junto a la piscina']], ESTAR.map(([n, f, d, u]) => [n, f, d, u, 'Ver el restaurante'])];
+const TODAS = [[...INS.map(([n, f, d], i) => [n, f, d, '#/instalaciones/' + i, 'Ver en el mapa']), ['Zona de hamacas', 'hamacas', 'Para tomar el sol junto a la piscina']], ESTAR.map(([n, f, d, u]) => [n, f, d, u, 'Ver el restaurante'])];
 const toTx = ([n, , d, u, t]) => '<h2>' + n + '</h2><p>' + d + '</p>' + (u ? '<a class="lk" href="' + u + '">' + t + '</a>' : '');
 P.todas = () => { const l = TODAS[st.tg];
   return '<section class="to"><header class="to-h"><img src="img/o/tenis.jpg" alt=""><div><h1>Instalaciones</h1><p>Deporte y vida social frente a la ría</p></div></header>'
